@@ -568,7 +568,6 @@
             <button type="button" id="subnav-st">5-Word Sentences</button>
         </div>
 
-        <!-- Multiple Choice Mode (Primary) -->
         <div id="focus5-mc-panel">
             <div class="form-group" style="margin-bottom: 10px;">
                 <select id="f5-mc-type" style="padding: 8px; font-size: 0.85rem;">
@@ -590,7 +589,6 @@
             </div>
         </div>
 
-        <!-- Write-In Mode -->
         <div id="focus5-wr-panel" style="display: none;">
             <div class="form-group" style="margin-bottom: 10px;">
                 <select id="f5-write-type" style="padding: 8px; font-size: 0.85rem;">
@@ -613,7 +611,6 @@
             </div>
         </div>
 
-        <!-- 5-Word Sentences Mode -->
         <div id="focus5-st-panel" style="display: none;">
             <div class="quiz-card-box" id="f5-st-card-box">
                 <div class="quiz-header" style="margin-bottom: 6px;">
@@ -633,7 +630,6 @@
             </div>
         </div>
 
-        <!-- Quiet Collapsed Drawer 1: Set / Edit 5 Words -->
         <details id="focus5-words-drawer" class="quiet-drawer">
             <summary>Set / Edit 5 Words (Hidden while practicing)</summary>
             <p class="status-note" style="margin-top: 6px;">Up to 5 lines: <code>Chinese | Pinyin | English</code></p>
@@ -648,7 +644,6 @@
             <div id="focus5-pills" class="word-pill-list" style="display: none;"></div>
         </details>
 
-        <!-- Quiet Collapsed Drawer 2: Gemini Etymology & Sentences (Traditional Chinese enforced) -->
         <details id="focus5-gemini-drawer" class="quiet-drawer">
             <summary>Etymology & AI Sentences — Traditional Chinese (Online)</summary>
             <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
@@ -784,6 +779,87 @@
             recall: "Recall",
             tone: "Tone"
         };
+
+        const SIMP_TO_TRAD = {
+            "欢": "歡",
+            "学": "學",
+            "习": "習",
+            "国": "國",
+            "语": "語",
+            "说": "說",
+            "话": "話",
+            "买": "買",
+            "卖": "賣",
+            "车": "車",
+            "书": "書",
+            "电": "電",
+            "视": "視",
+            "机": "機",
+            "饭": "飯",
+            "馆": "館",
+            "门": "門",
+            "开": "開",
+            "关": "關",
+            "东": "東",
+            "西": "西",
+            "见": "見",
+            "听": "聽",
+            "爱": "愛",
+            "乐": "樂",
+            "飞": "飛",
+            "来": "來",
+            "时": "時",
+            "间": "間",
+            "问": "問",
+            "题": "題",
+            "认": "認",
+            "识": "識",
+            "谢": "謝",
+            "请": "請",
+            "对": "對",
+            "错": "錯",
+            "这": "這",
+            "那": "那",
+            "个": "個",
+            "们": "們",
+            "长": "長",
+            "发": "發",
+            "现": "現",
+            "实": "實",
+            "际": "際",
+            "经": "經",
+            "过": "過",
+            "还": "還",
+            "觉": "覺",
+            "得": "得",
+            "体": "體",
+            "会": "會",
+            "动": "動",
+            "运": "運",
+            "兴": "興",
+            "奋": "奮",
+            "气": "氣",
+            "热": "熱",
+            "冷": "冷",
+            "风": "風",
+            "雨": "雨",
+            "雪": "雪",
+            "鸟": "鳥",
+            "鱼": "魚",
+            "马": "馬",
+            "龙": "龍",
+            "汉": "漢",
+            "字": "字"
+        };
+
+        function toTraditional(text) {
+            if (!text) return "";
+            return Array.from(text).map(ch => SIMP_TO_TRAD[ch] || ch).join("");
+        }
+
+        function hasWeirdPlaceholderToken(text) {
+            return /[A-Za-z]+_[A-Za-z0-9_]+/.test(text || "");
+        }
 
         const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
@@ -1237,4 +1313,1070 @@
             const words = focus5State.words || [];
             const instrEl = document.getElementById('f5-mc-instruction');
             const promptEl = document.getElementById('f5-mc-prompt');
-            const optionsContainer = document.getElementById('
+            const optionsContainer = document.getElementById('f5-mc-options');
+            const feedbackEl = document.getElementById('f5-mc-feedback');
+            const nextBtn = document.getElementById('f5-mc-next-btn');
+            const cardEl = document.getElementById('f5-mc-card-box');
+
+            optionsContainer.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextBtn.style.display = 'none';
+
+            if (words.length === 0) {
+                resetCardColorSchemes();
+                instrEl.innerText = "Multiple Choice";
+                promptEl.innerText = 'Open "Set / Edit 5 Words" below to load your 5 words.';
+                return;
+            }
+
+            f5CurrentMcItem = words[Math.floor(Math.random() * words.length)];
+            const settingType = document.getElementById('f5-mc-type').value;
+            const allTypes = ['c2e', 'c2p', 'p2c', 'e2c', 'p2e', 'e2p'];
+            f5CurrentMcType = settingType === 'random' ? allTypes[Math.floor(Math.random() * allTypes.length)] : settingType;
+
+            applyAnswerColorScheme(cardEl, f5CurrentMcType);
+
+            let promptText = '';
+            let promptLabel = '';
+            let correctAnswer = '';
+            let targetKey = '';
+
+            if (f5CurrentMcType === 'c2e') {
+                promptLabel = "Translate to English";
+                promptText = f5CurrentMcItem.chinese;
+                correctAnswer = f5CurrentMcItem.english;
+                targetKey = 'english';
+            } else if (f5CurrentMcType === 'c2p') {
+                promptLabel = "Provide the Pinyin";
+                promptText = f5CurrentMcItem.chinese;
+                correctAnswer = f5CurrentMcItem.pinyin;
+                targetKey = 'pinyin';
+            } else if (f5CurrentMcType === 'p2c') {
+                promptLabel = "Provide Chinese Characters";
+                promptText = f5CurrentMcItem.pinyin;
+                correctAnswer = f5CurrentMcItem.chinese;
+                targetKey = 'chinese';
+            } else if (f5CurrentMcType === 'e2c') {
+                promptLabel = "Provide Chinese Characters";
+                promptText = f5CurrentMcItem.english;
+                correctAnswer = f5CurrentMcItem.chinese;
+                targetKey = 'chinese';
+            } else if (f5CurrentMcType === 'p2e') {
+                promptLabel = "Translate to English";
+                promptText = f5CurrentMcItem.pinyin;
+                correctAnswer = f5CurrentMcItem.english;
+                targetKey = 'english';
+            } else {
+                promptLabel = "Provide the Pinyin";
+                promptText = f5CurrentMcItem.english;
+                correctAnswer = f5CurrentMcItem.pinyin;
+                targetKey = 'pinyin';
+            }
+
+            instrEl.innerText = promptLabel;
+            promptEl.innerText = promptText;
+
+            let wrongOptions = words
+                .filter(w => w[targetKey] !== correctAnswer)
+                .map(w => w[targetKey]);
+            wrongOptions = Array.from(new Set(wrongOptions));
+
+            if (wrongOptions.length < 3) {
+                const extraPool = shuffle(vocabList)
+                    .map(v => v[targetKey])
+                    .filter(val => val && val !== correctAnswer && !wrongOptions.includes(val));
+                wrongOptions = wrongOptions.concat(extraPool.slice(0, 3 - wrongOptions.length));
+            }
+
+            const choices = shuffle([correctAnswer, ...shuffle(wrongOptions).slice(0, 3)]);
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.innerText = choice;
+                btn.addEventListener('click', () => {
+                    checkFocus5McAnswer(choice === correctAnswer, correctAnswer);
+                });
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkFocus5McAnswer(isCorrect, correctAnswer) {
+            const feedbackEl = document.getElementById('f5-mc-feedback');
+            feedbackEl.style.display = 'block';
+            document.querySelectorAll('#f5-mc-options .option-btn').forEach(btn => btn.disabled = true);
+
+            const fullEntry = `${f5CurrentMcItem.chinese} (${f5CurrentMcItem.pinyin}) — ${f5CurrentMcItem.english}`;
+            if (isCorrect) {
+                feedbackEl.className = 'feedback-box feedback-correct';
+                feedbackEl.innerHTML = `✨ Correct! <span style="font-weight:normal;">${fullEntry}</span>`;
+            } else {
+                feedbackEl.className = 'feedback-box feedback-incorrect';
+                feedbackEl.innerHTML = `❌ Incorrect. Correct: <strong>${correctAnswer}</strong><br><span style="font-weight:normal;">${fullEntry}</span>`;
+            }
+
+            document.getElementById('f5-mc-next-btn').style.display = 'block';
+        }
+
+        function loadFocus5WriteCard() {
+            const words = focus5State.words || [];
+            const promptEl = document.getElementById('f5-wr-prompt');
+            const instrEl = document.getElementById('f5-wr-instruction');
+            const feedbackEl = document.getElementById('f5-wr-feedback');
+            const cardEl = document.getElementById('f5-wr-card-box');
+
+            feedbackEl.style.display = 'none';
+            document.getElementById('f5-wr-input').value = '';
+
+            if (words.length === 0) {
+                resetCardColorSchemes();
+                instrEl.innerText = "Write-In";
+                promptEl.innerText = 'Open "Set / Edit 5 Words" below to load your 5 words.';
+                return;
+            }
+
+            f5CurrentWriteItem = words[Math.floor(Math.random() * words.length)];
+            const settingType = document.getElementById('f5-write-type').value;
+            const wrTypes = ['e2c', 'c2e', 'e2p', 'p2c'];
+            f5CurrentWriteType = settingType === 'random' ? wrTypes[Math.floor(Math.random() * wrTypes.length)] : settingType;
+            applyAnswerColorScheme(cardEl, f5CurrentWriteType);
+
+            if (f5CurrentWriteType === 'e2c') {
+                instrEl.innerText = "Write Chinese Characters";
+                promptEl.innerText = f5CurrentWriteItem.english;
+            } else if (f5CurrentWriteType === 'c2e') {
+                instrEl.innerText = "Write English Meaning";
+                promptEl.innerText = f5CurrentWriteItem.chinese;
+            } else if (f5CurrentWriteType === 'p2c') {
+                instrEl.innerText = "Write Chinese Characters";
+                promptEl.innerText = f5CurrentWriteItem.pinyin;
+            } else {
+                instrEl.innerText = "Write Pinyin";
+                promptEl.innerText = f5CurrentWriteItem.english;
+            }
+        }
+
+        function checkFocus5WriteAnswer() {
+            if (!f5CurrentWriteItem) return;
+            const userText = document.getElementById('f5-wr-input').value.trim();
+            if (!userText) return;
+
+            let expected = f5CurrentWriteItem.chinese;
+            if (f5CurrentWriteType === 'c2e') expected = f5CurrentWriteItem.english;
+            if (f5CurrentWriteType === 'e2p') expected = f5CurrentWriteItem.pinyin;
+
+            const isCorrect = sanitizeAnswer(userText) === sanitizeAnswer(expected);
+            const feedbackEl = document.getElementById('f5-wr-feedback');
+            feedbackEl.style.display = 'block';
+
+            if (isCorrect) {
+                feedbackEl.className = 'feedback-box feedback-correct';
+                feedbackEl.innerHTML = `✨ Correct! (${f5CurrentWriteItem.chinese} — ${f5CurrentWriteItem.pinyin} — ${f5CurrentWriteItem.english})`;
+            } else {
+                feedbackEl.className = 'feedback-box feedback-incorrect';
+                feedbackEl.innerHTML = `❌ Expected: <strong>${expected}</strong><br><span style="font-weight:normal;">Full entry: ${f5CurrentWriteItem.chinese} (${f5CurrentWriteItem.pinyin}) — ${f5CurrentWriteItem.english}</span>`;
+            }
+        }
+
+        function loadFocus5SentenceCard() {
+            const list = focus5State.sentences || [];
+            const counterEl = document.getElementById('f5-st-counter');
+            const dirEl = document.getElementById('f5-st-dir-badge');
+            const promptEl = document.getElementById('f5-st-prompt');
+            const feedbackEl = document.getElementById('f5-st-feedback');
+            const cardEl = document.getElementById('f5-st-card-box');
+
+            feedbackEl.style.display = 'none';
+            document.getElementById('f5-st-input').value = '';
+
+            if (list.length === 0) {
+                resetCardColorSchemes();
+                counterEl.innerText = "Sentence 0/0";
+                promptEl.innerText = 'Open "Etymology & AI Sentences" below while online to generate sentences.';
+                f5CurrentSentenceObj = null;
+                return;
+            }
+
+            if (f5SentenceIndex >= list.length) f5SentenceIndex = 0;
+            f5CurrentSentenceObj = list[f5SentenceIndex];
+            counterEl.innerText = `Sentence ${f5SentenceIndex + 1}/${list.length}`;
+
+            const askChinese = (f5SentenceIndex % 2 === 0);
+            if (askChinese) {
+                dirEl.innerText = "EN ➔ ZH";
+                applyAnswerColorScheme(cardEl, 'e2c');
+                promptEl.innerText = f5CurrentSentenceObj.english;
+                document.getElementById('f5-st-input').placeholder = "Type Traditional Chinese characters...";
+            } else {
+                dirEl.innerText = "ZH ➔ EN";
+                applyAnswerColorScheme(cardEl, 'c2e');
+                promptEl.innerText = f5CurrentSentenceObj.chinese;
+                document.getElementById('f5-st-input').placeholder = "Type English meaning...";
+            }
+        }
+
+        function checkFocus5SentenceAnswer(revealOnly = false) {
+            if (!f5CurrentSentenceObj) return;
+            const userText = document.getElementById('f5-st-input').value.trim();
+            if (!revealOnly && !userText) return;
+
+            const askChinese = (f5SentenceIndex % 2 === 0);
+            const targetSanitized = askChinese
+                ? sanitizeAnswer(f5CurrentSentenceObj.chinese)
+                : sanitizeAnswer(f5CurrentSentenceObj.english);
+            const isCorrect = !revealOnly && (sanitizeAnswer(userText) === targetSanitized);
+
+            const feedbackEl = document.getElementById('f5-st-feedback');
+            feedbackEl.style.display = 'block';
+            const fullTarget = `${f5CurrentSentenceObj.chinese} (${f5CurrentSentenceObj.pinyin}) — ${f5CurrentSentenceObj.english}`;
+
+            if (isCorrect) {
+                feedbackEl.className = 'feedback-box feedback-correct';
+                feedbackEl.innerHTML = `✨ Correct!<div class="grammar-note"><strong>Full Sentence:</strong> ${fullTarget}</div>`;
+            } else {
+                feedbackEl.className = 'feedback-box feedback-incorrect';
+                feedbackEl.innerHTML = `❌ Target Answer:<div class="grammar-note"><strong>${fullTarget}</strong>${userText ? `<br><strong>You wrote:</strong> ${userText}` : ''}</div>`;
+            }
+        }
+
+        function renderEtymologyCards() {
+            const container = document.getElementById('gemini-etymology-output');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const items = focus5State.etymologies || [];
+            items.forEach(entry => {
+                const card = document.createElement('div');
+                card.className = 'etymology-card';
+                card.innerHTML = `
+                    <h4>${entry.chinese || ''} (${entry.pinyin || ''}) — ${entry.english || ''}</h4>
+                    <div><strong>Components / Etymology:</strong> ${entry.etymology || ''}</div>
+                    ${entry.mnemonic ? `<div style="margin-top:4px; color:var(--text-muted);"><strong>Memory Hook:</strong> ${entry.mnemonic}</div>` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function generateGeminiFocusData() {
+            const inputKey = document.getElementById('gemini-api-key').value.trim();
+            const apiKey = inputKey || localStorage.getItem('gemini_api_key') || '';
+            const statusEl = document.getElementById('gemini-status');
+            const words = focus5State.words || [];
+
+            if (!apiKey) {
+                statusEl.innerText = "Open 'API Key Setup' below and save your Gemini API key first.";
+                return;
+            }
+            if (words.length === 0) {
+                statusEl.innerText = "Load up to 5 words first.";
+                return;
+            }
+            if (!navigator.onLine) {
+                statusEl.innerText = "You appear to be offline. Multiple choice and write-ins still work offline.";
+                return;
+            }
+
+            localStorage.setItem('gemini_api_key', apiKey);
+            statusEl.innerText = "Connecting to Gemini...";
+
+            const prompt = `You are a Traditional Chinese (繁體中文) language tutor.
+Use ONLY Traditional Chinese characters (繁體中文) in every Chinese field and example. Never use Simplified characters or placeholder tags like F_C_D_.
+
+For these exact Chinese words/phrases: ${JSON.stringify(words)}.
+Return ONLY valid JSON with this exact schema:
+{
+  "etymologies": [
+    {
+      "chinese": "Traditional Chinese word/phrase",
+      "pinyin": "...",
+      "english": "...",
+      "etymology": "Concise Traditional character/morpheme origin and component breakdown",
+      "mnemonic": "Short memorable hook"
+    }
+  ],
+  "sentences": [
+    {
+      "chinese": "Natural short Traditional Chinese sentence using these focus words",
+      "pinyin": "...",
+      "english": "Natural English translation"
+    }
+  ]
+}
+Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
+
+            try {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                const parsed = JSON.parse(cleaned);
+
+                focus5State.etymologies = (Array.isArray(parsed.etymologies) ? parsed.etymologies : []).map(e => ({
+                    chinese: toTraditional(e.chinese || ''),
+                    pinyin: e.pinyin || '',
+                    english: e.english || '',
+                    etymology: toTraditional(e.etymology || ''),
+                    mnemonic: toTraditional(e.mnemonic || '')
+                }));
+
+                focus5State.sentences = (Array.isArray(parsed.sentences) ? parsed.sentences : [])
+                    .map(s => ({
+                        chinese: toTraditional(s.chinese || ''),
+                        pinyin: s.pinyin || '',
+                        english: s.english || ''
+                    }))
+                    .filter(s => s.chinese && s.english && !hasWeirdPlaceholderToken(s.chinese));
+
+                f5SentenceIndex = 0;
+                saveFocus5State();
+
+                renderEtymologyCards();
+                loadFocus5SentenceCard();
+                statusEl.innerText = `Loaded ${focus5State.etymologies.length} etymologies and ${focus5State.sentences.length} sentences.`;
+            } catch (err) {
+                statusEl.innerText = `Could not fetch from Gemini (${err.message}). Check API key or connection.`;
+            }
+        }
+
+        function pushFocus5SentencesToMainTrainer() {
+            const list = focus5State.sentences || [];
+            if (list.length === 0) {
+                alert('No generated 5-word sentences to add yet.');
+                return;
+            }
+            let added = 0;
+            list.forEach(s => {
+                if (s.chinese && s.pinyin && s.english) {
+                    const dup = sentenceBank.some(existing => existing.chinese === s.chinese);
+                    if (!dup) {
+                        sentenceBank.push({ chinese: s.chinese, pinyin: s.pinyin, english: s.english });
+                        added++;
+                    }
+                }
+            });
+            saveSentencesToStorage();
+            activeSentencePool = [];
+            alert(`Added ${added} sentences to the main Sentence Trainer.`);
+        }
+
+        // ================= VOCABULARY & OTHER TABS =================
+        function addVocab() {
+            const chinese = document.getElementById('input-chinese').value.trim();
+            const pinyin = document.getElementById('input-pinyin').value.trim();
+            const english = document.getElementById('input-english').value.trim();
+
+            if (!chinese || !pinyin || !english) {
+                alert('Please fill in all three fields.');
+                return;
+            }
+
+            vocabList.push({
+                chinese,
+                pinyin,
+                english,
+                confidenceBySkill: { char: 0, pinyin: 0, recall: 0, tone: 0 }
+            });
+            saveVocabToStorage();
+            document.getElementById('input-chinese').value = '';
+            document.getElementById('input-pinyin').value = '';
+            document.getElementById('input-english').value = '';
+            alert('Word added successfully.');
+        }
+
+        function bulkImport() {
+            const text = document.getElementById('bulk-input').value.trim();
+            if (!text) return;
+
+            const lines = text.split('\n');
+            let addedCount = 0;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+                const parsed = parseDelimitedLine(trimmed);
+                if (parsed) {
+                    vocabList.push({
+                        ...parsed,
+                        confidenceBySkill: { char: 0, pinyin: 0, recall: 0, tone: 0 }
+                    });
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                saveVocabToStorage();
+                document.getElementById('bulk-input').value = '';
+                alert(`Successfully imported ${addedCount} words!`);
+            } else {
+                alert('Invalid format. Use: Chinese | Pinyin | English (or comma-separated)');
+            }
+        }
+
+        function deleteVocab(index) {
+            vocabList.splice(index, 1);
+            saveVocabToStorage();
+            updateVocabTable();
+        }
+
+        function clearAllVocab() {
+            if (confirm('Delete all saved vocabulary?')) {
+                vocabList = [];
+                saveVocabToStorage();
+            }
+        }
+
+        function exportVocab() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(vocabList));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "chinese_vocab_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function buildSkillSelect(idx, skillKey, currentVal) {
+            return `
+                <select class="row-skill-select" data-index="${idx}" data-skill="${skillKey}">
+                    <option value="0" ${currentVal === 0 ? 'selected' : ''}>0</option>
+                    <option value="1" ${currentVal === 1 ? 'selected' : ''}>1</option>
+                    <option value="2" ${currentVal === 2 ? 'selected' : ''}>2</option>
+                    <option value="3" ${currentVal === 3 ? 'selected' : ''}>3</option>
+                </select>
+            `;
+        }
+
+        function updateVocabTable() {
+            const tbody = document.getElementById('vocab-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('vocab-count').innerText = vocabList.length;
+
+            const indexed = vocabList.map((item, idx) => ({ item, idx }));
+            indexed.sort((a, b) => getLowestSkillLevel(a.item) - getLowestSkillLevel(b.item));
+
+            indexed.forEach(({ item, idx }) => {
+                const c = normalizeConfidence(item);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.chinese}</td>
+                    <td>${item.pinyin}</td>
+                    <td>${item.english}</td>
+                    <td>
+                        <div class="skill-grid">
+                            <span class="skill-item">Char${buildSkillSelect(idx, 'char', c.char)}</span>
+                            <span class="skill-item">Pin${buildSkillSelect(idx, 'pinyin', c.pinyin)}</span>
+                            <span class="skill-item">Rec${buildSkillSelect(idx, 'recall', c.recall)}</span>
+                            <span class="skill-item">Tone${buildSkillSelect(idx, 'tone', c.tone)}</span>
+                        </div>
+                    </td>
+                    <td><button class="secondary delete-row-btn" data-index="${idx}" style="padding: 2px 6px; font-size: 0.8rem; background-color: var(--error);">✕</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.querySelectorAll('.row-skill-select').forEach(sel => {
+                sel.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-index'), 10);
+                    const skill = e.target.getAttribute('data-skill');
+                    setWordSkillConfidence(vocabList[index], skill, parseInt(e.target.value, 10));
+                });
+            });
+
+            document.querySelectorAll('.delete-row-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    deleteVocab(parseInt(e.target.getAttribute('data-index'), 10));
+                });
+            });
+        }
+
+        function loadSentenceCard() {
+            if (activeSentencePool.length === 0) {
+                activeSentencePool = getSensibleSentencePool();
+            }
+
+            const promptTextEl = document.getElementById('st-prompt-text');
+            const inputSection = document.getElementById('st-input-section');
+            const feedbackBox = document.getElementById('st-feedback-box');
+            const stCardBox = document.getElementById('st-card-box');
+
+            if (activeSentencePool.length === 0) {
+                resetCardColorSchemes();
+                promptTextEl.innerText = "No sentences uploaded yet.";
+                document.getElementById('st-prompt-label').innerText = "Status:";
+                inputSection.style.display = 'none';
+                feedbackBox.style.display = 'block';
+                feedbackBox.className = 'feedback-box feedback-incorrect';
+                feedbackBox.innerHTML = `Upload sentences under the <strong>Manage Sentences</strong> tab to practice here.`;
+                document.getElementById('st-next-btn').style.display = 'none';
+                return;
+            }
+
+            inputSection.style.display = 'block';
+            feedbackBox.style.display = 'none';
+            currentSentenceObj = activeSentencePool.pop();
+            
+            const selectedDropdownType = document.getElementById('st-type').value;
+            const availableTypes = ['e2c', 'c2e', 'p2e', 'e2p'];
+            currentActiveSentenceType = selectedDropdownType === 'random' ? availableTypes[Math.floor(Math.random() * availableTypes.length)] : selectedDropdownType;
+            
+            applyAnswerColorScheme(stCardBox, currentActiveSentenceType);
+
+            const inputLabel = document.getElementById('st-input-label');
+            document.getElementById('st-prompt-label').innerText = "Translate the sentence:";
+
+            if (currentActiveSentenceType === 'e2c') {
+                promptTextEl.innerText = currentSentenceObj.english;
+                inputLabel.innerText = "Your Translation (Chinese Characters):";
+                document.getElementById('st-user-input').placeholder = "Type Traditional Chinese characters here...";
+            } else if (currentActiveSentenceType === 'c2e') {
+                promptTextEl.innerText = currentSentenceObj.chinese;
+                inputLabel.innerText = "Your Translation (English):";
+                document.getElementById('st-user-input').placeholder = "Type English translation here...";
+            } else if (currentActiveSentenceType === 'p2e') {
+                promptTextEl.innerText = currentSentenceObj.pinyin;
+                inputLabel.innerText = "Your Translation (English):";
+                document.getElementById('st-user-input').placeholder = "Type English translation here...";
+            } else if (currentActiveSentenceType === 'e2p') {
+                promptTextEl.innerText = currentSentenceObj.english;
+                inputLabel.innerText = "Your Translation (Pinyin):";
+                document.getElementById('st-user-input').placeholder = "Type Pinyin here...";
+            }
+
+            document.getElementById('st-user-input').value = '';
+            document.getElementById('st-next-btn').style.display = 'none';
+        }
+
+        function sanitizeAnswer(str) {
+            return str
+                .toLowerCase()
+                .trim()
+                .replace(/[\s.,\/#!$%\^&\*;:{}=\-_`~()？，。！"'“”‘’、]/g, "");
+        }
+
+        function checkSentenceAnswer() {
+            const userText = document.getElementById('st-user-input').value;
+            if (!userText.trim()) return;
+
+            let isCorrect = false;
+            const cleanUser = sanitizeAnswer(userText);
+
+            if (currentActiveSentenceType === 'e2c') {
+                const cleanMain = sanitizeAnswer(currentSentenceObj.chinese);
+                isCorrect = (cleanUser === cleanMain);
+                if (!isCorrect && currentSentenceObj.altChinese) {
+                    isCorrect = currentSentenceObj.altChinese.some(alt => sanitizeAnswer(alt) === cleanUser);
+                }
+            } else if (currentActiveSentenceType === 'e2p' || currentActiveSentenceType === 'p2e') {
+                const cleanTarget = sanitizeAnswer(currentActiveSentenceType === 'e2p' ? currentSentenceObj.pinyin : currentSentenceObj.english);
+                isCorrect = (cleanUser === cleanTarget);
+                if (!isCorrect && currentSentenceObj.altEnglish && currentActiveSentenceType === 'p2e') {
+                    isCorrect = currentSentenceObj.altEnglish.some(alt => sanitizeAnswer(alt) === cleanUser);
+                }
+            } else {
+                const cleanEnglish = sanitizeAnswer(currentSentenceObj.english);
+                isCorrect = (cleanUser === cleanEnglish);
+                if (!isCorrect && currentSentenceObj.altEnglish) {
+                    isCorrect = currentSentenceObj.altEnglish.some(alt => sanitizeAnswer(alt) === cleanUser);
+                }
+            }
+
+            showSentenceFeedback(isCorrect, userText, currentSentenceObj, currentActiveSentenceType);
+        }
+
+        function revealSentenceAnswer() {
+            showSentenceFeedback(false, "[Revealed without guessing]", currentSentenceObj, currentActiveSentenceType);
+        }
+
+        function showSentenceFeedback(isCorrect, userText, card, mode) {
+            document.getElementById('st-input-section').style.display = 'none';
+            const feedbackBox = document.getElementById('st-feedback-box');
+            feedbackBox.style.display = 'block';
+
+            let targetDisplay = mode === 'e2c' ? `${card.chinese} (${card.pinyin})` : mode === 'e2p' ? `${card.pinyin}` : `${card.english} (${card.chinese} - ${card.pinyin})`;
+
+            if (isCorrect) {
+                feedbackBox.className = 'feedback-box feedback-correct';
+                feedbackBox.innerHTML = `✨ Correct! 太棒了！<div class="grammar-note"><strong>Target:</strong> ${targetDisplay}</div>`;
+            } else {
+                feedbackBox.className = 'feedback-box feedback-incorrect';
+                feedbackBox.innerHTML = `
+                    ❌ Not Quite Right
+                    <div style="font-size: 0.9rem; margin-top: 6px; font-weight: normal; line-height: 1.4;">
+                        <strong>Correct Answer:</strong> ${targetDisplay}<br>
+                        <strong>You wrote:</strong> ${userText}
+                    </div>
+                `;
+            }
+
+            document.getElementById('st-next-btn').style.display = 'block';
+        }
+
+        let currentToneItem = null;
+
+        function generateToneDistractors(correctPinyin) {
+            let cleanTarget = correctPinyin.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+            let options = [cleanTarget];
+
+            const toneMaps = {
+                'a': ['ā', 'á', 'ǎ', 'à'],
+                'e': ['ē', 'é', 'ě', 'è'],
+                'i': ['ī', 'í', 'ǐ', 'ì'],
+                'o': ['ō', 'ó', 'ǒ', 'ò'],
+                'u': ['ū', 'ú', 'ǔ', 'ù'],
+                'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ']
+            };
+
+            let base = cleanTarget
+                .replace(/[āáǎà]/g, 'a')
+                .replace(/[ēéěè]/g, 'e')
+                .replace(/[īíǐì]/g, 'i')
+                .replace(/[ōóǒò]/g, 'o')
+                .replace(/[ūúǔù]/g, 'u')
+                .replace(/[ǖǘǚǚ]/g, 'ü');
+
+            let targetVowel = 'a';
+            for (let v of ['a', 'e', 'o', 'i', 'u', 'ü']) {
+                if (base.includes(v)) {
+                    targetVowel = v;
+                    break;
+                }
+            }
+
+            if (toneMaps[targetVowel]) {
+                toneMaps[targetVowel].forEach(toneChar => {
+                    let variant = base.replace(targetVowel, toneChar);
+                    if (variant !== cleanTarget && !options.includes(variant)) {
+                        options.push(variant);
+                    }
+                });
+            }
+
+            let soundAlike = cleanTarget
+                .replace(/^zh/i, 'z').replace(/^z(?![h])/i, 'zh')
+                .replace(/^ch/i, 'c').replace(/^c(?![h])/i, 'ch')
+                .replace(/^sh/i, 's').replace(/^s(?![h])/i, 'sh');
+
+            if (soundAlike !== cleanTarget && !options.includes(soundAlike)) {
+                options.push(soundAlike);
+            }
+
+            let suffix = 1;
+            while (options.length < 4) {
+                let fallbackOption = base + suffix;
+                if (!options.includes(fallbackOption)) {
+                    options.push(fallbackOption);
+                }
+                suffix++;
+            }
+
+            return shuffle(options.slice(0, 4));
+        }
+
+        function loadToneCard() {
+            const feedback = document.getElementById('tone-feedback');
+            const nextBtn = document.getElementById('tone-next-btn');
+            const optionsContainer = document.getElementById('tone-options');
+            
+            feedback.style.display = 'none';
+            nextBtn.style.display = 'none';
+            optionsContainer.innerHTML = '';
+
+            if (vocabList.length < 4) {
+                document.getElementById('tone-prompt').innerText = "Need 4+ Words";
+                feedback.style.display = 'block';
+                feedback.className = 'feedback-box feedback-incorrect';
+                feedback.innerHTML = `Please add at least 4 words in the <strong>Manage Words</strong> tab to start Tone Practice.`;
+                return;
+            }
+
+            currentToneItem = weightedSampleVocab(vocabList, 1, true, 'tone', false)[0];
+            const c = normalizeConfidence(currentToneItem);
+            syncSkillConfidenceUI(c.tone, 'tone', 'tone-mastery-badge', null);
+
+            let showChinese = Math.random() > 0.5;
+            let promptLabel = showChinese ? currentToneItem.chinese : currentToneItem.english;
+            document.getElementById('tone-prompt').innerText = promptLabel;
+
+            let choices = generateToneDistractors(currentToneItem.pinyin);
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = choice;
+                btn.addEventListener('click', () => {
+                    checkToneAnswer(choice.toLowerCase().trim() === currentToneItem.pinyin.toLowerCase().trim(), currentToneItem.pinyin);
+                });
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkToneAnswer(isCorrect, correctPinyin) {
+            const feedback = document.getElementById('tone-feedback');
+            feedback.style.display = 'block';
+
+            document.querySelectorAll('#tone-options .option-btn').forEach(btn => btn.disabled = true);
+
+            const currentLvl = normalizeConfidence(currentToneItem).tone;
+            if (isCorrect) {
+                const nextConf = Math.min(3, currentLvl + 1);
+                setWordSkillConfidence(currentToneItem, 'tone', nextConf);
+                syncSkillConfidenceUI(nextConf, 'tone', 'tone-mastery-badge', null);
+                feedback.className = 'feedback-box feedback-correct';
+                feedback.innerHTML = `✨ Correct! Tone confidence updated to <strong>${CONFIDENCE_LABELS[nextConf]}</strong>.`;
+            } else {
+                const nextConf = Math.max(0, currentLvl - 1);
+                setWordSkillConfidence(currentToneItem, 'tone', nextConf);
+                syncSkillConfidenceUI(nextConf, 'tone', 'tone-mastery-badge', null);
+                feedback.className = 'feedback-box feedback-incorrect';
+                feedback.innerHTML = `❌ Not Quite Right. Correct pinyin: <strong>${correctPinyin}</strong> (Tone: ${CONFIDENCE_LABELS[nextConf]})`;
+            }
+
+            document.getElementById('tone-next-btn').style.display = 'block';
+        }
+
+        let quizQueue = [];
+        let totalItemsInSession = 0;
+        let currentQuizItem = null;
+        let currentActiveType = 'c2e';
+        let currentSkillKey = 'char';
+        let isRetryMode = false;
+
+        function startQuiz() {
+            if (vocabList.length < 4) {
+                alert('Please add at least 4 vocabulary words before starting a quiz.');
+                return;
+            }
+
+            const prioritizeWeak = document.getElementById('prioritize-weak-toggle').checked;
+            const settingType = document.getElementById('quiz-type').value;
+            const useLowest = settingType === 'random';
+            const skillKey = getSkillForQuizType(settingType);
+
+            quizQueue = weightedSampleVocab(vocabList, vocabList.length, prioritizeWeak, skillKey, useLowest);
+            totalItemsInSession = quizQueue.length;
+
+            document.getElementById('quiz-setup').style.display = 'none';
+            document.getElementById('quiz-active').style.display = 'block';
+
+            const mode = document.getElementById('quiz-mode').value;
+            if (mode === 'write') {
+                document.getElementById('mc-container').style.display = 'none';
+                document.getElementById('write-container').style.display = 'block';
+            } else {
+                document.getElementById('mc-container').style.display = 'grid';
+                document.getElementById('write-container').style.display = 'none';
+            }
+
+            loadQuestion();
+        }
+
+        function endQuiz() {
+            resetCardColorSchemes();
+            document.getElementById('quiz-setup').style.display = 'block';
+            document.getElementById('quiz-active').style.display = 'none';
+        }
+
+        function loadQuestion() {
+            if (quizQueue.length === 0) {
+                alert('🎉 Session complete! Your skill confidence ratings have been saved.');
+                endQuiz();
+                return;
+            }
+
+            isRetryMode = false;
+
+            const completed = totalItemsInSession - quizQueue.length;
+            const percent = (completed / totalItemsInSession) * 100;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${completed}/${totalItemsInSession}`;
+
+            const feedbackArea = document.getElementById('feedback-area');
+            feedbackArea.style.display = 'none';
+            feedbackArea.className = 'feedback-box';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('submit-btn').disabled = false;
+
+            currentQuizItem = quizQueue[0];
+
+            let settingType = document.getElementById('quiz-type').value;
+            const allTypes = ['c2e', 'c2p', 'p2c', 'e2c', 'p2e', 'e2p'];
+            currentActiveType = settingType === 'random' ? allTypes[Math.floor(Math.random() * allTypes.length)] : settingType;
+            currentSkillKey = getSkillForQuizType(currentActiveType);
+
+            applyAnswerColorScheme(document.getElementById('quiz-card-box'), currentActiveType);
+
+            const skillLvl = normalizeConfidence(currentQuizItem)[currentSkillKey] ?? 0;
+            syncSkillConfidenceUI(skillLvl, currentSkillKey, 'quiz-mastery-badge', 'quiz-conf-label');
+
+            let promptText = '';
+            let promptLabel = '';
+            let correctAnswer = '';
+            let targetKey = '';
+
+            if (currentActiveType === 'c2e') {
+                promptLabel = "Translate to English";
+                promptText = currentQuizItem.chinese;
+                correctAnswer = currentQuizItem.english;
+                targetKey = 'english';
+            } else if (currentActiveType === 'c2p') {
+                promptLabel = "Provide the Pinyin";
+                promptText = currentQuizItem.chinese;
+                correctAnswer = currentQuizItem.pinyin;
+                targetKey = 'pinyin';
+            } else if (currentActiveType === 'p2c') {
+                promptLabel = "Provide Chinese Characters";
+                promptText = currentQuizItem.pinyin;
+                correctAnswer = currentQuizItem.chinese;
+                targetKey = 'chinese';
+            } else if (currentActiveType === 'e2c') {
+                promptLabel = "Provide Chinese Characters";
+                promptText = currentQuizItem.english;
+                correctAnswer = currentQuizItem.chinese;
+                targetKey = 'chinese';
+            } else if (currentActiveType === 'p2e') {
+                promptLabel = "Translate to English";
+                promptText = currentQuizItem.pinyin;
+                correctAnswer = currentQuizItem.english;
+                targetKey = 'english';
+            } else if (currentActiveType === 'e2p') {
+                promptLabel = "Provide the Pinyin";
+                promptText = currentQuizItem.english;
+                correctAnswer = currentQuizItem.pinyin;
+                targetKey = 'pinyin';
+            }
+
+            document.getElementById('prompt-instruction').innerText = promptLabel;
+            document.getElementById('prompt-text').innerText = promptText;
+
+            const mode = document.getElementById('quiz-mode').value;
+            if (mode === 'mc') {
+                setupMultipleChoice(correctAnswer, targetKey);
+            } else {
+                document.getElementById('user-answer').value = '';
+                document.getElementById('user-answer').focus();
+            }
+        }
+
+        function setupMultipleChoice(correctAnswer, targetKey) {
+            const container = document.getElementById('mc-container');
+            container.innerHTML = '';
+
+            let wrongOptions = vocabList
+                .filter(i => i[targetKey] !== correctAnswer)
+                .map(i => i[targetKey]);
+            
+            wrongOptions = shuffle(wrongOptions).slice(0, 3);
+            let choices = shuffle([correctAnswer, ...wrongOptions]);
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = choice;
+                btn.addEventListener('click', () => {
+                    checkAnswer(choice === correctAnswer, correctAnswer);
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function getCorrectAnswerString() {
+            if (currentActiveType === 'c2e' || currentActiveType === 'p2e') return currentQuizItem.english;
+            if (currentActiveType === 'c2p' || currentActiveType === 'e2p') return currentQuizItem.pinyin;
+            return currentQuizItem.chinese;
+        }
+
+        function submitWriteAnswer() {
+            const userText = document.getElementById('user-answer').value.trim();
+            const feedback = document.getElementById('feedback-area');
+            const correctAnswer = getCorrectAnswerString();
+
+            if (!userText) return;
+
+            if (isRetryMode) {
+                if (userText.toLowerCase() === correctAnswer.toLowerCase()) {
+                    feedback.className = 'feedback-box feedback-correct';
+                    feedback.innerHTML = '✨ Correct! Moving on...';
+                    document.getElementById('submit-btn').disabled = true;
+                    quizQueue.shift();
+                    setTimeout(loadQuestion, 1000);
+                } else {
+                    feedback.className = 'feedback-box feedback-incorrect';
+                    feedback.innerHTML = `❌ Incorrect. Type exact correct answer: <strong>${correctAnswer}</strong>`;
+                    document.getElementById('user-answer').value = '';
+                    document.getElementById('user-answer').focus();
+                }
+                return;
+            }
+
+            const isCorrect = userText.toLowerCase() === correctAnswer.toLowerCase();
+            feedback.style.display = 'block';
+            const skillTitle = SKILL_NAMES[currentSkillKey] || "Confidence";
+            const currentLvl = normalizeConfidence(currentQuizItem)[currentSkillKey] ?? 0;
+
+            if (isCorrect) {
+                const nextConf = Math.min(3, currentLvl + 1);
+                setWordSkillConfidence(currentQuizItem, currentSkillKey, nextConf);
+                syncSkillConfidenceUI(nextConf, currentSkillKey, 'quiz-mastery-badge', 'quiz-conf-label');
+                feedback.className = 'feedback-box feedback-correct';
+                feedback.innerHTML = `✨ CORRECT!! Fantastic! (${skillTitle}: ${CONFIDENCE_LABELS[nextConf]})`;
+                document.getElementById('submit-btn').disabled = true;
+                quizQueue.shift();
+                document.getElementById('next-btn').style.display = 'block';
+            } else {
+                const nextConf = Math.max(0, currentLvl - 1);
+                setWordSkillConfidence(currentQuizItem, currentSkillKey, nextConf);
+                syncSkillConfidenceUI(nextConf, currentSkillKey, 'quiz-mastery-badge', 'quiz-conf-label');
+                isRetryMode = true;
+                feedback.className = 'feedback-box feedback-incorrect';
+                feedback.innerHTML = `❌ Incorrect. Correct answer: <strong>${correctAnswer}</strong> (${skillTitle}: ${CONFIDENCE_LABELS[nextConf]})<br><span style="font-size:0.85rem; color:var(--text-main);">Type the correct answer below to continue:</span>`;
+                document.getElementById('user-answer').value = '';
+                document.getElementById('user-answer').focus();
+            }
+        }
+
+        function checkAnswer(isCorrect, correctAnswer) {
+            const feedback = document.getElementById('feedback-area');
+            feedback.style.display = 'block';
+
+            document.querySelectorAll('#mc-container .option-btn').forEach(btn => btn.disabled = true);
+
+            const skillTitle = SKILL_NAMES[currentSkillKey] || "Confidence";
+            const currentLvl = normalizeConfidence(currentQuizItem)[currentSkillKey] ?? 0;
+
+            if (isCorrect) {
+                const nextConf = Math.min(3, currentLvl + 1);
+                setWordSkillConfidence(currentQuizItem, currentSkillKey, nextConf);
+                syncSkillConfidenceUI(nextConf, currentSkillKey, 'quiz-mastery-badge', 'quiz-conf-label');
+                feedback.className = 'feedback-box feedback-correct';
+                feedback.innerHTML = `✨ CORRECT!! Fantastic! (${skillTitle}: ${CONFIDENCE_LABELS[nextConf]})`;
+                quizQueue.shift();
+            } else {
+                const nextConf = Math.max(0, currentLvl - 1);
+                setWordSkillConfidence(currentQuizItem, currentSkillKey, nextConf);
+                syncSkillConfidenceUI(nextConf, currentSkillKey, 'quiz-mastery-badge', 'quiz-conf-label');
+                feedback.className = 'feedback-box feedback-incorrect';
+                feedback.innerHTML = `❌ Incorrect. Correct: <strong>${correctAnswer}</strong> (${skillTitle}: ${CONFIDENCE_LABELS[nextConf]})`;
+                const missedItem = quizQueue.shift();
+                quizQueue.push(missedItem);
+            }
+
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function initApp() {
+            document.getElementById('nav-quiz').addEventListener('click', () => switchTab('quiz'));
+            document.getElementById('nav-sentences').addEventListener('click', () => switchTab('sentences'));
+            document.getElementById('nav-tones').addEventListener('click', () => switchTab('tones'));
+            document.getElementById('nav-focus5').addEventListener('click', () => switchTab('focus5'));
+            document.getElementById('nav-manage').addEventListener('click', () => switchTab('manage'));
+            document.getElementById('nav-manage-sentences').addEventListener('click', () => switchTab('manage-sentences'));
+
+            document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+            document.getElementById('exit-btn').addEventListener('click', endQuiz);
+            document.getElementById('submit-btn').addEventListener('click', submitWriteAnswer);
+            document.getElementById('next-btn').addEventListener('click', loadQuestion);
+
+            document.querySelectorAll('.conf-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const lvl = parseInt(btn.getAttribute('data-level'), 10);
+                    const activeTab = document.querySelector('.tab-content.active');
+                    if (activeTab && activeTab.id === 'tones-tab' && currentToneItem) {
+                        setWordSkillConfidence(currentToneItem, 'tone', lvl);
+                        syncSkillConfidenceUI(lvl, 'tone', 'tone-mastery-badge', null);
+                    } else if (currentQuizItem) {
+                        setWordSkillConfidence(currentQuizItem, currentSkillKey, lvl);
+                        syncSkillConfidenceUI(lvl, currentSkillKey, 'quiz-mastery-badge', 'quiz-conf-label');
+                    }
+                });
+            });
+
+            document.getElementById('st-submit-btn').addEventListener('click', checkSentenceAnswer);
+            document.getElementById('st-reveal-btn').addEventListener('click', revealSentenceAnswer);
+            document.getElementById('st-next-btn').addEventListener('click', loadSentenceCard);
+
+            document.getElementById('tone-next-btn').addEventListener('click', loadToneCard);
+
+            document.getElementById('subnav-mc').addEventListener('click', () => switchFocus5Subtab('mc'));
+            document.getElementById('subnav-wr').addEventListener('click', () => switchFocus5Subtab('wr'));
+            document.getElementById('subnav-st').addEventListener('click', () => switchFocus5Subtab('st'));
+            document.getElementById('focus5-save-btn').addEventListener('click', saveFocus5WordsFromInput);
+            document.getElementById('focus5-toggle-peek-btn').addEventListener('click', () => {
+                const pillsEl = document.getElementById('focus5-pills');
+                const btn = document.getElementById('focus5-toggle-peek-btn');
+                const hidden = pillsEl.style.display === 'none';
+                pillsEl.style.display = hidden ? 'flex' : 'none';
+                btn.innerText = hidden ? 'Hide List' : 'Peek List';
+            });
+            document.getElementById('focus5-add-to-vocab-btn').addEventListener('click', pushFocus5WordsToMainVocab);
+
+            document.getElementById('f5-mc-type').addEventListener('change', loadFocus5McCard);
+            document.getElementById('f5-mc-next-btn').addEventListener('click', loadFocus5McCard);
+
+            document.getElementById('f5-write-type').addEventListener('change', loadFocus5WriteCard);
+            document.getElementById('f5-wr-submit-btn').addEventListener('click', checkFocus5WriteAnswer);
+            document.getElementById('f5-wr-next-btn').addEventListener('click', loadFocus5WriteCard);
+
+            document.getElementById('f5-st-submit-btn').addEventListener('click', () => checkFocus5SentenceAnswer(false));
+            document.getElementById('f5-st-reveal-btn').addEventListener('click', () => checkFocus5SentenceAnswer(true));
+            document.getElementById('f5-st-next-btn').addEventListener('click', () => {
+                const list = focus5State.sentences || [];
+                if (list.length > 0) {
+                    f5SentenceIndex = (f5SentenceIndex + 1) % list.length;
+                    loadFocus5SentenceCard();
+                }
+            });
+
+            document.getElementById('gemini-generate-btn').addEventListener('click', generateGeminiFocusData);
+            document.getElementById('gemini-push-sentences-btn').addEventListener('click', pushFocus5SentencesToMainTrainer);
+            document.getElementById('gemini-save-key-btn').addEventListener('click', () => {
+                const key = document.getElementById('gemini-api-key').value.trim();
+                if (key) {
+                    localStorage.setItem('gemini_api_key', key);
+                    document.getElementById('gemini-status').innerText = "API key saved in browser.";
+                }
+            });
+
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                document.getElementById('gemini-api-key').value = savedKey;
+            }
+            if ((focus5State.words || []).length > 0) {
+                document.getElementById('focus5-input').value = focus5State.words
+                    .map(w => `${w.chinese} | ${w.pinyin} | ${w.english}`)
+                    .join('\n');
+            }
+
+            document.getElementById('bulk-import-btn').addEventListener('click', bulkImport);
+            document.getElementById('add-vocab-btn').addEventListener('click', addVocab);
+            document.getElementById('export-btn').addEventListener('click', exportVocab);
+            document.getElementById('clear-btn').addEventListener('click', clearAllVocab);
+
+            document.getElementById('sentence-bulk-import-btn').addEventListener('click', bulkImportSentences);
+            document.getElementById('add-sentence-btn').addEventListener('click', addSentence);
+            document.getElementById('clear-sentences-btn').addEventListener('click', clearAllSentences);
+
+            updateVocabTable();
+            updateSentenceTable();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
