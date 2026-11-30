@@ -373,6 +373,12 @@
             color: white;
             border-color: var(--theme-color);
         }
+        .sentence-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
         .scaffold-bar {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -675,16 +681,27 @@
 
         <!-- 5-Word Sentences Mode -->
         <div id="focus5-st-panel" style="display: none;">
-            <div class="form-group" style="margin-bottom: 8px;">
-                <label style="font-size: 0.78rem;">Direction:</label>
-                <select id="f5-st-direction" style="padding: 8px; font-size: 0.85rem;">
-                    <option value="zh2en" selected>ZH ➔ EN (Default — Read & Decode)</option>
-                    <option value="en2zh">EN ➔ ZH (Produce Traditional Chinese)</option>
-                    <option value="mixed">🎲 Mixed (ZH ➔ EN & EN ➔ ZH)</option>
-                </select>
+            <div class="sentence-controls-row">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-size: 0.76rem;">Direction:</label>
+                    <select id="f5-st-direction" style="padding: 8px; font-size: 0.82rem;">
+                        <option value="zh2en" selected>ZH ➔ EN (Default)</option>
+                        <option value="en2zh">EN ➔ ZH</option>
+                        <option value="mixed">🎲 Mixed</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-size: 0.76rem;">Sentence Level:</label>
+                    <select id="f5-st-level" style="padding: 8px; font-size: 0.82rem;">
+                        <option value="all" selected>All Levels (Simple / Compound / Complex)</option>
+                        <option value="simple">Simple Sentence</option>
+                        <option value="compound">Compound Sentence</option>
+                        <option value="complex">Complex Sentence</option>
+                    </select>
+                </div>
             </div>
 
-            <div id="f5-st-scaffold-wrapper" style="display: none; margin-bottom: 10px;">
+            <div id="f5-st-scaffold-wrapper" style="display: none; margin-top: 8px; margin-bottom: 10px;">
                 <label style="font-size: 0.78rem;">EN ➔ ZH Scaffolding Tier:</label>
                 <div class="scaffold-bar">
                     <button type="button" id="f5-tier-1" class="scaffold-btn active-tier" data-tier="1">1. Word Tiles</button>
@@ -693,9 +710,10 @@
                 </div>
             </div>
 
-            <div class="quiz-card-box" id="f5-st-card-box">
+            <div class="quiz-card-box" id="f5-st-card-box" style="margin-top: 8px;">
                 <div class="quiz-header" style="margin-bottom: 6px;">
                     <span id="f5-st-counter">Sentence 0/0</span>
+                    <span id="f5-st-level-badge" class="mastery-badge" style="margin-bottom: 0;">SIMPLE</span>
                     <span id="f5-st-dir-badge">ZH ➔ EN</span>
                 </div>
                 <div id="f5-st-prompt" class="prompt-display" style="min-height: 3.2rem; display: flex; align-items: center; justify-content: center;">Generate sentences in the Etymology & Gemini drawer below.</div>
@@ -706,7 +724,6 @@
                 </div>
 
                 <div id="f5-st-input-area" style="text-align: left;">
-                    <!-- Tier 1: Word Tiles -->
                     <div id="f5-tier1-box" style="display: none;">
                         <div class="confidence-label">Selected Tiles (tap to remove):</div>
                         <div id="f5-selected-tiles" class="tile-tray"></div>
@@ -717,13 +734,11 @@
                         </div>
                     </div>
 
-                    <!-- Tier 2: Fill-in-Blank (Cloze) -->
                     <div id="f5-tier2-box" style="display: none;">
                         <div id="f5-cloze-sentence" class="cloze-preview"></div>
                         <div id="f5-cloze-clue" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px;"></div>
                     </div>
 
-                    <!-- Tier 3 / ZH->EN Input -->
                     <div id="f5-text-input-box">
                         <textarea id="f5-st-input" placeholder="Type English meaning..."></textarea>
                     </div>
@@ -758,7 +773,7 @@
                 <button type="button" id="gemini-generate-btn" style="flex: 1; padding: 8px 10px; font-size: 0.82rem;">Fetch Etymology & Sentences</button>
                 <button type="button" id="gemini-push-sentences-btn" class="secondary" style="padding: 8px 10px; font-size: 0.82rem;">+ Sentence Trainer</button>
             </div>
-            <div id="gemini-status" class="status-note">English etymology + Traditional Chinese sentences when online.</div>
+            <div id="gemini-status" class="status-note">English etymology + Simple, Compound & Complex Traditional Chinese sentences.</div>
             <div id="gemini-etymology-output"></div>
 
             <details style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(51, 65, 85, 0.5);">
@@ -910,6 +925,12 @@
             return /[A-Za-z]+_[A-Za-z0-9_]+/.test(text || "");
         }
 
+        function normalizeSentenceLevel(lvl) {
+            const val = (lvl || '').toLowerCase().trim();
+            if (val === 'simple' || val === 'compound' || val === 'complex') return val;
+            return 'simple';
+        }
+
         const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
         function getAnswerTargetFormat(questionType) {
@@ -984,6 +1005,10 @@
             etymologies: [],
             sentences: []
         };
+        focus5State.sentences = (focus5State.sentences || []).map(s => ({
+            ...s,
+            level: normalizeSentenceLevel(s.level)
+        }));
 
         function saveFocus5State() {
             localStorage.setItem('chinese_focus5_state', JSON.stringify(focus5State));
@@ -1257,8 +1282,8 @@
         let f5CurrentWriteType = 'e2c';
         let f5SentenceIndex = 0;
         let f5CurrentSentenceObj = null;
-        let f5ActiveSentenceDir = 'zh2en'; // 'zh2en' or 'en2zh'
-        let f5ScaffoldTier = 1; // 1: Word Tiles, 2: Cloze, 3: Full Write-In
+        let f5ActiveSentenceDir = 'zh2en';
+        let f5ScaffoldTier = 1;
         let f5TileChunks = [];
         let f5SelectedTileIndices = [];
         let f5ClozeTargetWord = null;
@@ -1538,12 +1563,17 @@
             }
         }
 
-        // ================= 5-WORD SENTENCES SCAFFOLDING HELPERS =================
+        function getFilteredFocus5Sentences() {
+            const all = focus5State.sentences || [];
+            const levelFilter = document.getElementById('f5-st-level').value;
+            if (levelFilter === 'all') return all;
+            return all.filter(s => normalizeSentenceLevel(s.level) === levelFilter);
+        }
+
         function segmentChineseSentence(sentenceText, focusWordsList = []) {
             const clean = toTraditional(sentenceText || '').trim();
             if (!clean) return [];
 
-            // Prefer matching known focus words first so multi-character words stay intact
             const sortedTargets = [...focusWordsList]
                 .map(w => toTraditional((w.chinese || '').trim()))
                 .filter(Boolean)
@@ -1604,7 +1634,6 @@
                 selTray.appendChild(btn);
             });
 
-            // Deterministic order per sentence card using id sort, only shuffling initial presentation via id order
             const displayOrder = [...f5TileChunks].sort((a, b) => {
                 const hashA = ((a.id * 7 + 3) % Math.max(1, f5TileChunks.length));
                 const hashB = ((b.id * 7 + 3) % Math.max(1, f5TileChunks.length));
@@ -1654,7 +1683,6 @@
                 document.getElementById('f5-cloze-clue').innerText =
                     `Target word clue: ${matchedWord.english}${matchedWord.pinyin ? ` (${matchedWord.pinyin})` : ''}`;
             } else {
-                // Fallback if none of the 5 focus words appear verbatim: blank a middle segment
                 const chunks = segmentChineseSentence(fullZh, words);
                 const midIdx = Math.max(0, Math.floor(chunks.length / 2));
                 const chosen = chunks[midIdx] || fullZh;
@@ -1707,8 +1735,9 @@
         }
 
         function loadFocus5SentenceCard() {
-            const list = focus5State.sentences || [];
+            const list = getFilteredFocus5Sentences();
             const counterEl = document.getElementById('f5-st-counter');
+            const levelBadgeEl = document.getElementById('f5-st-level-badge');
             const dirEl = document.getElementById('f5-st-dir-badge');
             const promptEl = document.getElementById('f5-st-prompt');
             const feedbackEl = document.getElementById('f5-st-feedback');
@@ -1726,14 +1755,19 @@
                 document.getElementById('f5-st-scaffold-wrapper').style.display = 'none';
                 document.getElementById('f5-st-pinyin-helper').style.display = 'none';
                 counterEl.innerText = "Sentence 0/0";
-                promptEl.innerText = 'Generate sentences in the Etymology & Gemini drawer below.';
+                levelBadgeEl.innerText = "NONE";
+                promptEl.innerText = (focus5State.sentences || []).length === 0
+                    ? 'Generate sentences in the Etymology & Gemini drawer below.'
+                    : 'No sentences in this level yet—fetch again or switch to All Levels.';
                 f5CurrentSentenceObj = null;
                 return;
             }
 
             if (f5SentenceIndex >= list.length) f5SentenceIndex = 0;
             f5CurrentSentenceObj = list[f5SentenceIndex];
+            const lvl = normalizeSentenceLevel(f5CurrentSentenceObj.level);
             counterEl.innerText = `Sentence ${f5SentenceIndex + 1}/${list.length}`;
+            levelBadgeEl.innerText = lvl.toUpperCase();
 
             const dirSetting = document.getElementById('f5-st-direction').value;
             if (dirSetting === 'mixed') {
@@ -1760,11 +1794,12 @@
             if (!f5CurrentSentenceObj) return;
             const feedbackEl = document.getElementById('f5-st-feedback');
             feedbackEl.style.display = 'block';
+            const lvl = normalizeSentenceLevel(f5CurrentSentenceObj.level).toUpperCase();
             const fullTarget = `${toTraditional(f5CurrentSentenceObj.chinese)} (${f5CurrentSentenceObj.pinyin}) — ${f5CurrentSentenceObj.english}`;
 
             if (revealOnly) {
                 feedbackEl.className = 'feedback-box feedback-incorrect';
-                feedbackEl.innerHTML = `❌ Target Answer:<div class="grammar-note"><strong>${fullTarget}</strong></div>`;
+                feedbackEl.innerHTML = `❌ Target Answer (${lvl}):<div class="grammar-note"><strong>${fullTarget}</strong></div>`;
                 return;
             }
 
@@ -1802,10 +1837,10 @@
 
             if (isCorrect) {
                 feedbackEl.className = 'feedback-box feedback-correct';
-                feedbackEl.innerHTML = `✨ Correct!<div class="grammar-note"><strong>Full Sentence:</strong> ${fullTarget}</div>`;
+                feedbackEl.innerHTML = `✨ Correct! (${lvl})<div class="grammar-note"><strong>Full Sentence:</strong> ${fullTarget}</div>`;
             } else {
                 feedbackEl.className = 'feedback-box feedback-incorrect';
-                feedbackEl.innerHTML = `❌ Not Quite Right<div class="grammar-note"><strong>Target:</strong> ${fullTarget}<br><strong>You entered:</strong> ${userSummary}</div>`;
+                feedbackEl.innerHTML = `❌ Not Quite Right (${lvl})<div class="grammar-note"><strong>Target:</strong> ${fullTarget}<br><strong>You entered:</strong> ${userSummary}</div>`;
             }
         }
 
@@ -1850,9 +1885,13 @@
             statusEl.innerText = "Connecting to Gemini...";
 
             const prompt = `You are a helpful Chinese language tutor explaining vocabulary in ENGLISH to an English speaker.
-Language rules:
+Language & grammar rules:
 1. Write "etymology" and "mnemonic" in clear, natural ENGLISH (you may quote Traditional Chinese characters in parentheses when breaking down parts).
 2. Write "chinese" for words and sentences strictly in Traditional Chinese (繁體中文) — never Simplified Chinese and never placeholder tags like F_C_D_.
+3. Build practice sentences across THREE explicit grammar levels using these 5 focus words:
+   - "simple": 2 short, single-clause sentences (one subject + predicate, clear everyday phrasing).
+   - "compound": 2 compound sentences joining two independent clauses (e.g., 可是, 但是, 而且, 還是).
+   - "complex": 2 complex sentences with a dependent/subordinate relationship (e.g., 因為...所以..., 雖然...但是..., 如果...的話...).
 
 For these exact Chinese words/phrases: ${JSON.stringify(words)}.
 Return ONLY valid JSON with this exact schema:
@@ -1868,13 +1907,14 @@ Return ONLY valid JSON with this exact schema:
   ],
   "sentences": [
     {
-      "chinese": "Natural short Traditional Chinese sentence using these focus words",
+      "level": "simple",
+      "chinese": "Traditional Chinese sentence",
       "pinyin": "...",
       "english": "Natural English translation"
     }
   ]
 }
-Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
+Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "compound", 2 "complex").`;
 
             try {
                 const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1906,6 +1946,7 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
 
                 focus5State.sentences = (Array.isArray(parsed.sentences) ? parsed.sentences : [])
                     .map(s => ({
+                        level: normalizeSentenceLevel(s.level),
                         chinese: toTraditional(s.chinese || ''),
                         pinyin: s.pinyin || '',
                         english: s.english || ''
@@ -1917,7 +1958,7 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
 
                 renderEtymologyCards();
                 loadFocus5SentenceCard();
-                statusEl.innerText = `Loaded ${focus5State.etymologies.length} English etymologies and ${focus5State.sentences.length} Traditional Chinese sentences.`;
+                statusEl.innerText = `Loaded ${focus5State.etymologies.length} etymologies and ${focus5State.sentences.length} sentences (Simple / Compound / Complex).`;
             } catch (err) {
                 statusEl.innerText = `Could not fetch from Gemini (${err.message}). Check API key or connection.`;
             }
@@ -2602,6 +2643,10 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
             document.getElementById('f5-wr-next-btn').addEventListener('click', loadFocus5WriteCard);
 
             document.getElementById('f5-st-direction').addEventListener('change', loadFocus5SentenceCard);
+            document.getElementById('f5-st-level').addEventListener('change', () => {
+                f5SentenceIndex = 0;
+                loadFocus5SentenceCard();
+            });
             document.querySelectorAll('.scaffold-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const tier = parseInt(btn.getAttribute('data-tier'), 10);
@@ -2622,7 +2667,7 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
             document.getElementById('f5-st-submit-btn').addEventListener('click', () => checkFocus5SentenceAnswer(false));
             document.getElementById('f5-st-reveal-btn').addEventListener('click', () => checkFocus5SentenceAnswer(true));
             document.getElementById('f5-st-next-btn').addEventListener('click', () => {
-                const list = focus5State.sentences || [];
+                const list = getFilteredFocus5Sentences();
                 if (list.length > 0) {
                     f5SentenceIndex = (f5SentenceIndex + 1) % list.length;
                     loadFocus5SentenceCard();
