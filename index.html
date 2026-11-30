@@ -373,6 +373,68 @@
             color: white;
             border-color: var(--theme-color);
         }
+        .scaffold-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .scaffold-btn {
+            padding: 7px 6px;
+            font-size: 0.76rem;
+            background-color: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+        }
+        .scaffold-btn.active-tier {
+            background-color: var(--theme-color);
+            color: white;
+            border-color: var(--theme-color);
+        }
+        .tile-tray {
+            min-height: 46px;
+            padding: 8px;
+            border-radius: 8px;
+            background-color: #1e293b;
+            border: 1px dashed var(--card-border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .word-tile-btn {
+            padding: 7px 11px;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            background-color: #334155;
+            color: var(--text-main);
+            border: 1px solid #475569;
+        }
+        .word-tile-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .cloze-preview {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #1e293b;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .cloze-blank-chip {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 6px;
+            background-color: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            font-weight: 700;
+        }
         .word-pill-list {
             display: flex;
             flex-wrap: wrap;
@@ -611,15 +673,61 @@
             </div>
         </div>
 
+        <!-- 5-Word Sentences Mode -->
         <div id="focus5-st-panel" style="display: none;">
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label style="font-size: 0.78rem;">Direction:</label>
+                <select id="f5-st-direction" style="padding: 8px; font-size: 0.85rem;">
+                    <option value="zh2en" selected>ZH ➔ EN (Default — Read & Decode)</option>
+                    <option value="en2zh">EN ➔ ZH (Produce Traditional Chinese)</option>
+                    <option value="mixed">🎲 Mixed (ZH ➔ EN & EN ➔ ZH)</option>
+                </select>
+            </div>
+
+            <div id="f5-st-scaffold-wrapper" style="display: none; margin-bottom: 10px;">
+                <label style="font-size: 0.78rem;">EN ➔ ZH Scaffolding Tier:</label>
+                <div class="scaffold-bar">
+                    <button type="button" id="f5-tier-1" class="scaffold-btn active-tier" data-tier="1">1. Word Tiles</button>
+                    <button type="button" id="f5-tier-2" class="scaffold-btn" data-tier="2">2. Fill-in-Blank</button>
+                    <button type="button" id="f5-tier-3" class="scaffold-btn" data-tier="3">3. Full Write-In</button>
+                </div>
+            </div>
+
             <div class="quiz-card-box" id="f5-st-card-box">
                 <div class="quiz-header" style="margin-bottom: 6px;">
                     <span id="f5-st-counter">Sentence 0/0</span>
-                    <span id="f5-st-dir-badge">EN ➔ ZH</span>
+                    <span id="f5-st-dir-badge">ZH ➔ EN</span>
                 </div>
                 <div id="f5-st-prompt" class="prompt-display" style="min-height: 3.2rem; display: flex; align-items: center; justify-content: center;">Generate sentences in the Etymology & Gemini drawer below.</div>
+
+                <div id="f5-st-pinyin-helper" style="display: none; margin-bottom: 10px;">
+                    <button type="button" id="f5-st-toggle-pinyin-btn" class="secondary" style="padding: 5px 10px; font-size: 0.78rem;">Show Pinyin</button>
+                    <div id="f5-st-pinyin-text" style="display: none; margin-top: 6px; font-size: 0.92rem; color: #c084fc;"></div>
+                </div>
+
                 <div id="f5-st-input-area" style="text-align: left;">
-                    <textarea id="f5-st-input" placeholder="Translate the sentence..."></textarea>
+                    <!-- Tier 1: Word Tiles -->
+                    <div id="f5-tier1-box" style="display: none;">
+                        <div class="confidence-label">Selected Tiles (tap to remove):</div>
+                        <div id="f5-selected-tiles" class="tile-tray"></div>
+                        <div class="confidence-label">Available Tiles (tap to add):</div>
+                        <div id="f5-available-tiles" class="tile-tray"></div>
+                        <div style="margin-bottom: 8px;">
+                            <button type="button" id="f5-clear-tiles-btn" class="secondary" style="padding: 5px 10px; font-size: 0.78rem;">Clear Tiles</button>
+                        </div>
+                    </div>
+
+                    <!-- Tier 2: Fill-in-Blank (Cloze) -->
+                    <div id="f5-tier2-box" style="display: none;">
+                        <div id="f5-cloze-sentence" class="cloze-preview"></div>
+                        <div id="f5-cloze-clue" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px;"></div>
+                    </div>
+
+                    <!-- Tier 3 / ZH->EN Input -->
+                    <div id="f5-text-input-box">
+                        <textarea id="f5-st-input" placeholder="Type English meaning..."></textarea>
+                    </div>
+
                     <div style="display: flex; gap: 8px; margin-top: 8px;">
                         <button type="button" id="f5-st-submit-btn" style="flex: 1; padding: 8px;">Submit</button>
                         <button type="button" id="f5-st-reveal-btn" class="secondary" style="padding: 8px;">Reveal</button>
@@ -1149,6 +1257,13 @@
         let f5CurrentWriteType = 'e2c';
         let f5SentenceIndex = 0;
         let f5CurrentSentenceObj = null;
+        let f5ActiveSentenceDir = 'zh2en'; // 'zh2en' or 'en2zh'
+        let f5ScaffoldTier = 1; // 1: Word Tiles, 2: Cloze, 3: Full Write-In
+        let f5TileChunks = [];
+        let f5SelectedTileIndices = [];
+        let f5ClozeTargetWord = null;
+        let f5ClozePrefix = '';
+        let f5ClozeSuffix = '';
 
         function updateFocus5CountLabel() {
             const count = (focus5State.words || []).length;
@@ -1189,7 +1304,11 @@
             lines.forEach(line => {
                 const parsed = parseDelimitedLine(line);
                 if (parsed) {
-                    parsedWords.push(parsed);
+                    parsedWords.push({
+                        chinese: toTraditional(parsed.chinese),
+                        pinyin: parsed.pinyin,
+                        english: parsed.english
+                    });
                 }
             });
 
@@ -1419,6 +1538,174 @@
             }
         }
 
+        // ================= 5-WORD SENTENCES SCAFFOLDING HELPERS =================
+        function segmentChineseSentence(sentenceText, focusWordsList = []) {
+            const clean = toTraditional(sentenceText || '').trim();
+            if (!clean) return [];
+
+            // Prefer matching known focus words first so multi-character words stay intact
+            const sortedTargets = [...focusWordsList]
+                .map(w => toTraditional((w.chinese || '').trim()))
+                .filter(Boolean)
+                .sort((a, b) => b.length - a.length);
+
+            if (sortedTargets.length > 0) {
+                for (const target of sortedTargets) {
+                    const idx = clean.indexOf(target);
+                    if (idx !== -1) {
+                        const before = clean.slice(0, idx);
+                        const after = clean.slice(idx + target.length);
+                        const chunks = [];
+                        [...before].forEach(ch => { if (ch.trim()) chunks.push(ch); });
+                        chunks.push(target);
+                        [...after].forEach(ch => { if (ch.trim()) chunks.push(ch); });
+                        if (chunks.length >= 2) return chunks;
+                    }
+                }
+            }
+
+            if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+                const segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+                const segs = Array.from(segmenter.segment(clean))
+                    .map(s => s.segment.trim())
+                    .filter(s => s && !/^[，。！？、；：「」『』（）《》.,!?;:'"()-]+$/.test(s));
+                if (segs.length >= 2) return segs;
+            }
+
+            return Array.from(clean).filter(ch => ch.trim() && !/^[，。！？、；：「」『』（）《》.,!?;:'"()-]+$/.test(ch));
+        }
+
+        function prepareTier1Tiles(sentenceObj) {
+            const chunks = segmentChineseSentence(sentenceObj.chinese, focus5State.words || []);
+            f5TileChunks = chunks.map((text, idx) => ({ id: idx, text }));
+            f5SelectedTileIndices = [];
+            renderFocus5Tiles();
+        }
+
+        function renderFocus5Tiles() {
+            const selTray = document.getElementById('f5-selected-tiles');
+            const availTray = document.getElementById('f5-available-tiles');
+            if (!selTray || !availTray) return;
+
+            selTray.innerHTML = '';
+            availTray.innerHTML = '';
+
+            f5SelectedTileIndices.forEach((chunkId, pos) => {
+                const chunk = f5TileChunks.find(c => c.id === chunkId);
+                if (!chunk) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'word-tile-btn';
+                btn.innerText = chunk.text;
+                btn.addEventListener('click', () => {
+                    f5SelectedTileIndices.splice(pos, 1);
+                    renderFocus5Tiles();
+                });
+                selTray.appendChild(btn);
+            });
+
+            // Deterministic order per sentence card using id sort, only shuffling initial presentation via id order
+            const displayOrder = [...f5TileChunks].sort((a, b) => {
+                const hashA = ((a.id * 7 + 3) % Math.max(1, f5TileChunks.length));
+                const hashB = ((b.id * 7 + 3) % Math.max(1, f5TileChunks.length));
+                return hashA - hashB || a.id - b.id;
+            });
+
+            displayOrder.forEach(chunk => {
+                const isPicked = f5SelectedTileIndices.includes(chunk.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'word-tile-btn';
+                btn.innerText = chunk.text;
+                btn.disabled = isPicked;
+                btn.addEventListener('click', () => {
+                    if (!f5SelectedTileIndices.includes(chunk.id)) {
+                        f5SelectedTileIndices.push(chunk.id);
+                        renderFocus5Tiles();
+                    }
+                });
+                availTray.appendChild(btn);
+            });
+        }
+
+        function prepareTier2Cloze(sentenceObj) {
+            const fullZh = toTraditional(sentenceObj.chinese || '');
+            const words = focus5State.words || [];
+            let matchedWord = null;
+            let matchIdx = -1;
+
+            for (const w of words) {
+                const target = toTraditional((w.chinese || '').trim());
+                if (!target) continue;
+                const found = fullZh.indexOf(target);
+                if (found !== -1) {
+                    matchedWord = { chinese: target, english: w.english, pinyin: w.pinyin };
+                    matchIdx = found;
+                    break;
+                }
+            }
+
+            if (matchedWord && matchIdx !== -1) {
+                f5ClozeTargetWord = matchedWord.chinese;
+                f5ClozePrefix = fullZh.slice(0, matchIdx);
+                f5ClozeSuffix = fullZh.slice(matchIdx + matchedWord.chinese.length);
+                document.getElementById('f5-cloze-sentence').innerHTML =
+                    `${f5ClozePrefix}<span class="cloze-blank-chip">[ ____ ]</span>${f5ClozeSuffix}`;
+                document.getElementById('f5-cloze-clue').innerText =
+                    `Target word clue: ${matchedWord.english}${matchedWord.pinyin ? ` (${matchedWord.pinyin})` : ''}`;
+            } else {
+                // Fallback if none of the 5 focus words appear verbatim: blank a middle segment
+                const chunks = segmentChineseSentence(fullZh, words);
+                const midIdx = Math.max(0, Math.floor(chunks.length / 2));
+                const chosen = chunks[midIdx] || fullZh;
+                const found = fullZh.indexOf(chosen);
+                f5ClozeTargetWord = chosen;
+                f5ClozePrefix = found >= 0 ? fullZh.slice(0, found) : '';
+                f5ClozeSuffix = found >= 0 ? fullZh.slice(found + chosen.length) : '';
+                document.getElementById('f5-cloze-sentence').innerHTML =
+                    `${f5ClozePrefix}<span class="cloze-blank-chip">[ ____ ]</span>${f5ClozeSuffix}`;
+                document.getElementById('f5-cloze-clue').innerText = 'Fill in the missing Traditional Chinese word/chunk:';
+            }
+
+            document.getElementById('f5-st-input').placeholder = "Type the missing Traditional Chinese word...";
+        }
+
+        function setFocus5ScaffoldTier(tier) {
+            f5ScaffoldTier = tier;
+            document.querySelectorAll('.scaffold-btn').forEach(btn => {
+                const t = parseInt(btn.getAttribute('data-tier'), 10);
+                btn.classList.toggle('active-tier', t === tier);
+            });
+            updateFocus5ScaffoldPanels();
+        }
+
+        function updateFocus5ScaffoldPanels() {
+            const isEnToZh = (f5ActiveSentenceDir === 'en2zh');
+            document.getElementById('f5-st-scaffold-wrapper').style.display = isEnToZh ? 'block' : 'none';
+            document.getElementById('f5-st-pinyin-helper').style.display = isEnToZh ? 'none' : 'block';
+
+            if (!isEnToZh) {
+                document.getElementById('f5-tier1-box').style.display = 'none';
+                document.getElementById('f5-tier2-box').style.display = 'none';
+                document.getElementById('f5-text-input-box').style.display = 'block';
+                document.getElementById('f5-st-input').placeholder = "Type English meaning...";
+                return;
+            }
+
+            document.getElementById('f5-tier1-box').style.display = (f5ScaffoldTier === 1) ? 'block' : 'none';
+            document.getElementById('f5-tier2-box').style.display = (f5ScaffoldTier === 2) ? 'block' : 'none';
+            document.getElementById('f5-text-input-box').style.display = (f5ScaffoldTier === 3 || f5ScaffoldTier === 2) ? 'block' : 'none';
+
+            if (f5ScaffoldTier === 3) {
+                document.getElementById('f5-st-input').placeholder = "Type the full Traditional Chinese sentence...";
+            }
+
+            if (f5CurrentSentenceObj) {
+                if (f5ScaffoldTier === 1) prepareTier1Tiles(f5CurrentSentenceObj);
+                if (f5ScaffoldTier === 2) prepareTier2Cloze(f5CurrentSentenceObj);
+            }
+        }
+
         function loadFocus5SentenceCard() {
             const list = focus5State.sentences || [];
             const counterEl = document.getElementById('f5-st-counter');
@@ -1426,14 +1713,20 @@
             const promptEl = document.getElementById('f5-st-prompt');
             const feedbackEl = document.getElementById('f5-st-feedback');
             const cardEl = document.getElementById('f5-st-card-box');
+            const pinyinTextEl = document.getElementById('f5-st-pinyin-text');
+            const pinyinBtnEl = document.getElementById('f5-st-toggle-pinyin-btn');
 
             feedbackEl.style.display = 'none';
             document.getElementById('f5-st-input').value = '';
+            pinyinTextEl.style.display = 'none';
+            if (pinyinBtnEl) pinyinBtnEl.innerText = 'Show Pinyin';
 
             if (list.length === 0) {
                 resetCardColorSchemes();
+                document.getElementById('f5-st-scaffold-wrapper').style.display = 'none';
+                document.getElementById('f5-st-pinyin-helper').style.display = 'none';
                 counterEl.innerText = "Sentence 0/0";
-                promptEl.innerText = 'Open "Etymology & AI Sentences" below while online to generate sentences.';
+                promptEl.innerText = 'Generate sentences in the Etymology & Gemini drawer below.';
                 f5CurrentSentenceObj = null;
                 return;
             }
@@ -1442,41 +1735,77 @@
             f5CurrentSentenceObj = list[f5SentenceIndex];
             counterEl.innerText = `Sentence ${f5SentenceIndex + 1}/${list.length}`;
 
-            const askChinese = (f5SentenceIndex % 2 === 0);
-            if (askChinese) {
+            const dirSetting = document.getElementById('f5-st-direction').value;
+            if (dirSetting === 'mixed') {
+                f5ActiveSentenceDir = (f5SentenceIndex % 2 === 0) ? 'zh2en' : 'en2zh';
+            } else {
+                f5ActiveSentenceDir = dirSetting;
+            }
+
+            if (f5ActiveSentenceDir === 'zh2en') {
+                dirEl.innerText = "ZH ➔ EN";
+                applyAnswerColorScheme(cardEl, 'c2e');
+                promptEl.innerText = toTraditional(f5CurrentSentenceObj.chinese);
+                pinyinTextEl.innerText = f5CurrentSentenceObj.pinyin || '';
+            } else {
                 dirEl.innerText = "EN ➔ ZH";
                 applyAnswerColorScheme(cardEl, 'e2c');
                 promptEl.innerText = f5CurrentSentenceObj.english;
-                document.getElementById('f5-st-input').placeholder = "Type Traditional Chinese characters...";
-            } else {
-                dirEl.innerText = "ZH ➔ EN";
-                applyAnswerColorScheme(cardEl, 'c2e');
-                promptEl.innerText = f5CurrentSentenceObj.chinese;
-                document.getElementById('f5-st-input').placeholder = "Type English meaning...";
             }
+
+            updateFocus5ScaffoldPanels();
         }
 
         function checkFocus5SentenceAnswer(revealOnly = false) {
             if (!f5CurrentSentenceObj) return;
-            const userText = document.getElementById('f5-st-input').value.trim();
-            if (!revealOnly && !userText) return;
-
-            const askChinese = (f5SentenceIndex % 2 === 0);
-            const targetSanitized = askChinese
-                ? sanitizeAnswer(f5CurrentSentenceObj.chinese)
-                : sanitizeAnswer(f5CurrentSentenceObj.english);
-            const isCorrect = !revealOnly && (sanitizeAnswer(userText) === targetSanitized);
-
             const feedbackEl = document.getElementById('f5-st-feedback');
             feedbackEl.style.display = 'block';
-            const fullTarget = `${f5CurrentSentenceObj.chinese} (${f5CurrentSentenceObj.pinyin}) — ${f5CurrentSentenceObj.english}`;
+            const fullTarget = `${toTraditional(f5CurrentSentenceObj.chinese)} (${f5CurrentSentenceObj.pinyin}) — ${f5CurrentSentenceObj.english}`;
+
+            if (revealOnly) {
+                feedbackEl.className = 'feedback-box feedback-incorrect';
+                feedbackEl.innerHTML = `❌ Target Answer:<div class="grammar-note"><strong>${fullTarget}</strong></div>`;
+                return;
+            }
+
+            let isCorrect = false;
+            let userSummary = '';
+
+            if (f5ActiveSentenceDir === 'zh2en') {
+                const userText = document.getElementById('f5-st-input').value.trim();
+                if (!userText) return;
+                userSummary = userText;
+                isCorrect = sanitizeAnswer(userText) === sanitizeAnswer(f5CurrentSentenceObj.english);
+            } else {
+                if (f5ScaffoldTier === 1) {
+                    const assembled = f5SelectedTileIndices
+                        .map(id => {
+                            const found = f5TileChunks.find(c => c.id === id);
+                            return found ? found.text : '';
+                        })
+                        .join('');
+                    if (!assembled) return;
+                    userSummary = assembled;
+                    isCorrect = sanitizeAnswer(toTraditional(assembled)) === sanitizeAnswer(toTraditional(f5CurrentSentenceObj.chinese));
+                } else if (f5ScaffoldTier === 2) {
+                    const blankAnswer = document.getElementById('f5-st-input').value.trim();
+                    if (!blankAnswer) return;
+                    userSummary = `${f5ClozePrefix}${blankAnswer}${f5ClozeSuffix}`;
+                    isCorrect = sanitizeAnswer(toTraditional(blankAnswer)) === sanitizeAnswer(toTraditional(f5ClozeTargetWord));
+                } else {
+                    const userText = document.getElementById('f5-st-input').value.trim();
+                    if (!userText) return;
+                    userSummary = userText;
+                    isCorrect = sanitizeAnswer(toTraditional(userText)) === sanitizeAnswer(toTraditional(f5CurrentSentenceObj.chinese));
+                }
+            }
 
             if (isCorrect) {
                 feedbackEl.className = 'feedback-box feedback-correct';
                 feedbackEl.innerHTML = `✨ Correct!<div class="grammar-note"><strong>Full Sentence:</strong> ${fullTarget}</div>`;
             } else {
                 feedbackEl.className = 'feedback-box feedback-incorrect';
-                feedbackEl.innerHTML = `❌ Target Answer:<div class="grammar-note"><strong>${fullTarget}</strong>${userText ? `<br><strong>You wrote:</strong> ${userText}` : ''}</div>`;
+                feedbackEl.innerHTML = `❌ Not Quite Right<div class="grammar-note"><strong>Target:</strong> ${fullTarget}<br><strong>You entered:</strong> ${userSummary}</div>`;
             }
         }
 
@@ -2272,6 +2601,24 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
             document.getElementById('f5-wr-submit-btn').addEventListener('click', checkFocus5WriteAnswer);
             document.getElementById('f5-wr-next-btn').addEventListener('click', loadFocus5WriteCard);
 
+            document.getElementById('f5-st-direction').addEventListener('change', loadFocus5SentenceCard);
+            document.querySelectorAll('.scaffold-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tier = parseInt(btn.getAttribute('data-tier'), 10);
+                    setFocus5ScaffoldTier(tier);
+                });
+            });
+            document.getElementById('f5-st-toggle-pinyin-btn').addEventListener('click', () => {
+                const pyEl = document.getElementById('f5-st-pinyin-text');
+                const btn = document.getElementById('f5-st-toggle-pinyin-btn');
+                const shown = pyEl.style.display === 'block';
+                pyEl.style.display = shown ? 'none' : 'block';
+                btn.innerText = shown ? 'Show Pinyin' : 'Hide Pinyin';
+            });
+            document.getElementById('f5-clear-tiles-btn').addEventListener('click', () => {
+                f5SelectedTileIndices = [];
+                renderFocus5Tiles();
+            });
             document.getElementById('f5-st-submit-btn').addEventListener('click', () => checkFocus5SentenceAnswer(false));
             document.getElementById('f5-st-reveal-btn').addEventListener('click', () => checkFocus5SentenceAnswer(true));
             document.getElementById('f5-st-next-btn').addEventListener('click', () => {
