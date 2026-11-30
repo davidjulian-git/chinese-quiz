@@ -645,12 +645,12 @@
         </details>
 
         <details id="focus5-gemini-drawer" class="quiet-drawer">
-            <summary>Etymology & AI Sentences — Traditional Chinese (Online)</summary>
+            <summary>Etymology & AI Sentences (Online)</summary>
             <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
                 <button type="button" id="gemini-generate-btn" style="flex: 1; padding: 8px 10px; font-size: 0.82rem;">Fetch Etymology & Sentences</button>
                 <button type="button" id="gemini-push-sentences-btn" class="secondary" style="padding: 8px 10px; font-size: 0.82rem;">+ Sentence Trainer</button>
             </div>
-            <div id="gemini-status" class="status-note">Uses saved API key when online (Traditional Chinese output).</div>
+            <div id="gemini-status" class="status-note">English etymology + Traditional Chinese sentences when online.</div>
             <div id="gemini-etymology-output"></div>
 
             <details style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(51, 65, 85, 0.5);">
@@ -781,75 +781,16 @@
         };
 
         const SIMP_TO_TRAD = {
-            "欢": "歡",
-            "学": "學",
-            "习": "習",
-            "国": "國",
-            "语": "語",
-            "说": "說",
-            "话": "話",
-            "买": "買",
-            "卖": "賣",
-            "车": "車",
-            "书": "書",
-            "电": "電",
-            "视": "視",
-            "机": "機",
-            "饭": "飯",
-            "馆": "館",
-            "门": "門",
-            "开": "開",
-            "关": "關",
-            "东": "東",
-            "西": "西",
-            "见": "見",
-            "听": "聽",
-            "爱": "愛",
-            "乐": "樂",
-            "飞": "飛",
-            "来": "來",
-            "时": "時",
-            "间": "間",
-            "问": "問",
-            "题": "題",
-            "认": "認",
-            "识": "識",
-            "谢": "謝",
-            "请": "請",
-            "对": "對",
-            "错": "錯",
-            "这": "這",
-            "那": "那",
-            "个": "個",
-            "们": "們",
-            "长": "長",
-            "发": "發",
-            "现": "現",
-            "实": "實",
-            "际": "際",
-            "经": "經",
-            "过": "過",
-            "还": "還",
-            "觉": "覺",
-            "得": "得",
-            "体": "體",
-            "会": "會",
-            "动": "動",
-            "运": "運",
-            "兴": "興",
-            "奋": "奮",
-            "气": "氣",
-            "热": "熱",
-            "冷": "冷",
-            "风": "風",
-            "雨": "雨",
-            "雪": "雪",
-            "鸟": "鳥",
-            "鱼": "魚",
-            "马": "馬",
-            "龙": "龍",
-            "汉": "漢",
-            "字": "字"
+            "欢": "歡", "学": "學", "习": "習", "国": "國", "语": "語", "说": "說", "话": "話",
+            "买": "買", "卖": "賣", "车": "車", "书": "書", "电": "電", "视": "視", "机": "機",
+            "饭": "飯", "馆": "館", "门": "門", "开": "開", "关": "關", "东": "東", "西": "西",
+            "见": "見", "听": "聽", "爱": "愛", "乐": "樂", "飞": "飛", "来": "來", "时": "時",
+            "间": "間", "问": "問", "题": "題", "认": "認", "识": "識", "谢": "謝", "请": "請",
+            "对": "對", "错": "錯", "这": "這", "那": "那", "个": "個", "们": "們", "长": "長",
+            "发": "發", "现": "現", "实": "實", "际": "際", "经": "經", "过": "過", "还": "還",
+            "觉": "覺", "得": "得", "体": "體", "会": "會", "动": "動", "运": "運", "兴": "興",
+            "奋": "奮", "气": "氣", "热": "熱", "冷": "冷", "风": "風", "雨": "雨", "雪": "雪",
+            "鸟": "鳥", "鱼": "魚", "马": "馬", "龙": "龍", "汉": "漢", "字": "字"
         };
 
         function toTraditional(text) {
@@ -1579,8 +1520,10 @@
             localStorage.setItem('gemini_api_key', apiKey);
             statusEl.innerText = "Connecting to Gemini...";
 
-            const prompt = `You are a Traditional Chinese (繁體中文) language tutor.
-Use ONLY Traditional Chinese characters (繁體中文) in every Chinese field and example. Never use Simplified characters or placeholder tags like F_C_D_.
+            const prompt = `You are a helpful Chinese language tutor explaining vocabulary in ENGLISH to an English speaker.
+Language rules:
+1. Write "etymology" and "mnemonic" in clear, natural ENGLISH (you may quote Traditional Chinese characters in parentheses when breaking down parts).
+2. Write "chinese" for words and sentences strictly in Traditional Chinese (繁體中文) — never Simplified Chinese and never placeholder tags like F_C_D_.
 
 For these exact Chinese words/phrases: ${JSON.stringify(words)}.
 Return ONLY valid JSON with this exact schema:
@@ -1590,8 +1533,8 @@ Return ONLY valid JSON with this exact schema:
       "chinese": "Traditional Chinese word/phrase",
       "pinyin": "...",
       "english": "...",
-      "etymology": "Concise Traditional character/morpheme origin and component breakdown",
-      "mnemonic": "Short memorable hook"
+      "etymology": "English explanation of character components, radicals, and origin",
+      "mnemonic": "Short memorable English memory hook"
     }
   ],
   "sentences": [
@@ -1628,8 +1571,8 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
                     chinese: toTraditional(e.chinese || ''),
                     pinyin: e.pinyin || '',
                     english: e.english || '',
-                    etymology: toTraditional(e.etymology || ''),
-                    mnemonic: toTraditional(e.mnemonic || '')
+                    etymology: e.etymology || '',
+                    mnemonic: e.mnemonic || ''
                 }));
 
                 focus5State.sentences = (Array.isArray(parsed.sentences) ? parsed.sentences : [])
@@ -1645,7 +1588,7 @@ Include 1 etymology entry per input word and 4 to 6 short study sentences.`;
 
                 renderEtymologyCards();
                 loadFocus5SentenceCard();
-                statusEl.innerText = `Loaded ${focus5State.etymologies.length} etymologies and ${focus5State.sentences.length} sentences.`;
+                statusEl.innerText = `Loaded ${focus5State.etymologies.length} English etymologies and ${focus5State.sentences.length} Traditional Chinese sentences.`;
             } catch (err) {
                 statusEl.innerText = `Could not fetch from Gemini (${err.message}). Check API key or connection.`;
             }
