@@ -691,12 +691,12 @@
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 0.76rem;">Sentence Level:</label>
+                    <label style="font-size: 0.76rem;">Difficulty Level:</label>
                     <select id="f5-st-level" style="padding: 8px; font-size: 0.82rem;">
-                        <option value="all" selected>All Levels</option>
-                        <option value="simple">Simple</option>
-                        <option value="compound">Compound</option>
-                        <option value="complex">Complex</option>
+                        <option value="beginner" selected>Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                        <option value="all">All Levels</option>
                     </select>
                 </div>
             </div>
@@ -713,7 +713,7 @@
             <div class="quiz-card-box" id="f5-st-card-box" style="margin-top: 8px;">
                 <div class="quiz-header" style="margin-bottom: 6px;">
                     <span id="f5-st-counter">Sentence 0/0</span>
-                    <span id="f5-st-level-badge" class="mastery-badge" style="margin-bottom: 0;">SIMPLE</span>
+                    <span id="f5-st-level-badge" class="mastery-badge" style="margin-bottom: 0;">BEGINNER</span>
                     <span id="f5-st-dir-badge">ZH ➔ EN</span>
                 </div>
                 <div id="f5-st-prompt" class="prompt-display" style="min-height: 3.2rem; display: flex; align-items: center; justify-content: center;">Generate sentences in the Etymology & Gemini drawer below.</div>
@@ -773,7 +773,7 @@
                 <button type="button" id="gemini-generate-btn" style="flex: 1; padding: 8px 10px; font-size: 0.82rem;">Fetch Etymology & Sentences</button>
                 <button type="button" id="gemini-push-sentences-btn" class="secondary" style="padding: 8px 10px; font-size: 0.82rem;">+ Sentence Trainer</button>
             </div>
-            <div id="gemini-status" class="status-note">English etymology + Simple, Compound & Complex Traditional Chinese sentences.</div>
+            <div id="gemini-status" class="status-note">Generates English etymology + 2 sentences per word per level (Beginner / Intermediate / Advanced).</div>
             <div id="gemini-etymology-output"></div>
 
             <details style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(51, 65, 85, 0.5);">
@@ -910,7 +910,7 @@
             "见": "見", "听": "聽", "爱": "愛", "乐": "樂", "飞": "飛", "来": "來", "时": "時",
             "间": "間", "问": "問", "题": "題", "认": "認", "识": "識", "谢": "謝", "请": "請",
             "对": "對", "错": "錯", "这": "這", "那": "那", "个": "個", "们": "們", "长": "長",
-            "发": "發", "现": "現", "实": "實", "际": "際", "经": "經", "过": "過", "還": "還",
+            "发": "發", "现": "現", "实": "實", "际": "際", "经": "經", "过": "過", "还": "還",
             "觉": "覺", "得": "得", "体": "體", "会": "會", "动": "動", "运": "運", "兴": "興",
             "奋": "奮", "气": "氣", "热": "熱", "冷": "冷", "风": "風", "雨": "雨", "雪": "雪",
             "鸟": "鳥", "鱼": "魚", "马": "馬", "龙": "龍", "汉": "漢", "字": "字"
@@ -925,20 +925,13 @@
             return /[A-Za-z]+_[A-Za-z0-9_]+/.test(text || "");
         }
 
-        function normalizeSentenceLevel(lvl) {
+        function normalizeDifficultyLevel(lvl) {
             const val = (lvl || '').toLowerCase().trim();
-            if (val === 'simple' || val === 'compound' || val === 'complex') return val;
-            return 'simple';
-        }
-
-        function enforceLevelIntegrity(sentenceText, level) {
-            const clean = (sentenceText || '').trim();
-            const hasComma = /[，,]/.test(clean);
-            if (level === 'simple') {
-                // Simple sentences should be single-clause without comma-joined clauses
-                return !hasComma && clean.length <= 14;
-            }
-            return true;
+            if (val === 'beginner' || val === 'intermediate' || val === 'advanced') return val;
+            if (val === 'simple') return 'beginner';
+            if (val === 'compound') return 'intermediate';
+            if (val === 'complex') return 'advanced';
+            return 'beginner';
         }
 
         const GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -1017,7 +1010,7 @@
         };
         focus5State.sentences = (focus5State.sentences || []).map(s => ({
             ...s,
-            level: normalizeSentenceLevel(s.level)
+            level: normalizeDifficultyLevel(s.level)
         }));
 
         function saveFocus5State() {
@@ -1560,7 +1553,7 @@
             if (f5CurrentWriteType === 'c2e') expected = f5CurrentWriteItem.english;
             if (f5CurrentWriteType === 'e2p') expected = f5CurrentWriteItem.pinyin;
 
-            const isCorrect = sanitizeAnswer(userText) === sanitizeAnswer(expected);
+            const isCorrect = sanitizeAnswer(toTraditional(userText)) === sanitizeAnswer(toTraditional(expected));
             const feedbackEl = document.getElementById('f5-wr-feedback');
             feedbackEl.style.display = 'block';
 
@@ -1577,7 +1570,7 @@
             const all = focus5State.sentences || [];
             const levelFilter = document.getElementById('f5-st-level').value;
             if (levelFilter === 'all') return all;
-            return all.filter(s => normalizeSentenceLevel(s.level) === levelFilter);
+            return all.filter(s => normalizeDifficultyLevel(s.level) === levelFilter);
         }
 
         function segmentChineseSentence(sentenceText, focusWordsList = []) {
@@ -1673,14 +1666,30 @@
             let matchedWord = null;
             let matchIdx = -1;
 
-            for (const w of words) {
-                const target = toTraditional((w.chinese || '').trim());
-                if (!target) continue;
-                const found = fullZh.indexOf(target);
+            if (sentenceObj.focusWord) {
+                const fw = toTraditional(sentenceObj.focusWord.trim());
+                const found = fullZh.indexOf(fw);
                 if (found !== -1) {
-                    matchedWord = { chinese: target, english: w.english, pinyin: w.pinyin };
+                    const meta = words.find(w => toTraditional(w.chinese) === fw);
+                    matchedWord = {
+                        chinese: fw,
+                        english: meta ? meta.english : '',
+                        pinyin: meta ? meta.pinyin : ''
+                    };
                     matchIdx = found;
-                    break;
+                }
+            }
+
+            if (!matchedWord) {
+                for (const w of words) {
+                    const target = toTraditional((w.chinese || '').trim());
+                    if (!target) continue;
+                    const found = fullZh.indexOf(target);
+                    if (found !== -1) {
+                        matchedWord = { chinese: target, english: w.english, pinyin: w.pinyin };
+                        matchIdx = found;
+                        break;
+                    }
                 }
             }
 
@@ -1690,8 +1699,9 @@
                 f5ClozeSuffix = fullZh.slice(matchIdx + matchedWord.chinese.length);
                 document.getElementById('f5-cloze-sentence').innerHTML =
                     `${f5ClozePrefix}<span class="cloze-blank-chip">[ ____ ]</span>${f5ClozeSuffix}`;
-                document.getElementById('f5-cloze-clue').innerText =
-                    `Target word clue: ${matchedWord.english}${matchedWord.pinyin ? ` (${matchedWord.pinyin})` : ''}`;
+                document.getElementById('f5-cloze-clue').innerText = matchedWord.english
+                    ? `Target word clue: ${matchedWord.english}${matchedWord.pinyin ? ` (${matchedWord.pinyin})` : ''}`
+                    : 'Fill in the missing Traditional Chinese focus word:';
             } else {
                 const chunks = segmentChineseSentence(fullZh, words);
                 const midIdx = Math.max(0, Math.floor(chunks.length / 2));
@@ -1769,14 +1779,14 @@
                 levelBadgeEl.innerText = "NONE";
                 promptEl.innerText = (focus5State.sentences || []).length === 0
                     ? 'Generate sentences in the Etymology & Gemini drawer below.'
-                    : 'No sentences for that filter—fetch again or pick All Levels.';
+                    : 'No sentences in this level yet—fetch again or switch difficulty.';
                 f5CurrentSentenceObj = null;
                 return;
             }
 
             if (f5SentenceIndex >= list.length) f5SentenceIndex = 0;
             f5CurrentSentenceObj = list[f5SentenceIndex];
-            const lvl = normalizeSentenceLevel(f5CurrentSentenceObj.level);
+            const lvl = normalizeDifficultyLevel(f5CurrentSentenceObj.level);
             counterEl.innerText = `Sentence ${f5SentenceIndex + 1}/${list.length}`;
             levelBadgeEl.innerText = lvl.toUpperCase();
 
@@ -1801,28 +1811,117 @@
             updateFocus5ScaffoldPanels();
         }
 
-        function checkFocus5SentenceAnswer(revealOnly = false) {
+        function normalizeEnglishMeaningTokens(str) {
+            return (str || '')
+                .toLowerCase()
+                .replace(/['’]s\b/g, ' is')
+                .replace(/n['’]t\b/g, ' not')
+                .replace(/['’]re\b/g, ' are')
+                .replace(/['’]m\b/g, ' am')
+                .replace(/['’]ll\b/g, ' will')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .split(/\s+/)
+                .filter(w => w && !['a', 'an', 'the', 'to', 'very', 'really', 'just'].includes(w));
+        }
+
+        function offlineFlexibleCheck(direction, userAnswer, referenceZh, referenceEn) {
+            if (direction === 'zh2en') {
+                const cleanUser = sanitizeAnswer(userAnswer);
+                const cleanRef = sanitizeAnswer(referenceEn);
+                if (cleanUser === cleanRef) return true;
+                const userTokens = normalizeEnglishMeaningTokens(userAnswer);
+                const refTokens = normalizeEnglishMeaningTokens(referenceEn);
+                if (refTokens.length === 0 || userTokens.length === 0) return false;
+                const overlap = refTokens.filter(t => userTokens.includes(t)).length;
+                return (overlap / refTokens.length) >= 0.7 && (userTokens.length <= refTokens.length + 3);
+            } else {
+                const u = sanitizeAnswer(toTraditional(userAnswer));
+                const r = sanitizeAnswer(toTraditional(referenceZh));
+                return u === r;
+            }
+        }
+
+        async function gradeSentenceWithGemini(direction, promptText, referenceZh, referenceEn, userAnswer) {
+            const apiKey = (document.getElementById('gemini-api-key').value.trim() || localStorage.getItem('gemini_api_key') || '').trim();
+            if (!apiKey || !navigator.onLine) {
+                return {
+                    correct: offlineFlexibleCheck(direction, userAnswer, referenceZh, referenceEn),
+                    note: ''
+                };
+            }
+
+            const gradingPrompt = direction === 'zh2en'
+                ? `You are grading a Mandarin student's English translation.
+Mandarin sentence: "${referenceZh}"
+Reference English meaning: "${referenceEn}"
+Student's English answer: "${userAnswer}"
+
+Decide if the student's answer accurately conveys the meaning of the Mandarin sentence in natural English.
+- Accept valid synonyms, tense/pronoun nuances if reasonable, and natural paraphrases that keep the same core meaning.
+- Mark false if it distorts the meaning, misses a key word/negation/time aspect, or is unnatural nonsense.
+Return ONLY valid JSON: {"correct": true/false, "note": "1 short sentence explaining why if incorrect or a brief tip if acceptable"}`
+                : `You are grading a Mandarin student's Traditional Chinese sentence translation.
+English prompt: "${promptText}"
+Reference Traditional Chinese: "${referenceZh}"
+Student's Chinese answer: "${userAnswer}"
+
+Decide if the student's Mandarin sentence is grammatically natural and accurately expresses the English prompt's meaning.
+- Accept valid Traditional Chinese paraphrases or synonyms that sound natural and keep the exact meaning.
+- Mark false if it is unnatural/ungrammatical Mandarin, uses wrong word order, or changes the meaning.
+Return ONLY valid JSON: {"correct": true/false, "note": "1 short sentence in English explaining any unnatural phrasing or meaning difference"}`;
+
+            try {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: gradingPrompt }] }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                const parsed = JSON.parse(cleaned);
+                return {
+                    correct: Boolean(parsed.correct),
+                    note: (parsed.note || '').trim()
+                };
+            } catch (_) {
+                return {
+                    correct: offlineFlexibleCheck(direction, userAnswer, referenceZh, referenceEn),
+                    note: ''
+                };
+            }
+        }
+
+        async function checkFocus5SentenceAnswer(revealOnly = false) {
             if (!f5CurrentSentenceObj) return;
             const feedbackEl = document.getElementById('f5-st-feedback');
-            feedbackEl.style.display = 'block';
-            const lvl = normalizeSentenceLevel(f5CurrentSentenceObj.level).toUpperCase();
+            const submitBtn = document.getElementById('f5-st-submit-btn');
+            const lvl = normalizeDifficultyLevel(f5CurrentSentenceObj.level).toUpperCase();
             const fullTarget = `${toTraditional(f5CurrentSentenceObj.chinese)} (${f5CurrentSentenceObj.pinyin}) — ${f5CurrentSentenceObj.english}`;
 
             if (revealOnly) {
+                feedbackEl.style.display = 'block';
                 feedbackEl.className = 'feedback-box feedback-incorrect';
                 feedbackEl.innerHTML = `❌ Target Answer (${lvl}):<div class="grammar-note"><strong>${fullTarget}</strong></div>`;
                 return;
             }
 
-            let isCorrect = false;
             let userSummary = '';
+            let gradingDirection = f5ActiveSentenceDir;
+            let promptText = '';
 
             if (f5ActiveSentenceDir === 'zh2en') {
                 const userText = document.getElementById('f5-st-input').value.trim();
                 if (!userText) return;
                 userSummary = userText;
-                isCorrect = sanitizeAnswer(userText) === sanitizeAnswer(f5CurrentSentenceObj.english);
+                promptText = toTraditional(f5CurrentSentenceObj.chinese);
             } else {
+                promptText = f5CurrentSentenceObj.english;
                 if (f5ScaffoldTier === 1) {
                     const assembled = f5SelectedTileIndices
                         .map(id => {
@@ -1832,26 +1931,40 @@
                         .join('');
                     if (!assembled) return;
                     userSummary = assembled;
-                    isCorrect = sanitizeAnswer(toTraditional(assembled)) === sanitizeAnswer(toTraditional(f5CurrentSentenceObj.chinese));
                 } else if (f5ScaffoldTier === 2) {
                     const blankAnswer = document.getElementById('f5-st-input').value.trim();
                     if (!blankAnswer) return;
                     userSummary = `${f5ClozePrefix}${blankAnswer}${f5ClozeSuffix}`;
-                    isCorrect = sanitizeAnswer(toTraditional(blankAnswer)) === sanitizeAnswer(toTraditional(f5ClozeTargetWord));
                 } else {
                     const userText = document.getElementById('f5-st-input').value.trim();
                     if (!userText) return;
                     userSummary = userText;
-                    isCorrect = sanitizeAnswer(toTraditional(userText)) === sanitizeAnswer(toTraditional(f5CurrentSentenceObj.chinese));
                 }
             }
 
-            if (isCorrect) {
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Checking...';
+
+            const result = await gradeSentenceWithGemini(
+                gradingDirection,
+                promptText,
+                toTraditional(f5CurrentSentenceObj.chinese),
+                f5CurrentSentenceObj.english,
+                userSummary
+            );
+
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Submit';
+
+            feedbackEl.style.display = 'block';
+            const noteLine = result.note ? `<br><strong>Feedback:</strong> ${result.note}` : '';
+
+            if (result.correct) {
                 feedbackEl.className = 'feedback-box feedback-correct';
-                feedbackEl.innerHTML = `✨ Correct! (${lvl})<div class="grammar-note"><strong>Full Sentence:</strong> ${fullTarget}</div>`;
+                feedbackEl.innerHTML = `✨ Correct! (${lvl})<div class="grammar-note"><strong>Reference:</strong> ${fullTarget}<br><strong>You entered:</strong> ${userSummary}${noteLine}</div>`;
             } else {
                 feedbackEl.className = 'feedback-box feedback-incorrect';
-                feedbackEl.innerHTML = `❌ Not Quite Right (${lvl})<div class="grammar-note"><strong>Target:</strong> ${fullTarget}<br><strong>You entered:</strong> ${userSummary}</div>`;
+                feedbackEl.innerHTML = `❌ Not Quite Right (${lvl})<div class="grammar-note"><strong>Reference:</strong> ${fullTarget}<br><strong>You entered:</strong> ${userSummary}${noteLine}</div>`;
             }
         }
 
@@ -1893,18 +2006,20 @@
             }
 
             localStorage.setItem('gemini_api_key', apiKey);
-            statusEl.innerText = "Connecting to Gemini...";
+            const expectedTotal = words.length * 6;
+            statusEl.innerText = `Connecting to Gemini to build ${expectedTotal} sentences (2 per word × 3 levels)...`;
 
             const prompt = `You are a helpful Chinese language tutor explaining vocabulary in ENGLISH to an English speaker.
 Language & grammar rules:
 1. Write "etymology" and "mnemonic" in clear, natural ENGLISH (you may quote Traditional Chinese characters in parentheses when breaking down parts).
-2. Write "chinese" for words and sentences strictly in Traditional Chinese (繁體中文) — never Simplified Chinese and never placeholder tags like F_C_D_.
-3. Build practice sentences across THREE distinct grammar levels using these 5 focus words:
-   - "simple": 2 short, single-clause sentences with NO commas and around 5-9 characters (e.g., "我喜歡看喜劇。"). Do NOT use commas or multiple clauses in "simple".
-   - "compound": 2 compound sentences joining two independent clauses with a comma and conjunction (e.g., 可是, 但是, 而且).
-   - "complex": 2 complex sentences expressing cause/effect, contrast, or condition (e.g., 因為...，所以..., 雖然...，但是..., 如果...，...).
+2. Write "chinese" and "focusWord" strictly in Traditional Chinese (繁體中文) — never Simplified Chinese and never placeholder tags like F_C_D_.
+3. For EACH of the ${words.length} focus words below, create EXACTLY 6 sentences (2 "beginner", 2 "intermediate", 2 "advanced" = ${expectedTotal} sentences total):
+   - "beginner": Short, everyday single-idea sentences (about 5–9 characters) using high-frequency basic words around the target focus word.
+   - "intermediate": Natural conversational sentences (about 10–15 characters) with everyday time/location phrases, conjunctions, or two linked ideas.
+   - "advanced": Richer, idiomatic or nuanced sentences (about 14–22 characters) using natural connectors, complements, or expressive phrasing.
 
-For these exact Chinese words/phrases: ${JSON.stringify(words)}.
+Focus words: ${JSON.stringify(words)}
+
 Return ONLY valid JSON with this exact schema:
 {
   "etymologies": [
@@ -1918,14 +2033,14 @@ Return ONLY valid JSON with this exact schema:
   ],
   "sentences": [
     {
-      "level": "simple",
+      "focusWord": "Exact Traditional Chinese focus word used",
+      "level": "beginner",
       "chinese": "Traditional Chinese sentence",
       "pinyin": "...",
       "english": "Natural English translation"
     }
   ]
-}
-Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "compound", 2 "complex").`;
+}`;
 
             try {
                 const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1956,19 +2071,13 @@ Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "c
                 }));
 
                 focus5State.sentences = (Array.isArray(parsed.sentences) ? parsed.sentences : [])
-                    .map(s => {
-                        const zh = toTraditional(s.chinese || '').trim();
-                        let lvl = normalizeSentenceLevel(s.level);
-                        if (!enforceLevelIntegrity(zh, lvl)) {
-                            lvl = 'compound';
-                        }
-                        return {
-                            level: lvl,
-                            chinese: zh,
-                            pinyin: (s.pinyin || '').trim(),
-                            english: (s.english || '').trim()
-                        };
-                    })
+                    .map(s => ({
+                        focusWord: toTraditional((s.focusWord || '').trim()),
+                        level: normalizeDifficultyLevel(s.level),
+                        chinese: toTraditional((s.chinese || '').trim()),
+                        pinyin: (s.pinyin || '').trim(),
+                        english: (s.english || '').trim()
+                    }))
                     .filter(s => s.chinese && s.english && !hasWeirdPlaceholderToken(s.chinese));
 
                 f5SentenceIndex = 0;
@@ -1976,7 +2085,10 @@ Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "c
 
                 renderEtymologyCards();
                 loadFocus5SentenceCard();
-                statusEl.innerText = `Loaded ${focus5State.etymologies.length} etymologies and ${focus5State.sentences.length} sentences (Simple / Compound / Complex).`;
+                const begCount = focus5State.sentences.filter(s => s.level === 'beginner').length;
+                const intCount = focus5State.sentences.filter(s => s.level === 'intermediate').length;
+                const advCount = focus5State.sentences.filter(s => s.level === 'advanced').length;
+                statusEl.innerText = `Loaded ${focus5State.etymologies.length} etymologies & ${focus5State.sentences.length} sentences (${begCount} Beginner, ${intCount} Intermediate, ${advCount} Advanced).`;
             } catch (err) {
                 statusEl.innerText = `Could not fetch from Gemini (${err.message}). Check API key or connection.`;
             }
@@ -2205,10 +2317,10 @@ Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "c
             const cleanUser = sanitizeAnswer(userText);
 
             if (currentActiveSentenceType === 'e2c') {
-                const cleanMain = sanitizeAnswer(currentSentenceObj.chinese);
-                isCorrect = (cleanUser === cleanMain);
+                const cleanMain = sanitizeAnswer(toTraditional(currentSentenceObj.chinese));
+                isCorrect = (sanitizeAnswer(toTraditional(userText)) === cleanMain);
                 if (!isCorrect && currentSentenceObj.altChinese) {
-                    isCorrect = currentSentenceObj.altChinese.some(alt => sanitizeAnswer(alt) === cleanUser);
+                    isCorrect = currentSentenceObj.altChinese.some(alt => sanitizeAnswer(toTraditional(alt)) === sanitizeAnswer(toTraditional(userText)));
                 }
             } else if (currentActiveSentenceType === 'e2p' || currentActiveSentenceType === 'p2e') {
                 const cleanTarget = sanitizeAnswer(currentActiveSentenceType === 'e2p' ? currentSentenceObj.pinyin : currentSentenceObj.english);
@@ -2537,7 +2649,7 @@ Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "c
             if (!userText) return;
 
             if (isRetryMode) {
-                if (userText.toLowerCase() === correctAnswer.toLowerCase()) {
+                if (toTraditional(userText).toLowerCase() === toTraditional(correctAnswer).toLowerCase()) {
                     feedback.className = 'feedback-box feedback-correct';
                     feedback.innerHTML = '✨ Correct! Moving on...';
                     document.getElementById('submit-btn').disabled = true;
@@ -2552,7 +2664,7 @@ Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "c
                 return;
             }
 
-            const isCorrect = userText.toLowerCase() === correctAnswer.toLowerCase();
+            const isCorrect = toTraditional(userText).toLowerCase() === toTraditional(correctAnswer).toLowerCase();
             feedback.style.display = 'block';
             const skillTitle = SKILL_NAMES[currentSkillKey] || "Confidence";
             const currentLvl = normalizeConfidence(currentQuizItem)[currentSkillKey] ?? 0;
