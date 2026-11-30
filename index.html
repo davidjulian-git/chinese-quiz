@@ -693,10 +693,10 @@
                 <div class="form-group" style="margin-bottom: 0;">
                     <label style="font-size: 0.76rem;">Sentence Level:</label>
                     <select id="f5-st-level" style="padding: 8px; font-size: 0.82rem;">
-                        <option value="all" selected>All Levels (Simple / Compound / Complex)</option>
-                        <option value="simple">Simple Sentence</option>
-                        <option value="compound">Compound Sentence</option>
-                        <option value="complex">Complex Sentence</option>
+                        <option value="all" selected>All Levels</option>
+                        <option value="simple">Simple</option>
+                        <option value="compound">Compound</option>
+                        <option value="complex">Complex</option>
                     </select>
                 </div>
             </div>
@@ -910,7 +910,7 @@
             "见": "見", "听": "聽", "爱": "愛", "乐": "樂", "飞": "飛", "来": "來", "时": "時",
             "间": "間", "问": "問", "题": "題", "认": "認", "识": "識", "谢": "謝", "请": "請",
             "对": "對", "错": "錯", "这": "這", "那": "那", "个": "個", "们": "們", "长": "長",
-            "发": "發", "现": "現", "实": "實", "际": "際", "经": "經", "过": "過", "还": "還",
+            "发": "發", "现": "現", "实": "實", "际": "際", "经": "經", "过": "過", "還": "還",
             "觉": "覺", "得": "得", "体": "體", "会": "會", "动": "動", "运": "運", "兴": "興",
             "奋": "奮", "气": "氣", "热": "熱", "冷": "冷", "风": "風", "雨": "雨", "雪": "雪",
             "鸟": "鳥", "鱼": "魚", "马": "馬", "龙": "龍", "汉": "漢", "字": "字"
@@ -929,6 +929,16 @@
             const val = (lvl || '').toLowerCase().trim();
             if (val === 'simple' || val === 'compound' || val === 'complex') return val;
             return 'simple';
+        }
+
+        function enforceLevelIntegrity(sentenceText, level) {
+            const clean = (sentenceText || '').trim();
+            const hasComma = /[，,]/.test(clean);
+            if (level === 'simple') {
+                // Simple sentences should be single-clause without comma-joined clauses
+                return !hasComma && clean.length <= 14;
+            }
+            return true;
         }
 
         const GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -1746,6 +1756,7 @@
             const pinyinBtnEl = document.getElementById('f5-st-toggle-pinyin-btn');
 
             feedbackEl.style.display = 'none';
+            feedbackEl.innerHTML = '';
             document.getElementById('f5-st-input').value = '';
             pinyinTextEl.style.display = 'none';
             if (pinyinBtnEl) pinyinBtnEl.innerText = 'Show Pinyin';
@@ -1758,7 +1769,7 @@
                 levelBadgeEl.innerText = "NONE";
                 promptEl.innerText = (focus5State.sentences || []).length === 0
                     ? 'Generate sentences in the Etymology & Gemini drawer below.'
-                    : 'No sentences in this level yet—fetch again or switch to All Levels.';
+                    : 'No sentences for that filter—fetch again or pick All Levels.';
                 f5CurrentSentenceObj = null;
                 return;
             }
@@ -1771,7 +1782,7 @@
 
             const dirSetting = document.getElementById('f5-st-direction').value;
             if (dirSetting === 'mixed') {
-                f5ActiveSentenceDir = (f5SentenceIndex % 2 === 0) ? 'zh2en' : 'en2zh';
+                f5ActiveSentenceDir = Math.random() < 0.5 ? 'zh2en' : 'en2zh';
             } else {
                 f5ActiveSentenceDir = dirSetting;
             }
@@ -1888,10 +1899,10 @@
 Language & grammar rules:
 1. Write "etymology" and "mnemonic" in clear, natural ENGLISH (you may quote Traditional Chinese characters in parentheses when breaking down parts).
 2. Write "chinese" for words and sentences strictly in Traditional Chinese (繁體中文) — never Simplified Chinese and never placeholder tags like F_C_D_.
-3. Build practice sentences across THREE explicit grammar levels using these 5 focus words:
-   - "simple": 2 short, single-clause sentences (one subject + predicate, clear everyday phrasing).
-   - "compound": 2 compound sentences joining two independent clauses (e.g., 可是, 但是, 而且, 還是).
-   - "complex": 2 complex sentences with a dependent/subordinate relationship (e.g., 因為...所以..., 雖然...但是..., 如果...的話...).
+3. Build practice sentences across THREE distinct grammar levels using these 5 focus words:
+   - "simple": 2 short, single-clause sentences with NO commas and around 5-9 characters (e.g., "我喜歡看喜劇。"). Do NOT use commas or multiple clauses in "simple".
+   - "compound": 2 compound sentences joining two independent clauses with a comma and conjunction (e.g., 可是, 但是, 而且).
+   - "complex": 2 complex sentences expressing cause/effect, contrast, or condition (e.g., 因為...，所以..., 雖然...，但是..., 如果...，...).
 
 For these exact Chinese words/phrases: ${JSON.stringify(words)}.
 Return ONLY valid JSON with this exact schema:
@@ -1945,12 +1956,19 @@ Include 1 etymology entry per input word and 6 sentences total (2 "simple", 2 "c
                 }));
 
                 focus5State.sentences = (Array.isArray(parsed.sentences) ? parsed.sentences : [])
-                    .map(s => ({
-                        level: normalizeSentenceLevel(s.level),
-                        chinese: toTraditional(s.chinese || ''),
-                        pinyin: s.pinyin || '',
-                        english: s.english || ''
-                    }))
+                    .map(s => {
+                        const zh = toTraditional(s.chinese || '').trim();
+                        let lvl = normalizeSentenceLevel(s.level);
+                        if (!enforceLevelIntegrity(zh, lvl)) {
+                            lvl = 'compound';
+                        }
+                        return {
+                            level: lvl,
+                            chinese: zh,
+                            pinyin: (s.pinyin || '').trim(),
+                            english: (s.english || '').trim()
+                        };
+                    })
                     .filter(s => s.chinese && s.english && !hasWeirdPlaceholderToken(s.chinese));
 
                 f5SentenceIndex = 0;
