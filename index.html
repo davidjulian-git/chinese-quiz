@@ -656,7 +656,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.3 · Museum Label · Uploaded Dec 13, 2026 · 10:14 AM PST
+      Version v6.4 · Museum Label · Uploaded Dec 13, 2026 · 10:25 AM PST
     </footer>
   </div>
 
@@ -734,8 +734,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.3 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 10:14 AM PST'
+      version: 'v6.4 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 10:25 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -811,17 +811,18 @@
       if (!zh || !py || !en) return null;
 
       return ensureWordTracking({
-        ...rawWord,
         id: rawWord.id || (Date.now() + Math.random()),
         zh,
         py,
         en,
-        theme
+        theme,
+        attempts: typeof rawWord.attempts === 'number' ? rawWord.attempts : 0,
+        matrix: rawWord.matrix
       });
     }
 
     function ensureWordTracking(word) {
-      if (!word.matrix) {
+      if (!word.matrix || typeof word.matrix !== 'object') {
         word.matrix = createEmptyMatrix();
         ROUTES.forEach(rt => {
           const oldRoute = word.routes?.[rt.id];
@@ -838,10 +839,10 @@
         });
       } else {
         ROUTES.forEach(rt => {
-          if (!word.matrix[rt.id]) {
+          if (!word.matrix[rt.id] || typeof word.matrix[rt.id] !== 'object') {
             word.matrix[rt.id] = { level: 0, intervalIdx: 0, nextReview: 0, modes: { mc: 0, free: 0, tone: 0, sentence: 0 } };
           }
-          if (!word.matrix[rt.id].modes) {
+          if (!word.matrix[rt.id].modes || typeof word.matrix[rt.id].modes !== 'object') {
             word.matrix[rt.id].modes = { mc: 0, free: 0, tone: 0, sentence: 0 };
           }
           MODES_META.forEach(m => {
