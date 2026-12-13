@@ -54,7 +54,7 @@
       max-width: 460px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       flex: 1;
     }
 
@@ -65,6 +65,23 @@
       align-items: center;
       width: 100%;
       scroll-margin-top: 12px;
+    }
+
+    .subbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .subbar label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     select, .pill-btn {
@@ -638,6 +655,19 @@
       <button class="pill-btn right" id="openDrawerBtn">Words</button>
     </div>
 
+    <div class="subbar">
+      <label for="routeSelect">Direction</label>
+      <select id="routeSelect" aria-label="Direction route">
+        <option value="mixed">All Routes</option>
+        <option value="char_to_en">字 → EN</option>
+        <option value="char_to_py">字 → Pinyin</option>
+        <option value="py_to_char">Pinyin → 字</option>
+        <option value="en_to_char">EN → 字</option>
+        <option value="py_to_en">Pinyin → EN</option>
+        <option value="en_to_py">EN → Pinyin</option>
+      </select>
+    </div>
+
     <div class="status-strip">
       <span id="queueCounter">0 words</span>
       <span id="gradCounter">0 ★ Mastered</span>
@@ -656,7 +686,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.4 · Museum Label · Uploaded Dec 13, 2026 · 10:25 AM PST
+      Version v6.5 · Museum Label · Uploaded Dec 13, 2026 · 10:33 AM PST
     </footer>
   </div>
 
@@ -734,8 +764,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.4 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 10:25 AM PST'
+      version: 'v6.5 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 10:33 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -1024,6 +1054,7 @@
       answered = false;
       updateProgressBar();
       const mode = document.getElementById('modeSelect').value;
+      const routeChoice = document.getElementById('routeSelect').value;
 
       if (mode === 'sentence') {
         if (!state.sentences.length) {
@@ -1032,7 +1063,9 @@
           return;
         }
         const s = state.sentences[Math.floor(Math.random() * state.sentences.length)];
-        const dir = Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh';
+        const dir = (routeChoice === 'char_to_en' || routeChoice === 'py_to_en') ? 'zh_to_en' :
+                    (routeChoice === 'en_to_char' || routeChoice === 'en_to_py') ? 'en_to_zh' :
+                    (Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh');
         const stage = (s.chunkStreak || 0) >= 2 ? 2 : 1;
         currentCard = { type: 'sentence', sentence: s, dir, stage };
         if (dir === 'en_to_zh' && stage === 1) {
@@ -1056,6 +1089,8 @@
 
       if (mode === 'tone') {
         routeObj = ROUTES.find(r => r.id === 'char_to_py');
+      } else if (routeChoice !== 'mixed') {
+        routeObj = ROUTES.find(r => r.id === routeChoice) || ROUTES[0];
       } else {
         const unmasteredRoutes = ROUTES.filter(rt =>
           MODES_META.some(m => getBoxLevel(word, rt.id, m.id) < 3)
@@ -1893,7 +1928,7 @@
       return String(s).replace(/'/g, "\\'");
     }
 
-    ['filterSelect', 'modeSelect', 'orderSelect'].forEach(id => {
+    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
