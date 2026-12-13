@@ -3,26 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>台灣華語 · Study</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <title>Chinese Study</title>
   <style>
     :root {
-      --bg-canvas: #F8F7F4;
-      --bg-surface: #FFFFFF;
-      --ink-primary: #18181B;
-      --ink-secondary: #71717A;
-      --border-hairline: #E4E4E7;
-      --accent-emerald: #15803D;
-      --accent-amber: #B45309;
-      --target-red: #DC2626;
-      --target-blue: #2563EB;
-      --target-purple: #7C3AED;
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --text: #1c1b18;
+      --muted: #6f6c64;
+      --border: #e5e2dc;
+
+      /* Target Color Coding */
+      --char-primary: #c92a2a;
+      --char-soft: #fff5f5;
+      --char-border: #ffa8a8;
+
+      --py-primary: #6741d9;
+      --py-soft: #f3f0ff;
+      --py-border: #d0bfff;
+
+      --en-red: #c92a2a;
+      --en-blue: #1864ab;
+      --en-soft: #eef5fc;
+      --en-border: #a5d8ff;
+
+      --ok: #2b8a3e;
+      --ok-soft: #ebfbee;
+      --bad: #c92a2a;
+      --bad-soft: #fff5f5;
     }
 
     * {
@@ -32,2625 +39,1578 @@
 
     body {
       margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #EFECE6;
-      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 14px 28px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Controls */
+    .topbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, .pill-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    select {
+      padding-right: 26px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f6c64' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      max-width: 125px;
+      text-overflow: ellipsis;
+    }
+
+    .pill-btn.right {
+      margin-left: auto;
+      font-weight: 600;
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    /* Main Study Card */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease;
+    }
+
+    .color-bar {
+      height: 8px;
+      width: 100%;
+      background: var(--border);
+    }
+
+    /* Target-Specific Themes */
+    .card.target-char { border-color: var(--char-border); }
+    .card.target-char .color-bar { background: var(--char-primary); }
+
+    .card.target-py { border-color: var(--py-border); }
+    .card.target-py .color-bar { background: var(--py-primary); }
+
+    .card.target-en { border-color: var(--en-border); }
+    .card.target-en .color-bar {
+      background: linear-gradient(90deg, var(--en-red) 0%, var(--en-red) 33.3%, #ffffff 33.3%, #ffffff 66.6%, var(--en-blue) 66.6%, var(--en-blue) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px 4px;
+    }
+
+    .target-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .target-char .target-badge {
+      background: var(--char-soft);
+      color: var(--char-primary);
+      border: 1px solid var(--char-border);
+    }
+
+    .target-py .target-badge {
+      background: var(--py-soft);
+      color: var(--py-primary);
+      border: 1px solid var(--py-border);
+    }
+
+    .target-en .target-badge {
+      background: linear-gradient(90deg, #fff5f5 0%, #ffffff 50%, #eef5fc 100%);
+      color: var(--en-blue);
+      border: 1px solid var(--en-border);
+    }
+
+    .mastery-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid #ccc;
+      background: transparent;
+    }
+    .dot.char.done { background: var(--char-primary); border-color: var(--char-primary); }
+    .dot.py.done { background: var(--py-primary); border-color: var(--py-primary); }
+    .dot.en.done { background: var(--en-blue); border-color: var(--en-blue); }
+
+    .card-body {
+      padding: 20px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .route-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .review-tag {
+      display: inline-block;
+      background: #fff9db;
+      color: #8f6400;
+      border: 1px solid #ffe066;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 5px;
+    }
+
+    .prompt-text {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 6px 0;
+      word-break: break-word;
+    }
+
+    .prompt-text.medium {
+      font-size: 23px;
+    }
+
+    /* Inputs & Buttons */
+    .answer-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #faf9f7;
+      text-align: center;
+      color: var(--text);
+      outline: none;
+    }
+
+    .target-char .answer-input:focus { border-color: var(--char-primary); background: #fff; }
+    .target-py .answer-input:focus { border-color: var(--py-primary); background: #fff; }
+    .target-en .answer-input:focus { border-color: var(--en-blue); background: #fff; }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    button.action {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #f1efe9;
+      color: var(--muted);
+      flex: 0.75;
+    }
+
+    .target-char button.primary { background: var(--char-primary); color: #fff; }
+    .target-py button.primary { background: var(--py-primary); color: #fff; }
+    .target-en button.primary {
+      background: var(--en-blue);
+      color: #fff;
+      border-bottom: 3px solid var(--en-red);
+    }
+
+    /* Multiple Choice & Tone Options */
+    .options-grid {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #faf9f7;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .opt-btn:active { transform: scale(0.99); }
+
+    /* Sentence Chunks */
+    .chunk-tray, .chunk-pool {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      min-height: 46px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border);
+      background: #faf9f7;
+    }
+
+    .chunk-pool {
+      border-style: solid;
+      background: transparent;
+    }
+
+    .chunk-chip {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Result & Diagnosis Box */
+    .feedback-box {
+      width: 100%;
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .feedback-box.correct {
+      background: var(--ok-soft);
+      border: 1.5px solid #8ce99a;
+    }
+
+    .feedback-box.wrong {
+      background: var(--bad-soft);
+      border: 1.5px solid #ffa8a8;
+    }
+
+    .fb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .fb-header.correct { color: var(--ok); }
+    .fb-header.wrong { color: var(--bad); }
+
+    .grad-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .grad-pill.up { background: #d3f9d8; color: #2b8a3e; }
+    .grad-pill.down { background: #ffe3e3; color: #c92a2a; }
+    .grad-pill.prog { background: #f1f3f5; color: #495057; }
+
+    .reveal-card {
+      background: rgba(255,255,255,0.85);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reveal-zh { font-size: 22px; font-weight: 700; }
+    .reveal-py { font-size: 14px; color: var(--py-primary); font-weight: 600; }
+    .reveal-en { font-size: 14px; color: var(--text); }
+
+    .audio-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .tc {
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    .why-box {
+      background: #fff;
+      border-left: 3px solid var(--bad);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
     }
 
-    /* Responsive iOS-first container: full screen on mobile, tactile frame on desktop */
-    .app-container {
-      width: 100%;
-      min-height: 100dvh;
-      background-color: var(--bg-canvas);
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow-x: hidden;
+      align-items: center;
+      gap: 12px;
     }
 
-    @media (min-width: 640px) {
-      body {
-        padding: 24px 16px;
-      }
-      .app-container {
-        max-width: 420px;
-        min-height: 760px;
-        max-height: 840px;
-        border-radius: 36px;
-        border: 1px solid #DFDCD4;
-        box-shadow: 0 24px 60px -20px rgba(24, 24, 27, 0.14);
-      }
-    }
-
-    /* Clean custom select pill appearance */
-    select.pill-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
-      padding-right: 24px;
-    }
-
-    /* Target Color Coding: Red (Characters), Red/White/Blue (English), Purple (Pinyin/Tones) */
-    .target-bar-characters {
-      background: #DC2626;
-    }
-    .target-card-characters {
-      border-color: #FCA5A5;
-      box-shadow: 0 12px 32px -18px rgba(220, 38, 38, 0.22);
-    }
-    .target-input-characters:focus {
-      border-color: #DC2626;
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
-    }
-
-    .target-bar-english {
-      background: linear-gradient(90deg, #DC2626 0%, #DC2626 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #2563EB 66.6%, #2563EB 100%);
-      border-bottom: 1px solid #CBD5E1;
-    }
-    .target-card-english {
-      border-color: #93C5FD;
-      box-shadow: 0 12px 32px -18px rgba(37, 99, 235, 0.22);
-    }
-    .target-badge-english {
-      background: linear-gradient(90deg, #FEE2E2 0%, #FEE2E2 32%, #FFFFFF 32%, #FFFFFF 68%, #DBEAFE 68%, #DBEAFE 100%);
-      border: 1px solid #94A3B8;
-      color: #1E293B;
-    }
-    .target-input-english:focus {
-      border-color: #2563EB;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
-
-    .target-bar-pinyin {
-      background: #7C3AED;
-    }
-    .target-card-pinyin {
-      border-color: #C4B5FD;
-      box-shadow: 0 12px 32px -18px rgba(124, 58, 237, 0.22);
-    }
-    .target-input-pinyin:focus {
-      border-color: #7C3AED;
-      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
-    }
-
-    /* Skill Dot Badges */
-    .skill-dot-english-on {
-      background: linear-gradient(135deg, #DC2626 0%, #FFFFFF 50%, #2563EB 100%);
-      border: 1px solid #2563EB;
-    }
-
-    .card-fade {
-      animation: cardEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes cardEnter {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
+    /* Slide-over Drawer */
     .drawer-backdrop {
-      transition: opacity 0.22s ease;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      background: var(--bg);
+      width: 100%;
+      max-width: 500px;
+      height: 90dvh;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 32px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .drawer-panel {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      padding-bottom: 8px;
+      z-index: 5;
+    }
+
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-box h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .small-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #faf9f7;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .small-btn.primary {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .small-btn.danger {
+      background: #fff5f5;
+      color: var(--bad);
+      border-color: #ffa8a8;
+    }
+
+    .word-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .word-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .route-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .r-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1f3f5;
+      color: #495057;
+    }
+    .r-tag.done {
+      background: #d3f9d8;
+      color: #2b8a3e;
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
-  <main class="app-container" id="app" aria-label="Taiwan Mandarin Study App">
-    <!-- Top Bar: Compact Filter, Mode, and Route Pills + Words Trigger -->
-    <header class="px-3.5 pt-4 pb-2 flex items-center justify-between gap-1.5 shrink-0">
-      <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-        <!-- List / Theme / Mastery Filter Pill -->
-        <label class="sr-only" for="filter-select">List Filter</label>
-        <select
-          id="filter-select"
-          class="pill-select bg-white border border-[#E4E4E7] text-[#18181B] text-[11px] font-medium rounded-full py-1.5 pl-2.5 truncate max-w-[104px] focus:outline-none focus:border-[#18181B] transition cursor-pointer shrink-0"
-        >
-          <option value="active">Due / Working</option>
-          <option value="all">All Words</option>
-          <option value="graduated">Graduated</option>
-        </select>
+  <div class="app">
+    <div class="topbar">
+      <select id="filterSelect" aria-label="Filter deck">
+        <option value="due">Due / Working</option>
+        <option value="all">All Words</option>
+        <option value="graduated">Graduated</option>
+      </select>
 
-        <!-- Mode Selector Pill (Default: Free Answer) -->
-        <label class="sr-only" for="mode-select">Study Mode</label>
-        <select
-          id="mode-select"
-          class="pill-select bg-white border border-[#E4E4E7] text-[#18181B] text-[11px] font-medium rounded-full py-1.5 pl-2.5 truncate max-w-[108px] focus:outline-none focus:border-[#18181B] transition cursor-pointer shrink-0"
-        >
-          <option value="free" selected>Free Answer</option>
-          <option value="choice">Match / Choice</option>
-          <option value="translation">Translation</option>
-          <option value="tone">Tone Practice</option>
-        </select>
+      <select id="modeSelect" aria-label="Study mode">
+        <option value="free">Free Answer</option>
+        <option value="mc">Match / Choice</option>
+        <option value="tone">Tone Practice</option>
+        <option value="sentence">Translation</option>
+      </select>
 
-        <!-- Route Selector Pill (All 6 Permutations + Mixed) -->
-        <label class="sr-only" for="route-select">Study Route</label>
-        <select
-          id="route-select"
-          class="pill-select bg-white border border-[#E4E4E7] text-[#18181B] text-[11px] font-medium rounded-full py-1.5 pl-2.5 truncate max-w-[114px] focus:outline-none focus:border-[#18181B] transition cursor-pointer shrink-0"
-        >
-          <option value="mixed" selected>All 6 Routes</option>
-          <option value="char_to_en">字 → EN</option>
-          <option value="char_to_py">字 → Pinyin</option>
-          <option value="py_to_char">Pinyin → 字</option>
-          <option value="en_to_char">EN → 字</option>
-          <option value="py_to_en">Pinyin → EN</option>
-          <option value="en_to_py">EN → Pinyin</option>
-        </select>
-      </div>
+      <select id="routeSelect" aria-label="Direction route">
+        <option value="mixed">All Routes</option>
+        <option value="char_to_en">字 → EN</option>
+        <option value="char_to_py">字 → Pinyin</option>
+        <option value="py_to_char">Pinyin → 字</option>
+        <option value="en_to_char">EN → 字</option>
+        <option value="py_to_en">Pinyin → EN</option>
+        <option value="en_to_py">EN → Pinyin</option>
+      </select>
 
-      <!-- Subtle Words & Backup Drawer Trigger -->
-      <button
-        type="button"
-        id="open-words-btn"
-        class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#18181B] bg-white border border-[#E4E4E7] hover:bg-zinc-100 transition"
-        aria-label="Open Words and Backup"
-      >
-        Words &amp; Backup
-      </button>
-    </header>
-
-    <!-- Quiet Counter Line -->
-    <div class="px-5 py-1 flex items-center justify-between text-[11px] text-[#71717A]">
-      <span id="deck-progress-label">1 of 12</span>
-      <span id="mastery-summary-label">0 / 72 Routes Graduated</span>
+      <button class="pill-btn right" id="openDrawerBtn">Words &amp; Backup</button>
     </div>
 
-    <!-- Center Stage: The Only Focus -->
-    <section class="flex-1 px-4 py-2 flex flex-col justify-center">
-      <div
-        id="study-card"
-        class="bg-white border-2 border-[#E4E4E7] rounded-[28px] overflow-hidden min-h-[460px] flex flex-col justify-between transition-all duration-200"
-      >
-        <!-- Active card content rendered via JS -->
-      </div>
-    </section>
+    <div class="status-strip">
+      <span id="queueCounter">0 words</span>
+      <span id="gradCounter">0 / 0 Routes Graduated</span>
+    </div>
 
-    <!-- Subtle Bottom Spacer for iOS Home Indicator Comfort -->
-    <div class="h-4 shrink-0"></div>
+    <div id="mainStage"></div>
+  </div>
 
-    <!-- Non-blocking Toast Banner (Replaces alert/confirm) -->
-    <div
-      id="toast-banner"
-      role="status"
-      aria-live="polite"
-      class="pointer-events-none opacity-0 transition-opacity duration-200 absolute left-5 right-5 bottom-8 bg-[#18181B] text-white text-xs font-medium px-4 py-2.5 rounded-2xl text-center shadow-lg z-20"
-    ></div>
-
-    <!-- Slide-Over Vocabulary & Backup Drawer -->
-    <div
-      id="drawer-backdrop"
-      class="hidden drawer-backdrop opacity-0 absolute inset-0 bg-black/25 z-30"
-    ></div>
-
-    <aside
-      id="words-drawer"
-      aria-hidden="true"
-      class="drawer-panel translate-x-full absolute inset-y-0 right-0 w-full sm:w-[390px] bg-[#FAF9F6] z-40 border-l border-[#E4E4E7] flex flex-col shadow-2xl"
-    >
-      <!-- Drawer Header -->
-      <div class="px-5 pt-5 pb-3.5 bg-white border-b border-[#E4E4E7] flex items-center justify-between shrink-0">
+  <!-- Words & Backup Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <div class="drawer-head">
         <div>
-          <h2 class="text-base font-semibold text-[#18181B]">Words &amp; Backup</h2>
-          <p id="drawer-subtitle" class="text-xs text-[#71717A] mt-0.5">12 words · 12 sentences</p>
+          <strong style="font-size:17px;">Words &amp; Sentences</strong>
+          <div id="drawerStats" style="font-size:12px;color:var(--muted);">0 words · 0 sentences</div>
         </div>
-        <button
-          type="button"
-          id="close-words-btn"
-          class="px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-[#18181B] transition"
-        >
-          Done
-        </button>
+        <button class="pill-btn" id="closeDrawerBtn">Done</button>
       </div>
 
-      <!-- Drawer Body (Scrollable) -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-5">
-        <!-- One-Tap Full JSON Backup & Restore -->
-        <div class="bg-white border border-[#E4E4E7] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#18181B]">Phone Backup (Words + Sentences)</span>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-[#15803D]">JSON</span>
-          </div>
-          <p class="text-[11px] text-[#71717A] leading-relaxed">
-            Export a single <code>.json</code> snapshot of your words, sentences, streaks, and spaced-return dates to save in Files or Notes.
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              id="export-json-btn"
-              class="py-2.5 px-3 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition"
-            >
-              Export Full Backup
-            </button>
-            <label
-              for="import-json-file"
-              class="text-center py-2.5 px-3 rounded-xl border border-[#E4E4E7] hover:bg-zinc-100 text-xs font-medium text-[#18181B] cursor-pointer transition"
-            >
-              Restore from JSON
-            </label>
-            <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" />
-          </div>
+      <!-- Bulk Import Words -->
+      <div class="section-box">
+        <h3>Import Words</h3>
+        <div style="font-size:12px;color:var(--muted);">
+          Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
         </div>
-
-        <!-- Strict Vocabulary-Constrained Sentence Builder -->
-        <div class="bg-white border border-[#E4E4E7] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#18181B]">Strict-Deck Sentence Builder</span>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-[#52525B]">Known Words Only</span>
-          </div>
-          <p class="text-[11px] text-[#71717A] leading-relaxed">
-            Generates natural Taiwan Mandarin sentences using <strong>only</strong> your saved deck (plus basic particles) and flags any outside characters.
-          </p>
-          <div class="space-y-2">
-            <input
-              type="password"
-              id="gemini-key-input"
-              placeholder="Optional Gemini API Key (saved locally)…"
-              class="w-full text-xs px-3 py-2 rounded-xl bg-[#F8F7F4] border border-[#E4E4E7] focus:outline-none focus:border-[#18181B]"
-            />
-            <button
-              type="button"
-              id="generate-strict-sentences-btn"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition"
-            >
-              Generate Strict Sentence
-            </button>
-          </div>
-          <div id="sentence-gen-status" class="text-[11px] text-[#52525B] hidden"></div>
+        <textarea id="bulkWordInput" rows="5" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
+          <button class="small-btn danger" id="clearAllWordsBtn">Clear All Words</button>
         </div>
+        <div id="importMsg" style="font-size:12px;color:var(--ok);"></div>
+      </div>
 
-        <!-- Quick Add / Bulk Import Words & Sentences -->
-        <div class="bg-white border border-[#E4E4E7] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#18181B]">Bulk Add Words or Sentences</span>
-            <div class="flex gap-1 bg-zinc-100 p-0.5 rounded-lg text-[10px] font-medium">
-              <button
-                type="button"
-                id="import-tab-words"
-                class="px-2 py-0.5 rounded-md bg-white text-[#18181B] shadow-2xs transition"
-              >
-                Words
-              </button>
-              <button
-                type="button"
-                id="import-tab-sentences"
-                class="px-2 py-0.5 rounded-md text-[#71717A] transition"
-              >
-                Sentences
-              </button>
-            </div>
-          </div>
-          <p id="bulk-format-hint" class="text-[11px] text-[#71717A] leading-relaxed">
-            1 per line: <code class="text-[#18181B]">Chinese | Pinyin | English | Theme</code>
-          </p>
-          <textarea
-            id="bulk-import-input"
-            rows="3"
-            placeholder="珍珠奶茶 | zhēnzhū nǎichá | bubble milk tea | Food & Drink&#10;方便 | fāngbiàn | convenient | Daily Life"
-            class="tc w-full text-xs p-3 rounded-xl bg-[#F8F7F4] border border-[#E4E4E7] focus:outline-none focus:border-[#18181B] transition"
-          ></textarea>
-          <div class="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              id="import-words-btn"
-              class="flex-1 py-2.5 px-3 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition"
-            >
-              Add to Deck
-            </button>
-            <button
-              type="button"
-              id="reset-defaults-btn"
-              class="py-2.5 px-3 rounded-xl border border-[#E4E4E7] hover:bg-zinc-100 text-xs font-medium text-[#71717A] hover:text-[#18181B] transition"
-            >
-              Reset Sample
-            </button>
-          </div>
+      <!-- Sentences & Constrained Generator -->
+      <div class="section-box">
+        <h3>Sentences (Using Only Your Saved Words)</h3>
+        <div style="font-size:12px;color:var(--muted);">
+          Paste sentences as <code>Traditional | Pinyin | English</code> or generate from your saved list.
         </div>
+        <textarea id="bulkSentenceInput" rows="3" placeholder="我喜歡喝咖啡。 | Wǒ xǐhuān hē kāfēi. | I like to drink coffee."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="small-btn primary" id="importSentencesBtn">Add Sentences</button>
+          <button class="small-btn" id="genLocalSentencesBtn">Build From My Words</button>
+          <button class="small-btn danger" id="clearSentencesBtn">Clear Sentences</button>
+        </div>
+        <details style="font-size:12px;color:var(--muted);margin-top:4px;">
+          <summary style="cursor:pointer;">Optional: Gemini AI Sentence Generator (Strict Vocab Lock)</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
+            <button class="small-btn" id="genAiSentencesBtn">Generate 5 Strict-Vocab Sentences</button>
+          </div>
+        </details>
+        <div id="sentenceMsg" style="font-size:12px;color:var(--ok);"></div>
+      </div>
 
-        <!-- Saved Word List -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#18181B]">Saved Words</span>
-            <input
-              type="search"
-              id="drawer-search-input"
-              placeholder="Search…"
-              class="text-xs px-3 py-1.5 rounded-full bg-white border border-[#E4E4E7] w-36 focus:outline-none focus:border-[#18181B]"
-            />
-          </div>
-          <div id="drawer-word-list" class="space-y-2">
-            <!-- List items rendered via JS -->
-          </div>
+      <!-- Backup / Restore -->
+      <div class="section-box">
+        <h3>Backup &amp; Restore</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="small-btn" id="exportJsonBtn">Export Backup (.json)</button>
+          <label class="small-btn" style="cursor:pointer;">
+            Restore Backup
+            <input type="file" id="importJsonFile" accept=".json" style="display:none;" />
+          </label>
         </div>
       </div>
-    </aside>
-  </main>
+
+      <!-- Saved Word List -->
+      <div class="section-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>Saved Vocabulary</h3>
+          <input type="text" id="searchWordInput" placeholder="Search…" style="max-width:160px;padding:6px 10px;font-size:13px;" />
+        </div>
+        <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    /**
-     * Taiwan Mandarin Study App — Auto-Judging, Spaced Return, Error Diagnosis & Scaffolded Sentences
-     * ----------------------------------------------------------------------------------------------
-     * 1. Automatic Grading, Graduation & Smart Spaced Return:
-     *    - 2 consecutive clean hits on any of the 6 routes graduates that route (`graduated: true`)
-     *      and schedules a Smart Spaced Return interval: 3d -> 10d -> 30d -> 90d.
-     *    - When `nextReviewAt <= Date.now()`, the route quietly re-enters the active queue (`SPACED REVIEW`).
-     *    - Missing or tapping `Don't Know / Reveal` immediately de-graduates the route (`DE-GRADUATED ↓`),
-     *      resets streak to 0 and intervalStep to 0.
-     * 2. Instant "Why You Missed It" Error Diagnosis:
-     *    - Compares syllables vs. tone marks/numbers to pinpoint exact tone slips (e.g., 4th vs 3rd tone).
-     *    - Detects character lookalikes / partial character overlap (e.g., 買 vs 賣, 便 vs 使).
-     *    - Diagnoses word-order slips in Translation mode (e.g., Time/Location before Verb).
-     * 3. Scaffolded Sentence Construction (Chunks -> Full Write-In):
-     *    - Stage 1: Tappable Word Chunks ordering (until nailed twice cleanly).
-     *    - Stage 2: Full Write-In Translation (zero ambiguous single-word fill-in-the-blanks).
-     * 4. One-Way `zh-TW` Audio Playback:
-     *    - Uses `window.speechSynthesis` strictly filtered for `zh-TW` voices; hides speaker icon cleanly
-     *      if `zh-TW` is not available on the device.
-     */
+    const STORAGE_KEY = 'zh_study_v5_clean';
+    const ROUTES = [
+      { id: 'char_to_en', label: '字 → EN', target: 'en', promptType: 'char' },
+      { id: 'char_to_py', label: '字 → Pinyin', target: 'py', promptType: 'char' },
+      { id: 'py_to_char', label: 'Pinyin → 字', target: 'char', promptType: 'py' },
+      { id: 'en_to_char', label: 'EN → 字', target: 'char', promptType: 'en' },
+      { id: 'py_to_en',   label: 'Pinyin → EN', target: 'en', promptType: 'py' },
+      { id: 'en_to_py',   label: 'EN → Pinyin', target: 'py', promptType: 'en' }
+    ];
 
-    const STORAGE_KEY = 'tw_mandarin_spaced_v4';
-    const STREAK_TO_GRADUATE = 2;
-    const SPACED_INTERVAL_DAYS = [3, 10, 30, 90];
+    const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    const ALL_ROUTES = [
-      'char_to_en',
-      'char_to_py',
-      'py_to_char',
-      'en_to_char',
-      'py_to_en',
-      'en_to_py'
-    ];
-
-    const ROUTE_META = {
-      char_to_en: { label: '字 → EN', promptType: 'characters', targetType: 'english' },
-      char_to_py: { label: '字 → Pinyin', promptType: 'characters', targetType: 'pinyin' },
-      py_to_char: { label: 'Pinyin → 字', promptType: 'pinyin', targetType: 'characters' },
-      en_to_char: { label: 'EN → 字', promptType: 'english', targetType: 'characters' },
-      py_to_en: { label: 'Pinyin → EN', promptType: 'pinyin', targetType: 'english' },
-      en_to_py: { label: 'EN → Pinyin', promptType: 'english', targetType: 'pinyin' }
+    // Lookalike Traditional character pairs for helpful error explanations
+    const LOOKALIKES = {
+      '買': '賣 (mài, to sell — has 士 on top)',
+      '賣': '買 (mǎi, to buy — no 士 on top)',
+      '末': '未 (wèi, not yet — top stroke is shorter)',
+      '未': '末 (mò, end — top stroke is longer)',
+      '午': '牛 (niú, cow — vertical stroke pokes through the top)',
+      '牛': '午 (wǔ, noon — vertical stroke stops at top bar)',
+      '已': '己 (jǐ, self — open on the left)',
+      '己': '已 (yǐ, already — half-closed on the left)',
+      '人': '入 (rù, enter — right stroke sits higher)',
+      '入': '人 (rén, person — left stroke sits higher)',
+      '太': '大 (dà, big — no dot at the bottom)',
+      '大': '太 (tài, too/very — has a dot at the bottom)',
+      '請': '清 (qīng, clear — water radical 氵 vs speech radical 言)',
+      '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
+      '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
 
-    const TARGET_THEMES = {
-      characters: {
-        badgeText: 'TARGET: CHARACTERS',
-        barClass: 'target-bar-characters',
-        cardClass: 'target-card-characters',
-        badgeClass: 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] font-semibold',
-        inputClass: 'target-input-characters',
-        buttonClass: 'bg-[#DC2626] hover:bg-[#B91C1C] text-white',
-        selectedOptionClass: 'bg-[#FEE2E2] border-[#DC2626] text-[#991B1B] font-semibold'
-      },
-      english: {
-        badgeText: 'TARGET: ENGLISH',
-        barClass: 'target-bar-english',
-        cardClass: 'target-card-english',
-        badgeClass: 'target-badge-english font-semibold',
-        inputClass: 'target-input-english',
-        buttonClass: 'bg-[#1E3A8A] hover:bg-[#172554] text-white border-b-2 border-[#DC2626]',
-        selectedOptionClass: 'bg-[#EFF6FF] border-[#2563EB] text-[#1E3A8A] font-semibold'
-      },
-      pinyin: {
-        badgeText: 'TARGET: PINYIN (TONES)',
-        barClass: 'target-bar-pinyin',
-        cardClass: 'target-card-pinyin',
-        badgeClass: 'bg-[#EDE9FE] text-[#5B21B6] border border-[#C4B5FD] font-semibold',
-        inputClass: 'target-input-pinyin',
-        buttonClass: 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white',
-        selectedOptionClass: 'bg-[#EDE9FE] border-[#7C3AED] text-[#5B21B6] font-semibold'
-      }
-    };
-
-    // Common visually similar Traditional character pairs for instant diagnosis
-    const LOOKALIKE_NOTES = {
-      '買': { confusable: '賣', tip: '買 (mǎi, buy) has no 十 on top; 賣 (mài, sell) adds 十 on top.' },
-      '賣': { confusable: '買', tip: '賣 (mài, sell) has 十 on top; 買 (mǎi, buy) does not.' },
-      '便': { confusable: '使', tip: '便 (biàn, convenient) has 更 on the right; 使 (shǐ, use/cause) has 吏.' },
-      '末': { confusable: '未', tip: '末 (mò, end/weekend) has a LONGER top stroke; 未 (wèi, not yet) has a shorter top stroke.' },
-      '未': { confusable: '末', tip: '未 (wèi, not yet) has a shorter top stroke; 末 (mò, end) has a longer top stroke.' },
-      '慣': { confusable: '貫', tip: '慣 (guàn, habit) includes the heart radical 忄 on the left.' },
-      '帶': { confusable: '常', tip: '帶 (dài, bring/take) has 卅 at the top; 常 (cháng, often) has 尚.' },
-      '請': { confusable: '清', tip: '請 (qǐng, please/invite) uses speech 訁; 清 (qīng, clear) uses water 氵.' },
-      '喝': { confusable: '渴', tip: '喝 (hē, drink) uses mouth 口; 渴 (kě, thirsty) uses water 氵.' }
-    };
-
-    // Core allowed function particles / pronouns / punctuation for strict vocabulary validation
-    const BASE_ALLOWED_CHARS = new Set(
-      '我你他她它們們的了在是不有這那哪嗎呢吧啊哦喔呀很太都也還就又再才只跟和或要會能可以想喜歡去來吃喝買看聽說做點個杯碗瓶家店裡上中下前後左右大中小多少好新舊早晚今天明天昨天現在一點兒搭用給到台北台南，。！？、；：「」『』（）… '
-        .split('')
-    );
-
-    function createInitialRoutesProgress(overrides = {}) {
-      const map = {};
-      ALL_ROUTES.forEach((r) => {
-        const preset = overrides[r];
-        map[r] = {
-          streak: preset && typeof preset.streak === 'number' ? preset.streak : 0,
-          graduated: Boolean(preset && preset.graduated),
-          intervalStep: preset && typeof preset.intervalStep === 'number' ? preset.intervalStep : 0,
-          nextReviewAt: preset && typeof preset.nextReviewAt === 'number' ? preset.nextReviewAt : null
-        };
-      });
-      return map;
-    }
-
-    const DEFAULT_DECK = [
-      {
-        id: 'w1',
-        traditional: '捷運',
-        pinyin: 'jiéyùn',
-        zhuyin: 'ㄐㄧㄝˊ ㄩㄣˋ',
-        english: 'MRT, metro, subway',
-        theme: 'Travel',
-        toneSyllable: '捷 (jié)',
-        toneAnswer: 2,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w2',
-        traditional: '珍珠奶茶',
-        pinyin: 'zhēnzhū nǎichá',
-        zhuyin: 'ㄓㄣ ㄓㄨ ㄋㄞˇ ㄔㄚˊ',
-        english: 'bubble milk tea, boba',
-        theme: 'Food & Drink',
-        toneSyllable: '奶 (nǎi)',
-        toneAnswer: 3,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w3',
-        traditional: '方便',
-        pinyin: 'fāngbiàn',
-        zhuyin: 'ㄈㄤ ㄅㄧㄢˋ',
-        english: 'convenient, handy',
-        theme: 'Daily Life',
-        toneSyllable: '便 (biàn)',
-        toneAnswer: 4,
-        routes: createInitialRoutesProgress({
-          char_to_en: { streak: 2, graduated: true, intervalStep: 1, nextReviewAt: Date.now() + 3 * DAY_MS }
-        })
-      },
-      {
-        id: 'w4',
-        traditional: '週末',
-        pinyin: 'zhōumò',
-        zhuyin: 'ㄓㄡ ㄇㄛˋ',
-        english: 'weekend',
-        theme: 'Daily Life',
-        toneSyllable: '末 (mò)',
-        toneAnswer: 4,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w5',
-        traditional: '打算',
-        pinyin: 'dǎsuàn',
-        zhuyin: 'ㄉㄚˇ ㄙㄨㄢˋ',
-        english: 'to plan, intend to',
-        theme: 'Verbs',
-        toneSyllable: '打 (dǎ)',
-        toneAnswer: 3,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w6',
-        traditional: '習慣',
-        pinyin: 'xíguàn',
-        zhuyin: 'ㄒㄧˊ ㄍㄨㄢˋ',
-        english: 'habit, to be used to',
-        theme: 'Daily Life',
-        toneSyllable: '習 (xí)',
-        toneAnswer: 2,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w7',
-        traditional: '幫',
-        pinyin: 'bāng',
-        zhuyin: 'ㄅㄤ',
-        english: 'to help, for someone',
-        theme: 'Verbs',
-        toneSyllable: '幫 (bāng)',
-        toneAnswer: 1,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w8',
-        traditional: '帶',
-        pinyin: 'dài',
-        zhuyin: 'ㄉㄞˋ',
-        english: 'to bring, take along',
-        theme: 'Verbs',
-        toneSyllable: '帶 (dài)',
-        toneAnswer: 4,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w9',
-        traditional: '夜市',
-        pinyin: 'yèshì',
-        zhuyin: 'ㄧㄝˋ ㄕˋ',
-        english: 'night market',
-        theme: 'Food & Drink',
-        toneSyllable: '夜 (yè)',
-        toneAnswer: 4,
-        routes: createInitialRoutesProgress({
-          char_to_en: { streak: 2, graduated: true, intervalStep: 1, nextReviewAt: Date.now() - 3600 * 1000 }
-        })
-      },
-      {
-        id: 'w10',
-        traditional: '順便',
-        pinyin: 'shùnbiàn',
-        zhuyin: 'ㄕㄨㄣˋ ㄅㄧㄢˋ',
-        english: 'conveniently on the way, by the way',
-        theme: 'Daily Life',
-        toneSyllable: '順 (shùn)',
-        toneAnswer: 4,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w11',
-        traditional: '其實',
-        pinyin: 'qíshí',
-        zhuyin: 'ㄑㄧˊ ㄕˊ',
-        english: 'actually, in fact',
-        theme: 'Daily Life',
-        toneSyllable: '其 (qí)',
-        toneAnswer: 2,
-        routes: createInitialRoutesProgress()
-      },
-      {
-        id: 'w12',
-        traditional: '高鐵',
-        pinyin: 'gāotiě',
-        zhuyin: 'ㄍㄠ ㄊㄧㄝˇ',
-        english: 'High Speed Rail, HSR',
-        theme: 'Travel',
-        toneSyllable: '鐵 (tiě)',
-        toneAnswer: 3,
-        routes: createInitialRoutesProgress()
-      }
-    ];
-
-    const DEFAULT_SENTENCES = [
-      {
-        id: 's1',
-        chinese: '在台北搭捷運非常方便。',
-        pinyin: 'Zài Táiběi dā jiéyùn fēicháng fāngbiàn.',
-        english: 'Taking the MRT in Taipei is super convenient.',
-        chunks: ['在台北', '搭捷運', '非常', '方便'],
-        grammarTip: 'Place phrase (在台北) comes right before the action (搭捷運) in Mandarin.',
-        chunkStreak: 0,
-        stage: 1 // 1 = Tappable Word Chunks, 2 = Full Write-In
-      },
-      {
-        id: 's2',
-        chinese: '我週末打算去夜市買珍珠奶茶。',
-        pinyin: 'Wǒ zhōumò dǎsuàn qù yèshì mǎi zhēnzhū nǎichá.',
-        english: 'I plan to go to the night market to buy bubble milk tea this weekend.',
-        chunks: ['我', '週末', '打算', '去夜市', '買珍珠奶茶'],
-        grammarTip: 'Time words (週末) sit right next to the subject (我週末 or 週末我), before the verb (打算).',
-        chunkStreak: 0,
-        stage: 1
-      },
-      {
-        id: 's3',
-        chinese: '你可以順便幫我帶一杯珍珠奶茶嗎？',
-        pinyin: 'Nǐ kěyǐ shùnbiàn bāng wǒ dài yī bēi zhēnzhū nǎichá ma?',
-        english: 'Can you conveniently bring me a cup of bubble milk tea on the way?',
-        chunks: ['你可以', '順便', '幫我', '帶', '一杯珍珠奶茶', '嗎？'],
-        grammarTip: 'Adverbs like 順便 (conveniently) and benefactive phrases like 幫我 (for me) come before the main verb 帶.',
-        chunkStreak: 0,
-        stage: 1
-      },
-      {
-        id: 's4',
-        chinese: '其實我已經習慣在台北生活了。',
-        pinyin: 'Qíshí wǒ yǐjīng xíguàn zài Táiběi shēnghuó le.',
-        english: 'Actually, I am already used to living in Taipei.',
-        chunks: ['其實', '我已經', '習慣', '在台北', '生活了'],
-        grammarTip: 'Discourse markers like 其實 (actually) naturally open the sentence before the subject.',
-        chunkStreak: 0,
-        stage: 1
-      },
-      {
-        id: 's5',
-        chinese: '我們週末打算搭高鐵去台南。',
-        pinyin: 'Wǒmen zhōumò dǎsuàn dā gāotiě qù Táinán.',
-        english: 'We plan to take the High Speed Rail to Tainan this weekend.',
-        chunks: ['我們', '週末', '打算', '搭高鐵', '去台南'],
-        grammarTip: 'Means of transport (搭高鐵) comes before the destination verb phrase (去台南).',
-        chunkStreak: 0,
-        stage: 1
-      }
-    ];
-
-    let appState = {
+    // Start completely empty—no pre-loaded starter words
+    let state = {
       words: [],
       sentences: [],
-      filter: 'active', // 'active' | 'all' | 'graduated' | 'theme:<Name>'
-      mode: 'free', // 'free' | 'choice' | 'translation' | 'tone'
-      routeSetting: 'mixed',
-      activeRoute: 'en_to_char',
-      translationDirection: 'en_to_zh', // 'en_to_zh' | 'zh_to_en'
-      currentIndex: 0,
-      sentenceIndex: 0,
-      userInput: '',
-      selectedChunks: [],
-      shuffledChunkPool: [],
-      checked: false,
-      isCorrect: null,
-      diagnosisBox: null, // { headline: string, detail: string }
-      graduationOutcome: null, // 'graduated' | 'streak_up' | 'degraduated' | 'missed'
-      selectedChoiceId: null,
-      selectedTone: null,
-      drawerSearch: '',
-      importTab: 'words', // 'words' | 'sentences'
-      geminiApiKey: '',
-      zhTwVoiceAvailable: false
+      apiKey: ''
     };
 
-    let cachedZhTwVoice = null;
-    let toastTimeout = null;
-    let confirmResetArmed = false;
-
-    /**
-     * Detects one-way zh-TW speech synthesis availability (e.g., Mei-Jia on iOS Safari).
-     * Hides speaker buttons cleanly if unsupported.
-     */
-    function detectZhTwVoice() {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-        appState.zhTwVoiceAvailable = false;
-        return;
-      }
-      const voices = window.speechSynthesis.getVoices() || [];
-      const twVoice =
-        voices.find((v) => v.lang && v.lang.toLowerCase() === 'zh-tw') ||
-        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('zh-tw')) ||
-        voices.find((v) => /taiwan|mei-jia/i.test(v.name || ''));
-
-      if (twVoice) {
-        cachedZhTwVoice = twVoice;
-        const wasAvailable = appState.zhTwVoiceAvailable;
-        appState.zhTwVoiceAvailable = true;
-        if (!wasAvailable) render();
-      }
-    }
-
-    function speakZhTw(text) {
-      if (!appState.zhTwVoiceAvailable || !('speechSynthesis' in window) || !text) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'zh-TW';
-        if (cachedZhTwVoice) utterance.voice = cachedZhTwVoice;
-        utterance.rate = 0.92;
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {
-        // Silent fail if iOS audio session is locked
-      }
-    }
-
-    function ensureWordRoutes(word) {
-      if (!word.routes || typeof word.routes !== 'object') {
-        word.routes = createInitialRoutesProgress();
-      } else {
-        ALL_ROUTES.forEach((r) => {
-          const entry = word.routes[r];
-          if (!entry || typeof entry !== 'object') {
-            word.routes[r] = { streak: 0, graduated: false, intervalStep: 0, nextReviewAt: null };
-          } else {
-            word.routes[r] = {
-              streak: typeof entry.streak === 'number' ? entry.streak : 0,
-              graduated: Boolean(entry.graduated),
-              intervalStep: typeof entry.intervalStep === 'number' ? entry.intervalStep : 0,
-              nextReviewAt: typeof entry.nextReviewAt === 'number' ? entry.nextReviewAt : null
-            };
-          }
-        });
-      }
-      return word;
-    }
-
-    function ensureSentenceSchema(s, idx = 0) {
-      const cleanZh = String(s.chinese || '').trim();
-      const chunks =
-        Array.isArray(s.chunks) && s.chunks.length >= 2
-          ? s.chunks
-          : splitSentenceIntoChunks(cleanZh);
-      return {
-        id: s.id || `s-${Date.now()}-${idx}`,
-        chinese: cleanZh,
-        pinyin: String(s.pinyin || '').trim(),
-        english: String(s.english || '').trim(),
-        chunks,
-        grammarTip:
-          String(s.grammarTip || '').trim() ||
-          'Check Mandarin word order: Subject + Time/Place + Adverb + Verb + Object.',
-        chunkStreak: typeof s.chunkStreak === 'number' ? s.chunkStreak : 0,
-        stage: s.stage === 2 ? 2 : 1
-      };
-    }
-
-    function splitSentenceIntoChunks(sentence) {
-      const stripped = sentence.replace(/[。！？]$/, '');
-      if (stripped.length <= 4) return [stripped];
-      const size = Math.max(2, Math.ceil(stripped.length / 4));
-      const parts = [];
-      for (let i = 0; i < stripped.length; i += size) {
-        parts.push(stripped.slice(i, i + size));
-      }
-      return parts;
-    }
-
-    function isRouteDueForReview(routeEntry) {
-      if (!routeEntry.graduated) return true;
-      if (!routeEntry.nextReviewAt) return false;
-      return Date.now() >= routeEntry.nextReviewAt;
-    }
-
-    function isRouteSpacedReview(routeEntry) {
-      return Boolean(routeEntry.graduated && routeEntry.nextReviewAt && Date.now() >= routeEntry.nextReviewAt);
-    }
-
-    function getWordSkillMastery(word) {
-      ensureWordRoutes(word);
-      return {
-        characters: Boolean(word.routes.py_to_char.graduated && word.routes.en_to_char.graduated),
-        pinyin: Boolean(word.routes.char_to_py.graduated && word.routes.en_to_py.graduated),
-        english: Boolean(word.routes.char_to_en.graduated && word.routes.py_to_en.graduated)
-      };
-    }
-
-    function isWordFullyGraduatedAndNotDue(word) {
-      ensureWordRoutes(word);
-      return ALL_ROUTES.every((r) => word.routes[r].graduated && !isRouteDueForReview(word.routes[r]));
-    }
+    let currentCard = null;
+    let answered = false;
+    let selectedChunks = [];
+    let poolChunks = [];
+    let twVoice = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appState.words =
-            Array.isArray(parsed.words) && parsed.words.length > 0
-              ? parsed.words.map(ensureWordRoutes)
-              : JSON.parse(JSON.stringify(DEFAULT_DECK));
-          appState.sentences =
-            Array.isArray(parsed.sentences) && parsed.sentences.length > 0
-              ? parsed.sentences.map(ensureSentenceSchema)
-              : JSON.parse(JSON.stringify(DEFAULT_SENTENCES));
-          if (parsed.filter) appState.filter = parsed.filter;
-          if (parsed.mode) appState.mode = parsed.mode;
-          if (parsed.routeSetting) appState.routeSetting = parsed.routeSetting;
-          if (parsed.geminiApiKey) appState.geminiApiKey = parsed.geminiApiKey;
-        } else {
-          appState.words = JSON.parse(JSON.stringify(DEFAULT_DECK));
-          appState.sentences = JSON.parse(JSON.stringify(DEFAULT_SENTENCES));
+          state.words = Array.isArray(parsed.words) ? parsed.words : [];
+          state.sentences = Array.isArray(parsed.sentences) ? parsed.sentences : [];
+          state.apiKey = parsed.apiKey || '';
         }
-      } catch (err) {
-        appState.words = JSON.parse(JSON.stringify(DEFAULT_DECK));
-        appState.sentences = JSON.parse(JSON.stringify(DEFAULT_SENTENCES));
+      } catch (e) {
+        console.error(e);
       }
-      pickEffectiveRouteForCard();
-      prepareChunksForCurrentSentence();
+      if (state.apiKey) {
+        document.getElementById('geminiKeyInput').value = state.apiKey;
+      }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            words: appState.words,
-            sentences: appState.sentences,
-            filter: appState.filter,
-            mode: appState.mode,
-            routeSetting: appState.routeSetting,
-            geminiApiKey: appState.geminiApiKey
-          })
-        );
-      } catch (err) {
-        // Ignore quota errors
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateFilterThemes();
+      updateCounters();
+    }
+
+    // One-way zh-TW speech synthesis setup
+    function initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const voices = window.speechSynthesis.getVoices();
+        twVoice = voices.find(v => v.lang === 'zh-TW') ||
+                  voices.find(v => v.lang && v.lang.toLowerCase().includes('tw')) ||
+                  voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
+                  null;
+      };
+      pick();
+      window.speechSynthesis.onvoiceschanged = pick;
+    }
+
+    function speakZh(text) {
+      if (!('speechSynthesis' in window) || !twVoice) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = twVoice;
+      u.lang = twVoice.lang || 'zh-TW';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function createEmptyRoutes() {
+      const r = {};
+      ROUTES.forEach(rt => {
+        r[rt.id] = { streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
+      });
+      return r;
+    }
+
+    function updateFilterThemes() {
+      const sel = document.getElementById('filterSelect');
+      const prev = sel.value;
+      const themes = [...new Set(state.words.map(w => w.theme).filter(Boolean))].sort();
+      sel.innerHTML = `
+        <option value="due">Due / Working</option>
+        <option value="all">All Words</option>
+        <option value="graduated">Graduated</option>
+        ${themes.map(t => `<option value="theme:${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
+      `;
+      if ([...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
       }
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('toast-banner');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2600);
-    }
-
-    function getUniqueThemes() {
-      const themes = new Set();
-      appState.words.forEach((w) => {
-        if (w.theme && w.theme.trim()) themes.add(w.theme.trim());
+    function updateCounters() {
+      const totalWords = state.words.length;
+      const totalRoutes = totalWords * ROUTES.length;
+      let gradRoutes = 0;
+      state.words.forEach(w => {
+        ROUTES.forEach(rt => {
+          if (w.routes?.[rt.id]?.graduated) gradRoutes++;
+        });
       });
-      return Array.from(themes);
+      document.getElementById('queueCounter').textContent = `${totalWords} word${totalWords === 1 ? '' : 's'}`;
+      document.getElementById('gradCounter').textContent = `${gradRoutes} / ${totalRoutes} Routes Graduated`;
+      document.getElementById('drawerStats').textContent = `${totalWords} words · ${state.sentences.length} sentences`;
     }
 
     function getFilteredWords() {
-      const f = appState.filter;
-      if (f === 'all') return appState.words;
-      if (f.startsWith('theme:')) {
-        const themeName = f.slice(6);
-        return appState.words.filter((w) => (w.theme || 'Daily Life') === themeName);
-      }
-      if (f === 'active') {
-        return appState.words.filter((w) => {
-          ensureWordRoutes(w);
-          if (appState.routeSetting !== 'mixed') {
-            return isRouteDueForReview(w.routes[appState.routeSetting]);
-          }
-          return !isWordFullyGraduatedAndNotDue(w);
-        });
-      }
+      const f = document.getElementById('filterSelect').value;
+      const now = Date.now();
+      if (f === 'all') return state.words;
       if (f === 'graduated') {
-        return appState.words.filter((w) => {
-          ensureWordRoutes(w);
-          if (appState.routeSetting !== 'mixed') {
-            return w.routes[appState.routeSetting].graduated;
-          }
-          return ALL_ROUTES.some((r) => w.routes[r].graduated);
-        });
+        return state.words.filter(w => ROUTES.every(rt => w.routes?.[rt.id]?.graduated));
       }
-      return appState.words;
-    }
-
-    function getCurrentWord() {
-      const list = getFilteredWords();
-      if (list.length === 0) return null;
-      if (appState.currentIndex >= list.length) {
-        appState.currentIndex = 0;
+      if (f.startsWith('theme:')) {
+        const th = f.slice(6);
+        return state.words.filter(w => w.theme === th);
       }
-      return ensureWordRoutes(list[appState.currentIndex]);
-    }
-
-    function getCurrentSentence() {
-      if (!appState.sentences || appState.sentences.length === 0) return null;
-      if (appState.sentenceIndex >= appState.sentences.length) {
-        appState.sentenceIndex = 0;
-      }
-      return ensureSentenceSchema(appState.sentences[appState.sentenceIndex]);
-    }
-
-    function prepareChunksForCurrentSentence() {
-      const sent = getCurrentSentence();
-      if (!sent) return;
-      appState.selectedChunks = [];
-      const copy = [...sent.chunks];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      if (copy.join('') === sent.chunks.join('') && copy.length > 1) {
-        [copy[0], copy[1]] = [copy[1], copy[0]];
-      }
-      appState.shuffledChunkPool = copy;
-    }
-
-    function pickEffectiveRouteForCard() {
-      if (appState.routeSetting !== 'mixed') {
-        appState.activeRoute = appState.routeSetting;
-        return;
-      }
-      const word = getCurrentWord();
-      if (word) {
-        ensureWordRoutes(word);
-        const dueRoutes = ALL_ROUTES.filter((r) => isRouteDueForReview(word.routes[r]));
-        const pool = dueRoutes.length > 0 ? dueRoutes : ALL_ROUTES;
-        appState.activeRoute = pool[Math.floor(Math.random() * pool.length)];
-      } else {
-        appState.activeRoute = ALL_ROUTES[Math.floor(Math.random() * ALL_ROUTES.length)];
-      }
-    }
-
-    function resetCardAttempt() {
-      appState.userInput = '';
-      appState.checked = false;
-      appState.isCorrect = null;
-      appState.diagnosisBox = null;
-      appState.graduationOutcome = null;
-      appState.selectedChoiceId = null;
-      appState.selectedTone = null;
-      prepareChunksForCurrentSentence();
-    }
-
-    function nextCard() {
-      if (appState.mode === 'translation') {
-        if (appState.sentences.length > 0) {
-          appState.sentenceIndex = (appState.sentenceIndex + 1) % appState.sentences.length;
-        }
-      } else {
-        const list = getFilteredWords();
-        if (list.length > 0) {
-          appState.currentIndex = (appState.currentIndex + 1) % list.length;
-        } else {
-          appState.currentIndex = 0;
-        }
-      }
-      resetCardAttempt();
-      pickEffectiveRouteForCard();
-      render();
-      focusInputIfNeeded();
-    }
-
-    function focusInputIfNeeded() {
-      if (!appState.checked) {
-        requestAnimationFrame(() => {
-          const input = document.getElementById('answer-input');
-          if (input) input.focus();
-        });
-      }
-    }
-
-    function numberedPinyinToMarks(input) {
-      const toneMap = {
-        a: ['ā', 'á', 'ǎ', 'à', 'a'],
-        e: ['ē', 'é', 'ě', 'è', 'e'],
-        i: ['ī', 'í', 'ǐ', 'ì', 'i'],
-        o: ['ō', 'ó', 'ǒ', 'ò', 'o'],
-        u: ['ū', 'ú', 'ǔ', 'ù', 'u'],
-        ü: ['ǖ', 'ǘ', 'ǚ', 'ǜ', 'ü']
-      };
-
-      return String(input || '')
-        .toLowerCase()
-        .replace(/([a-züv]+)([1-5])/gi, (_, syllable, toneDigit) => {
-          const toneIdx = Number(toneDigit) - 1;
-          let s = syllable.replace(/v/g, 'ü');
-          if (s.includes('a')) return s.replace('a', toneMap.a[toneIdx]);
-          if (s.includes('e')) return s.replace('e', toneMap.e[toneIdx]);
-          if (s.includes('ou')) return s.replace('o', toneMap.o[toneIdx]);
-          const vowels = ['i', 'o', 'u', 'ü'];
-          for (let i = s.length - 1; i >= 0; i--) {
-            const ch = s[i];
-            if (vowels.includes(ch)) {
-              return s.slice(0, i) + toneMap[ch][toneIdx] + s.slice(i + 1);
-            }
-          }
-          return s;
-        });
-    }
-
-    function detectToneNumber(syllable) {
-      if (/[āēīōūǖ]/.test(syllable)) return 1;
-      if (/[áéíóúǘ]/.test(syllable)) return 2;
-      if (/[ǎěǐǒǔǚ]/.test(syllable)) return 3;
-      if (/[àèìòùǜ]/.test(syllable)) return 4;
-      return 5;
-    }
-
-    function toneOrdinalName(t) {
-      return ({ 1: '1st tone', 2: '2nd tone', 3: '3rd tone', 4: '4th tone', 5: 'neutral tone' }[t] || 'tone');
-    }
-
-    function stripDiacritics(str) {
-      return String(str || '')
-        .replace(/v/gi, 'ü')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function normalizeCompact(str) {
-      return String(str || '')
-        .toLowerCase()
-        .replace(/[.,!?！？。，、；："'()（）\s]/g, '')
-        .trim();
-    }
-
-    /**
-     * Generates instant, educational "Why You Missed It" diagnosis for Pinyin tones, Characters, or English.
-     */
-    function diagnoseFreeAnswerError(word, route, rawInput) {
-      const trimmed = String(rawInput || '').trim();
-      const meta = ROUTE_META[route] || ROUTE_META.en_to_char;
-
-      if (!trimmed) {
-        return {
-          headline: 'Blank submission',
-          detail: `Expected ${meta.targetType === 'characters' ? word.traditional : meta.targetType === 'pinyin' ? word.pinyin : word.english}.`
-        };
-      }
-
-      if (meta.targetType === 'pinyin') {
-        const converted = numberedPinyinToMarks(trimmed.replace(/v/gi, 'ü'));
-        const baseUser = normalizeCompact(stripDiacritics(converted));
-        const baseTarget = normalizeCompact(stripDiacritics(word.pinyin));
-
-        if (baseUser === baseTarget) {
-          const userSyllables = converted.trim().split(/\s+/);
-          const targetSyllables = word.pinyin.trim().split(/\s+/);
-          if (userSyllables.length === targetSyllables.length) {
-            for (let i = 0; i < targetSyllables.length; i++) {
-              if (normalizeCompact(userSyllables[i]) !== normalizeCompact(targetSyllables[i])) {
-                const uTone = detectToneNumber(userSyllables[i]);
-                const tTone = detectToneNumber(targetSyllables[i]);
-                const baseSyl = stripDiacritics(targetSyllables[i]);
-                return {
-                  headline: `Right syllable "${baseSyl}", tone slipped`,
-                  detail: `You entered ${toneOrdinalName(uTone)} (${userSyllables[i]}) instead of ${toneOrdinalName(tTone)} (${targetSyllables[i]}).`
-                };
-              }
-            }
-          }
-          return {
-            headline: 'Right syllables, tone mark mismatch',
-            detail: `Expected tone-marked Pinyin: ${word.pinyin} (${word.zhuyin || ''}).`
-          };
-        }
-
-        return {
-          headline: 'Syllable spelling mismatch',
-          detail: `Compare your "${converted}" against ${word.pinyin} (${word.traditional}).`
-        };
-      }
-
-      if (meta.targetType === 'characters') {
-        const userChars = Array.from(normalizeCompact(trimmed));
-        const targetChars = Array.from(normalizeCompact(word.traditional));
-
-        for (const uch of userChars) {
-          if (LOOKALIKE_NOTES[uch] && targetChars.includes(LOOKALIKE_NOTES[uch].confusable)) {
-            return {
-              headline: `Lookalike character trap: ${uch} vs. ${LOOKALIKE_NOTES[uch].confusable}`,
-              detail: LOOKALIKE_NOTES[uch].tip
-            };
-          }
-        }
-
-        const matched = targetChars.filter((ch) => userChars.includes(ch));
-        const missing = targetChars.filter((ch) => !userChars.includes(ch));
-        if (matched.length > 0 && missing.length > 0) {
-          return {
-            headline: `Partial character match (${matched.join('')} ✓)`,
-            detail: `Missing or swapped ${missing.join('')} in ${word.traditional} (${word.pinyin}).`
-          };
-        }
-
-        return {
-          headline: `Expected Traditional characters: ${word.traditional}`,
-          detail: `Pronounced ${word.pinyin}${word.zhuyin ? ` (${word.zhuyin})` : ''}.`
-        };
-      }
-
-      return {
-        headline: 'Meaning mismatch',
-        detail: `${word.traditional} (${word.pinyin}) means "${word.english}".`
-      };
-    }
-
-    function evaluateFreeAnswerByRoute(word, route, rawInput) {
-      const trimmed = String(rawInput || '').trim();
-      if (!trimmed) {
-        return { correct: false, diagnosis: diagnoseFreeAnswerError(word, route, '') };
-      }
-
-      const meta = ROUTE_META[route] || ROUTE_META.en_to_char;
-
-      if (meta.targetType === 'characters') {
-        const cleanUser = normalizeCompact(trimmed);
-        const cleanChar = normalizeCompact(word.traditional);
-        const cleanZhuyin = normalizeCompact(word.zhuyin);
-        if (cleanUser === cleanChar || (cleanZhuyin && cleanUser === cleanZhuyin)) {
-          return { correct: true, diagnosis: null };
-        }
-        return { correct: false, diagnosis: diagnoseFreeAnswerError(word, route, trimmed) };
-      }
-
-      if (meta.targetType === 'pinyin') {
-        const converted = numberedPinyinToMarks(trimmed.replace(/v/gi, 'ü'));
-        const cleanUserWithTones = normalizeCompact(converted);
-        const cleanTargetWithTones = normalizeCompact(word.pinyin);
-        if (cleanUserWithTones === cleanTargetWithTones) {
-          return { correct: true, diagnosis: null };
-        }
-        return { correct: false, diagnosis: diagnoseFreeAnswerError(word, route, trimmed) };
-      }
-
-      const cleanEnglishCandidate = (s) =>
-        normalizeCompact(
-          stripDiacritics(s)
-            .replace(/\([^)]*\)/g, '')
-            .replace(/^\s*to\s+/i, '')
-        );
-
-      const cleanUserEn = cleanEnglishCandidate(trimmed);
-      const validEnglish = word.english
-        .split(/[,/]/)
-        .map((s) => cleanEnglishCandidate(s))
-        .filter(Boolean);
-
-      if (validEnglish.includes(cleanUserEn)) {
-        return { correct: true, diagnosis: null };
-      }
-      if (cleanUserEn.length >= 4 && validEnglish.some((g) => g.includes(cleanUserEn) || cleanUserEn.includes(g))) {
-        return { correct: true, diagnosis: null };
-      }
-      return { correct: false, diagnosis: diagnoseFreeAnswerError(word, route, trimmed) };
-    }
-
-    /**
-     * Automatically updates route streak, graduation, and Smart Spaced Return intervals (3d -> 10d -> 30d -> 90d).
-     */
-    function applyJudgmentResult(word, routeKey, isCorrect, diagnosisObj = null) {
-      ensureWordRoutes(word);
-      const progress = word.routes[routeKey];
-      const wasGraduated = progress.graduated;
-      const wasDueReview = isRouteSpacedReview(progress);
-      const routeLabel = ROUTE_META[routeKey] ? ROUTE_META[routeKey].label : routeKey;
-
-      appState.checked = true;
-      appState.isCorrect = isCorrect;
-      appState.diagnosisBox = diagnosisObj;
-
-      if (isCorrect) {
-        progress.streak = (progress.streak || 0) + 1;
-
-        if (wasGraduated && wasDueReview) {
-          // Passed a Smart Spaced Return review -> advance interval step (3d -> 10d -> 30d -> 90d)
-          const nextStep = Math.min(SPACED_INTERVAL_DAYS.length - 1, (progress.intervalStep || 0) + 1);
-          const days = SPACED_INTERVAL_DAYS[nextStep];
-          progress.intervalStep = nextStep;
-          progress.nextReviewAt = Date.now() + days * DAY_MS;
-          appState.graduationOutcome = 'graduated';
-          showToast(`SPACED REVIEW PASSED ✓ Next check in ${days}d`);
-        } else if (!wasGraduated && progress.streak >= STREAK_TO_GRADUATE) {
-          progress.graduated = true;
-          progress.intervalStep = 0;
-          const days = SPACED_INTERVAL_DAYS[0];
-          progress.nextReviewAt = Date.now() + days * DAY_MS;
-          appState.graduationOutcome = 'graduated';
-          showToast(`GRADUATED ✓ 「${word.traditional}」 (${routeLabel}) · Returns in ${days}d`);
-        } else if (wasGraduated) {
-          appState.graduationOutcome = 'graduated';
-        } else {
-          appState.graduationOutcome = 'streak_up';
-        }
-      } else {
-        progress.streak = 0;
-        progress.intervalStep = 0;
-        progress.nextReviewAt = null;
-
-        if (wasGraduated) {
-          progress.graduated = false;
-          appState.graduationOutcome = 'degraduated';
-          showToast(`DE-GRADUATED ↓ 「${word.traditional}」 (${routeLabel}) back in active rotation`);
-        } else {
-          appState.graduationOutcome = 'missed';
-        }
-      }
-
-      saveState();
-    }
-
-    function getActiveJudgmentRouteKey() {
-      if (appState.mode === 'tone') return 'char_to_py';
-      return appState.activeRoute;
-    }
-
-    function handleCheckFreeAnswer() {
-      const word = getCurrentWord();
-      if (!word || appState.checked) return;
-      const inputEl = document.getElementById('answer-input');
-      if (inputEl) {
-        appState.userInput = inputEl.value;
-      }
-
-      const routeKey = getActiveJudgmentRouteKey();
-      const result = evaluateFreeAnswerByRoute(word, routeKey, appState.userInput);
-      applyJudgmentResult(word, routeKey, result.correct, result.diagnosis);
-      render();
-    }
-
-    function handleCheckTranslation() {
-      const sent = getCurrentSentence();
-      if (!sent || appState.checked) return;
-
-      let userAnswer = '';
-      if (sent.stage === 1 && appState.translationDirection === 'en_to_zh') {
-        userAnswer = appState.selectedChunks.join('');
-      } else {
-        const inputEl = document.getElementById('answer-input');
-        if (inputEl) appState.userInput = inputEl.value;
-        userAnswer = appState.userInput;
-      }
-
-      const trimmed = String(userAnswer || '').trim();
-      let isCorrect = false;
-      let diagnosis = null;
-
-      if (!trimmed) {
-        isCorrect = false;
-        diagnosis = {
-          headline: 'No sentence submitted',
-          detail: sent.grammarTip
-        };
-      } else if (appState.translationDirection === 'en_to_zh') {
-        const cleanUser = normalizeCompact(trimmed);
-        const cleanTarget = normalizeCompact(sent.chinese);
-        isCorrect = cleanUser === cleanTarget;
-
-        if (!isCorrect) {
-          const allChunksPresent = sent.chunks.every((c) => cleanUser.includes(normalizeCompact(c)));
-          diagnosis = allChunksPresent
-            ? {
-                headline: 'Right words, Mandarin word-order slip',
-                detail: sent.grammarTip
-              }
-            : {
-                headline: 'Sentence structure or character mismatch',
-                detail: sent.grammarTip
-              };
-        }
-      } else {
-        const refWords = stripDiacritics(sent.english)
-          .toLowerCase()
-          .replace(/[^a-z0-9\s]/g, '')
-          .split(/\s+/)
-          .filter((w) => w.length >= 4);
-        const userLower = stripDiacritics(trimmed).toLowerCase();
-        const hits = refWords.filter((kw) => userLower.includes(kw));
-        isCorrect = refWords.length > 0 ? hits.length >= Math.min(2, refWords.length) : normalizeCompact(trimmed).length >= 3;
-        if (!isCorrect) {
-          diagnosis = {
-            headline: 'Translation meaning incomplete',
-            detail: `Reference meaning: "${sent.english}"`
-          };
-        }
-      }
-
-      appState.checked = true;
-      appState.isCorrect = isCorrect;
-      appState.diagnosisBox = diagnosis;
-
-      if (isCorrect) {
-        if (sent.stage === 1) {
-          sent.chunkStreak = (sent.chunkStreak || 0) + 1;
-          if (sent.chunkStreak >= 2) {
-            sent.stage = 2;
-            appState.graduationOutcome = 'graduated';
-            showToast('Sentence graduated to Stage 2: Full Write-In ✓');
-          } else {
-            appState.graduationOutcome = 'streak_up';
-          }
-        } else {
-          appState.graduationOutcome = 'graduated';
-        }
-      } else {
-        sent.chunkStreak = 0;
-        if (sent.stage === 2) {
-          sent.stage = 1;
-          appState.graduationOutcome = 'degraduated';
-          showToast('Sentence returned to Stage 1: Word Chunks ↓');
-        } else {
-          appState.graduationOutcome = 'missed';
-        }
-      }
-
-      saveState();
-      render();
-    }
-
-    function handleDontKnowReveal() {
-      if (appState.checked) return;
-
-      if (appState.mode === 'translation') {
-        const sent = getCurrentSentence();
-        if (!sent) return;
-        appState.checked = true;
-        appState.isCorrect = false;
-        sent.chunkStreak = 0;
-        if (sent.stage === 2) {
-          sent.stage = 1;
-          appState.graduationOutcome = 'degraduated';
-        } else {
-          appState.graduationOutcome = 'missed';
-        }
-        appState.diagnosisBox = {
-          headline: 'Revealed reference sentence',
-          detail: sent.grammarTip
-        };
-        saveState();
-        render();
-        return;
-      }
-
-      const word = getCurrentWord();
-      if (!word) return;
-      const routeKey = getActiveJudgmentRouteKey();
-      applyJudgmentResult(word, routeKey, false, diagnoseFreeAnswerError(word, routeKey, ''));
-      render();
-    }
-
-    function handleSelectChoice(choiceId) {
-      if (appState.checked) return;
-      const word = getCurrentWord();
-      if (!word) return;
-      appState.selectedChoiceId = choiceId;
-      const isCorrect = choiceId === word.id;
-      const routeKey = getActiveJudgmentRouteKey();
-      const pickedWord = appState.words.find((w) => w.id === choiceId);
-      const diagnosis = isCorrect
-        ? null
-        : {
-            headline: `You picked ${pickedWord ? pickedWord.traditional : 'another option'} (${pickedWord ? pickedWord.english : ''})`,
-            detail: `Target was ${word.traditional} (${word.pinyin}) — ${word.english}.`
-          };
-      applyJudgmentResult(word, routeKey, isCorrect, diagnosis);
-      render();
-    }
-
-    function handleSelectTone(toneNum) {
-      if (appState.checked) return;
-      const word = getCurrentWord();
-      if (!word) return;
-      appState.selectedTone = toneNum;
-      const isCorrect = Number(toneNum) === Number(word.toneAnswer);
-      const routeKey = getActiveJudgmentRouteKey();
-      const diagnosis = isCorrect
-        ? null
-        : {
-            headline: `Tone slip on ${word.toneSyllable || word.traditional}`,
-            detail: `You selected ${toneOrdinalName(toneNum)} instead of ${toneOrdinalName(word.toneAnswer)} (${word.pinyin}).`
-          };
-      applyJudgmentResult(word, routeKey, isCorrect, diagnosis);
-      render();
-    }
-
-    function tapPoolChunk(poolIdx) {
-      if (appState.checked) return;
-      const chunk = appState.shuffledChunkPool[poolIdx];
-      if (chunk === undefined) return;
-      appState.shuffledChunkPool.splice(poolIdx, 1);
-      appState.selectedChunks.push(chunk);
-      render();
-    }
-
-    function tapSelectedChunk(selIdx) {
-      if (appState.checked) return;
-      const chunk = appState.selectedChunks[selIdx];
-      if (chunk === undefined) return;
-      appState.selectedChunks.splice(selIdx, 1);
-      appState.shuffledChunkPool.push(chunk);
-      render();
-    }
-
-    function buildMultipleChoiceOptions(targetWord) {
-      const pool = appState.words.filter((w) => w.id !== targetWord.id);
-      const sorted = [...pool].sort((a, b) =>
-        (a.id + targetWord.id).localeCompare(b.id + targetWord.id)
-      );
-      const distractors = sorted.slice(0, 3);
-      return [targetWord, ...distractors].sort((a, b) =>
-        a.traditional.localeCompare(b.traditional)
+      // 'due': words with at least one ungraduated route OR a spaced review due now
+      return state.words.filter(w =>
+        ROUTES.some(rt => {
+          const st = w.routes?.[rt.id];
+          if (!st || !st.graduated) return true;
+          return st.nextReview && st.nextReview <= now;
+        })
       );
     }
 
-    function validateSentenceAgainstDeck(sentence) {
-      const allowedChars = new Set(BASE_ALLOWED_CHARS);
-      appState.words.forEach((w) => {
-        for (const ch of String(w.traditional || '')) {
-          allowedChars.add(ch);
-        }
-      });
+    function pickNextCard() {
+      answered = false;
+      const mode = document.getElementById('modeSelect').value;
+      const routeChoice = document.getElementById('routeSelect').value;
 
-      const unknown = [];
-      for (const ch of String(sentence || '')) {
-        if (/[\u4E00-\u9FFF]/.test(ch) && !allowedChars.has(ch)) {
-          if (!unknown.includes(ch)) unknown.push(ch);
-        }
-      }
-
-      return {
-        isValid: unknown.length === 0,
-        unknownChars: unknown
-      };
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderSpeakerButtonHtml(textToSpeak) {
-      if (!appState.zhTwVoiceAvailable || !textToSpeak) return '';
-      return `
-        <button
-          type="button"
-          onclick="speakZhTw('${escapeHtml(textToSpeak).replace(/'/g, "\\'")}')"
-          aria-label="Listen in Taiwan Mandarin"
-          title="Listen (zh-TW)"
-          class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[#18181B] transition shrink-0"
-        >
-          🔊
-        </button>
-      `;
-    }
-
-    function renderFilterOptions() {
-      const filterSelect = document.getElementById('filter-select');
-      if (!filterSelect) return;
-
-      const themes = getUniqueThemes();
-      const optionsHtml = [
-        `<option value="active">Due / Working</option>`,
-        `<option value="graduated">Graduated</option>`,
-        `<option value="all">All Words</option>`,
-        ...themes.map((t) => `<option value="theme:${escapeHtml(t)}">Theme: ${escapeHtml(t)}</option>`)
-      ].join('');
-
-      filterSelect.innerHTML = optionsHtml;
-      filterSelect.value = appState.filter;
-      if (filterSelect.value !== appState.filter) {
-        appState.filter = 'active';
-        filterSelect.value = 'active';
-      }
-    }
-
-    function renderHeaderAndCounters() {
-      renderFilterOptions();
-      const modeSelect = document.getElementById('mode-select');
-      const routeSelect = document.getElementById('route-select');
-      if (modeSelect) modeSelect.value = appState.mode;
-      if (routeSelect) routeSelect.value = appState.routeSetting;
-
-      let totalRoutes = appState.words.length * ALL_ROUTES.length;
-      let graduatedRoutes = 0;
-      appState.words.forEach((w) => {
-        ensureWordRoutes(w);
-        ALL_ROUTES.forEach((r) => {
-          if (w.routes[r].graduated) graduatedRoutes++;
-        });
-      });
-
-      if (appState.mode === 'translation') {
-        document.getElementById('deck-progress-label').textContent =
-          appState.sentences.length > 0
-            ? `Sentence ${appState.sentenceIndex + 1} of ${appState.sentences.length}`
-            : '0 sentences';
-      } else {
-        const filtered = getFilteredWords();
-        document.getElementById('deck-progress-label').textContent =
-          filtered.length > 0 ? `${appState.currentIndex + 1} of ${filtered.length}` : '0 words';
-      }
-
-      document.getElementById('mastery-summary-label').textContent =
-        `${graduatedRoutes} / ${totalRoutes} Routes Graduated`;
-    }
-
-    function getActiveTargetType() {
-      if (appState.mode === 'tone') return 'pinyin';
-      if (appState.mode === 'translation') {
-        return appState.translationDirection === 'en_to_zh' ? 'characters' : 'english';
-      }
-      const meta = ROUTE_META[appState.activeRoute] || ROUTE_META.en_to_char;
-      return meta.targetType;
-    }
-
-    function renderPromptContent(word, promptType) {
-      if (promptType === 'characters') {
-        return `
-          <div class="tc text-5xl font-semibold text-[#18181B] tracking-tight pt-1">
-            ${escapeHtml(word.traditional)}
-          </div>
-        `;
-      }
-      if (promptType === 'pinyin') {
-        return `
-          <div class="space-y-1 pt-1">
-            <div class="text-2xl sm:text-[26px] font-semibold text-[#18181B] tracking-wide">
-              ${escapeHtml(word.pinyin)}
-            </div>
-            ${word.zhuyin ? `<div class="tc text-xs text-[#71717A]">${escapeHtml(word.zhuyin)}</div>` : ''}
-          </div>
-        `;
-      }
-      return `
-        <div class="text-2xl sm:text-[26px] font-semibold text-[#18181B] leading-snug px-2 pt-1">
-          ${escapeHtml(word.english)}
-        </div>
-      `;
-    }
-
-    function renderOptionLabel(optWord, targetType) {
-      if (targetType === 'characters') {
-        return `<span class="tc text-lg font-semibold">${escapeHtml(optWord.traditional)}</span>`;
-      }
-      if (targetType === 'pinyin') {
-        return `<span class="text-sm font-medium">${escapeHtml(optWord.pinyin)}</span>`;
-      }
-      return `<span class="text-xs sm:text-sm">${escapeHtml(optWord.english)}</span>`;
-    }
-
-    function renderSkillDots(word) {
-      const skills = getWordSkillMastery(word);
-      return `
-        <div class="flex items-center gap-1.5" title="Word Skill Mastery: Characters (Red) · Pinyin (Purple) · English (Red/White/Blue)">
-          <span class="w-2.5 h-2.5 rounded-full transition ${
-            skills.characters ? 'bg-[#DC2626]' : 'bg-zinc-200 border border-[#FCA5A5]'
-          }" title="Characters: ${skills.characters ? 'Mastered' : 'In Training'}"></span>
-          <span class="w-2.5 h-2.5 rounded-full transition ${
-            skills.pinyin ? 'bg-[#7C3AED]' : 'bg-zinc-200 border border-[#C4B5FD]'
-          }" title="Pinyin / Tones: ${skills.pinyin ? 'Mastered' : 'In Training'}"></span>
-          <span class="w-2.5 h-2.5 rounded-full transition ${
-            skills.english ? 'skill-dot-english-on' : 'bg-zinc-200 border border-[#93C5FD]'
-          }" title="English: ${skills.english ? 'Mastered' : 'In Training'}"></span>
-        </div>
-      `;
-    }
-
-    function renderDiagnosisCalloutHtml() {
-      if (!appState.checked || appState.isCorrect || !appState.diagnosisBox) return '';
-      return `
-        <div class="px-3.5 py-2.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-left space-y-0.5">
-          <div class="text-[11px] font-semibold text-[#92400E]">Why: ${escapeHtml(appState.diagnosisBox.headline)}</div>
-          <div class="text-[11px] text-[#78350F] leading-relaxed">${escapeHtml(appState.diagnosisBox.detail)}</div>
-        </div>
-      `;
-    }
-
-    function formatSpacedBadge(routeProgress) {
-      if (isRouteSpacedReview(routeProgress)) {
-        return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">SPACED REVIEW</span>`;
-      }
-      if (routeProgress.graduated) {
-        const daysLeft = routeProgress.nextReviewAt
-          ? Math.max(1, Math.round((routeProgress.nextReviewAt - Date.now()) / DAY_MS))
-          : SPACED_INTERVAL_DAYS[routeProgress.intervalStep || 0];
-        return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#15803D]/10 text-[#15803D]">GRADUATED · ${daysLeft}d</span>`;
-      }
-      return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-[#52525B]">${routeProgress.streak}/${STREAK_TO_GRADUATE}</span>`;
-    }
-
-    function renderStudyCard() {
-      const card = document.getElementById('study-card');
-      const targetType = getActiveTargetType();
-      const theme = TARGET_THEMES[targetType];
-
-      // TRANSLATION MODE (Scaffolded Word Chunks -> Full Write-In)
-      if (appState.mode === 'translation') {
-        const sent = getCurrentSentence();
-        if (!sent) {
-          card.innerHTML = `<div class="p-8 text-center text-sm text-[#71717A]">No sentences saved yet. Add sentences in Words &amp; Backup.</div>`;
+      if (mode === 'sentence') {
+        if (!state.sentences.length) {
+          currentCard = { type: 'empty_sentences' };
+          renderCard();
           return;
         }
+        const s = state.sentences[Math.floor(Math.random() * state.sentences.length)];
+        const dir = (routeChoice === 'char_to_en' || routeChoice === 'py_to_en') ? 'zh_to_en' :
+                    (routeChoice === 'en_to_char' || routeChoice === 'en_to_py') ? 'en_to_zh' :
+                    (Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh');
+        const stage = (s.chunkStreak || 0) >= 2 ? 2 : 1;
+        currentCard = { type: 'sentence', sentence: s, dir, stage };
+        if (dir === 'en_to_zh' && stage === 1) {
+          selectedChunks = [];
+          poolChunks = shuffle(segmentSentence(s.zh));
+        }
+        renderCard();
+        return;
+      }
 
-        const isEnToZh = appState.translationDirection === 'en_to_zh';
-        const validation = validateSentenceAgainstDeck(sent.chinese);
-        card.className = `bg-white border-2 ${theme.cardClass} rounded-[28px] overflow-hidden min-h-[460px] flex flex-col justify-between transition-all duration-200`;
+      const pool = getFilteredWords();
+      if (!pool.length) {
+        currentCard = { type: 'empty_words' };
+        renderCard();
+        return;
+      }
 
-        const stageBadge =
-          sent.stage === 2
-            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#15803D]/10 text-[#15803D]">Stage 2: Full Write-In</span>`
-            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-[#52525B]">Stage 1: Chunks (${sent.chunkStreak}/2)</span>`;
+      const word = pool[Math.floor(Math.random() * pool.length)];
+      let routeObj;
 
-        card.innerHTML = `
-          <div class="h-2.5 w-full ${theme.barClass} shrink-0"></div>
-          <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full ${theme.badgeClass}">
-                ${theme.badgeText}
-              </span>
-              ${stageBadge}
-            </div>
+      if (mode === 'tone') {
+        routeObj = ROUTES.find(r => r.id === 'char_to_py');
+      } else if (routeChoice !== 'mixed') {
+        routeObj = ROUTES.find(r => r.id === routeChoice) || ROUTES[0];
+      } else {
+        const now = Date.now();
+        const dueRoutes = ROUTES.filter(rt => {
+          const st = word.routes?.[rt.id];
+          return !st || !st.graduated || (st.nextReview && st.nextReview <= now);
+        });
+        const candidates = dueRoutes.length ? dueRoutes : ROUTES;
+        routeObj = candidates[Math.floor(Math.random() * candidates.length)];
+      }
 
-            <div class="my-auto py-4 space-y-4 card-fade">
-              <div class="flex items-center justify-between">
-                <button
-                  type="button"
-                  onclick="appState.translationDirection = '${isEnToZh ? 'zh_to_en' : 'en_to_zh'}'; resetCardAttempt(); render(); focusInputIfNeeded();"
-                  class="text-[11px] font-medium text-[#71717A] hover:text-[#18181B] underline underline-offset-4"
-                >
-                  ${isEnToZh ? 'EN → 台灣華語 (Flip)' : '台灣華語 → EN (Flip)'}
-                </button>
-                ${
-                  validation.isValid
-                    ? `<span class="text-[10px] text-[#15803D] font-medium">100% Deck Words</span>`
-                    : `<span class="text-[10px] text-[#B45309] font-medium">Outside char: ${escapeHtml(validation.unknownChars.join(' '))}</span>`
-                }
+      const rState = word.routes[routeObj.id];
+      const isSpacedReview = rState.graduated && rState.nextReview && rState.nextReview <= Date.now();
+
+      let options = [];
+      if (mode === 'mc') {
+        options = buildMcOptions(word, routeObj);
+      } else if (mode === 'tone') {
+        options = buildToneOptions(word.py);
+      }
+
+      currentCard = {
+        type: 'word',
+        mode,
+        word,
+        route: routeObj,
+        isSpacedReview,
+        options
+      };
+      renderCard();
+    }
+
+    function buildMcOptions(targetWord, routeObj) {
+      const others = shuffle(state.words.filter(w => w.id !== targetWord.id)).slice(0, 3);
+      const all = shuffle([targetWord, ...others]);
+      return all.map(w => ({
+        id: w.id,
+        label: routeObj.target === 'char' ? w.zh : routeObj.target === 'py' ? w.py : w.en
+      }));
+    }
+
+    function buildToneOptions(correctPy) {
+      const toneMap = {
+        'a': ['ā','á','ǎ','à','a'], 'e': ['ē','é','ě','è','e'],
+        'i': ['ī','í','ǐ','ì','i'], 'o': ['ō','ó','ǒ','ò','o'],
+        'u': ['ū','ú','ǔ','ù','u'], 'ü': ['ǖ','ǘ','ǚ','ǜ','ü']
+      };
+      const variants = new Set([correctPy]);
+      const base = stripTones(correctPy);
+      const vowels = ['a','e','o','i','u','ü'];
+      for (let t = 0; t < 5 && variants.size < 4; t++) {
+        let mutated = base;
+        for (const v of vowels) {
+          if (mutated.includes(v)) {
+            mutated = mutated.replace(v, toneMap[v][t]);
+            break;
+          }
+        }
+        if (mutated !== correctPy) variants.add(mutated);
+      }
+      while (variants.size < 4 && state.words.length > 1) {
+        const rand = state.words[Math.floor(Math.random() * state.words.length)].py;
+        variants.add(rand);
+      }
+      return shuffle([...variants]).map(py => ({ id: py, label: py }));
+    }
+
+    function renderCard() {
+      const stage = document.getElementById('mainStage');
+
+      if (!currentCard || currentCard.type === 'empty_words') {
+        const hasAny = state.words.length > 0;
+        stage.innerHTML = `
+          <div class="card">
+            <div class="color-bar"></div>
+            <div class="empty-state">
+              <div style="font-size:20px;font-weight:700;">${hasAny ? 'All Caught Up!' : 'Your Word List Is Empty'}</div>
+              <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
+                ${hasAny
+                  ? 'Every route in this filter is graduated and waiting for its next spaced review.'
+                  : 'Tap <strong>Words &amp; Backup</strong> above to paste your vocabulary list and start practicing.'}
               </div>
-
-              <div class="flex items-start justify-between gap-2">
-                ${
-                  isEnToZh
-                    ? `<p class="text-lg font-medium text-[#18181B] leading-relaxed">${escapeHtml(sent.english)}</p>`
-                    : `<p class="tc text-xl font-medium text-[#18181B] leading-relaxed">${escapeHtml(sent.chinese)}</p>
-                       ${renderSpeakerButtonHtml(sent.chinese)}`
-                }
-              </div>
-
-              ${
-                !appState.checked
-                  ? sent.stage === 1 && isEnToZh
-                    ? `
-                      <!-- Stage 1: Scaffolded Word Chunks Ordering -->
-                      <div class="space-y-3">
-                        <div class="min-h-[54px] p-2.5 rounded-2xl bg-[#F8F7F4] border-2 border-dashed border-[#D4D4D8] flex flex-wrap gap-1.5 items-center">
-                          ${
-                            appState.selectedChunks.length === 0
-                              ? `<span class="text-xs text-[#A1A1AA] px-1">Tap blocks below in natural Mandarin order…</span>`
-                              : appState.selectedChunks
-                                  .map(
-                                    (ch, idx) => `
-                                    <button
-                                      type="button"
-                                      onclick="tapSelectedChunk(${idx})"
-                                      class="tc px-3 py-1.5 rounded-xl bg-[#DC2626] text-white text-sm font-medium shadow-2xs active:scale-95 transition"
-                                    >
-                                      ${escapeHtml(ch)}
-                                    </button>
-                                  `
-                                  )
-                                  .join('')
-                          }
-                        </div>
-
-                        <div class="flex flex-wrap gap-1.5">
-                          ${appState.shuffledChunkPool
-                            .map(
-                              (ch, idx) => `
-                              <button
-                                type="button"
-                                onclick="tapPoolChunk(${idx})"
-                                class="tc px-3 py-2 rounded-xl bg-white border border-[#E4E4E7] hover:border-[#DC2626] text-[#18181B] text-sm font-medium active:scale-95 transition"
-                              >
-                                ${escapeHtml(ch)}
-                              </button>
-                            `
-                            )
-                            .join('')}
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2 pt-1">
-                          <button
-                            type="button"
-                            onclick="handleDontKnowReveal()"
-                            class="col-span-1 py-3 px-2 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-[#52525B] transition"
-                          >
-                            Don’t Know
-                          </button>
-                          <button
-                            type="button"
-                            onclick="handleCheckTranslation()"
-                            class="col-span-2 py-3 px-3 rounded-2xl ${theme.buttonClass} text-sm font-medium transition"
-                          >
-                            Check Order
-                          </button>
-                        </div>
-                      </div>
-                    `
-                    : `
-                      <!-- Stage 2: Full Write-In Translation -->
-                      <div class="space-y-2.5">
-                        <input
-                          id="answer-input"
-                          type="text"
-                          autocomplete="off"
-                          autocapitalize="off"
-                          autocorrect="off"
-                          spellcheck="false"
-                          value="${escapeHtml(appState.userInput)}"
-                          oninput="appState.userInput = this.value"
-                          onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleCheckTranslation(); }"
-                          placeholder="${isEnToZh ? 'Type full Traditional Mandarin sentence…' : 'Type English translation…'}"
-                          class="tc w-full text-sm px-4 py-3.5 rounded-2xl bg-[#F8F7F4] border-2 border-[#E4E4E7] text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none ${theme.inputClass} transition"
-                        />
-                        <div class="grid grid-cols-3 gap-2">
-                          <button
-                            type="button"
-                            onclick="handleDontKnowReveal()"
-                            class="col-span-1 py-3.5 px-2 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-[#52525B] transition"
-                          >
-                            Don’t Know
-                          </button>
-                          <button
-                            type="button"
-                            onclick="handleCheckTranslation()"
-                            class="col-span-2 py-3.5 px-3 rounded-2xl ${theme.buttonClass} text-sm font-medium transition"
-                          >
-                            Check
-                          </button>
-                        </div>
-                      </div>
-                    `
-                  : `
-                    <div class="space-y-3 card-fade">
-                      <div class="px-3.5 py-2.5 rounded-2xl ${
-                        appState.isCorrect
-                          ? 'bg-[#15803D]/10 border border-[#15803D]/25 text-xs font-semibold text-[#15803D]'
-                          : 'bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700'
-                      }">
-                        ${
-                          appState.isCorrect
-                            ? sent.stage === 2
-                              ? '✓ Nailed it! (Stage 2: Full Write-In)'
-                              : `✓ Clean order! (${sent.chunkStreak}/2 to unlock Full Write-In)`
-                            : '✗ Missed — check structure below'
-                        }
-                      </div>
-
-                      ${renderDiagnosisCalloutHtml()}
-
-                      <div class="rounded-2xl bg-[#F8F7F4] p-3.5 space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                          <p class="tc text-base font-semibold text-[#18181B]">${escapeHtml(sent.chinese)}</p>
-                          ${renderSpeakerButtonHtml(sent.chinese)}
-                        </div>
-                        <p class="text-xs text-[#52525B]">${escapeHtml(sent.pinyin)}</p>
-                        <p class="text-xs text-[#71717A]">${escapeHtml(sent.english)}</p>
-                      </div>
-
-                      <button
-                        type="button"
-                        id="next-card-btn"
-                        onclick="nextCard()"
-                        class="w-full py-3.5 rounded-2xl ${theme.buttonClass} text-sm font-medium transition"
-                      >
-                        Next Sentence →
-                      </button>
-                    </div>
-                  `
-              }
+              <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">
+                ${hasAny ? 'Manage Words' : 'Import Words'}
+              </button>
             </div>
-
-            <div class="h-1"></div>
           </div>
         `;
         return;
       }
 
-      // WORD MODES (Free Answer, Match/Choice, Tone Practice)
-      const word = getCurrentWord();
-      if (!word) {
-        card.className =
-          'bg-white border-2 border-[#E4E4E7] rounded-[28px] overflow-hidden min-h-[460px] flex flex-col justify-between';
-        card.innerHTML = `
-          <div class="my-auto text-center space-y-4 p-7 card-fade">
-            <p class="text-sm font-medium text-[#18181B]">All caught up in this filter!</p>
-            <p class="text-xs text-[#71717A]">Graduated words will quietly return when their spaced interval arrives.</p>
-            <button
-              type="button"
-              onclick="appState.filter='all'; appState.currentIndex=0; saveState(); render();"
-              class="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-medium"
-            >
-              Show All Words
-            </button>
+      if (currentCard.type === 'empty_sentences') {
+        stage.innerHTML = `
+          <div class="card">
+            <div class="color-bar"></div>
+            <div class="empty-state">
+              <div style="font-size:20px;font-weight:700;">No Sentences Yet</div>
+              <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
+                Add your own sentences or generate sentences locked strictly to your saved vocabulary.
+              </div>
+              <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">Add Sentences</button>
+            </div>
           </div>
         `;
         return;
       }
 
-      const routeKey = getActiveJudgmentRouteKey();
-      const routeMeta = ROUTE_META[routeKey] || ROUTE_META.en_to_char;
-      const routeProgress = word.routes[routeKey];
+      if (currentCard.type === 'sentence') {
+        renderSentenceCard(stage);
+        return;
+      }
 
-      card.className = `bg-white border-2 ${theme.cardClass} rounded-[28px] overflow-hidden min-h-[460px] flex flex-col justify-between transition-all duration-200`;
+      const { word, route, mode, isSpacedReview, options } = currentCard;
+      const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
+      const targetLabel = route.target === 'char' ? 'TARGET: CHARACTERS' :
+                          route.target === 'py'   ? 'TARGET: PINYIN (TONES)' :
+                                                    'TARGET: ENGLISH';
 
-      const topColorBar = `<div class="h-2.5 w-full ${theme.barClass} shrink-0"></div>`;
+      const promptVal = route.promptType === 'char' ? word.zh :
+                        route.promptType === 'py'   ? word.py : word.en;
 
-      const topMetaRow = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full ${theme.badgeClass}">
-            ${theme.badgeText}
-          </span>
-          <div class="flex items-center gap-2">
-            ${renderSkillDots(word)}
-            ${formatSpacedBadge(routeProgress)}
+      const charDone = word.routes.py_to_char.graduated && word.routes.en_to_char.graduated;
+      const pyDone   = word.routes.char_to_py.graduated && word.routes.en_to_py.graduated;
+      const enDone   = word.routes.char_to_en.graduated && word.routes.py_to_en.graduated;
+      const st = word.routes[route.id];
+
+      const placeholder = route.target === 'char' ? 'Type Traditional 漢字 or 注音…' :
+                          route.target === 'py'   ? 'Type Pinyin with tone marks…' :
+                                                    'Type English meaning…';
+
+      let inputHtml = '';
+      if (!answered) {
+        if (mode === 'mc' || mode === 'tone') {
+          inputHtml = `
+            <div class="options-grid">
+              ${options.map(opt => `
+                <button class="opt-btn" onclick="submitChoice('${escapeAttr(String(opt.id))}')">${escapeHtml(opt.label)}</button>
+              `).join('')}
+            </div>
+            <button class="action secondary" style="width:100%;" onclick="revealUnknown()">I Don't Know / Reveal</button>
+          `;
+        } else {
+          inputHtml = `
+            <input id="freeAnswerInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}" />
+            <div class="btn-row">
+              <button class="action secondary" onclick="revealUnknown()">Don't Know</button>
+              <button class="action primary" onclick="submitFreeAnswer()">Check</button>
+            </div>
+          `;
+        }
+      }
+
+      stage.innerHTML = `
+        <div class="card ${targetClass}">
+          <div class="color-bar"></div>
+          <div class="card-head">
+            <span class="target-badge">${targetLabel}</span>
+            <div class="mastery-dots" title="Red: Characters · Purple: Pinyin · Blue: English">
+              <span class="dot char ${charDone ? 'done' : ''}"></span>
+              <span class="dot py ${pyDone ? 'done' : ''}"></span>
+              <span class="dot en ${enDone ? 'done' : ''}"></span>
+              <span style="margin-left:4px;">${st.streak}/2</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="route-meta">
+              Route: <strong>${route.label}</strong>${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
+              ${isSpacedReview ? `<span class="review-tag">SPACED REVIEW</span>` : ''}
+            </div>
+            <div class="prompt-text ${promptVal.length > 16 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
+            ${inputHtml}
+            <div id="feedbackSlot" style="width:100%;"></div>
           </div>
         </div>
       `;
 
-      let outcomeBannerHtml = '';
-      if (appState.checked) {
-        if (appState.graduationOutcome === 'graduated') {
-          const days = SPACED_INTERVAL_DAYS[routeProgress.intervalStep || 0];
-          outcomeBannerHtml = `
-            <div class="px-3.5 py-2.5 rounded-2xl bg-[#15803D]/10 border border-[#15803D]/25 text-xs font-semibold text-[#15803D] flex items-center justify-between">
-              <span>✓ Graduated! (${routeMeta.label})</span>
-              <span>Returns in ${days}d</span>
+      const inp = document.getElementById('freeAnswerInput');
+      if (inp) {
+        inp.focus();
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') submitFreeAnswer();
+        });
+      }
+    }
+
+    function renderSentenceCard(stage) {
+      const { sentence, dir, stage: sStage } = currentCard;
+      const isEnToZh = dir === 'en_to_zh';
+      const targetClass = isEnToZh ? 'target-char' : 'target-en';
+      const targetLabel = isEnToZh ? 'TARGET: CHARACTERS (SENTENCE)' : 'TARGET: ENGLISH (SENTENCE)';
+      const promptText = isEnToZh ? sentence.en : sentence.zh;
+
+      let bodyHtml = '';
+      if (!answered) {
+        if (isEnToZh && sStage === 1) {
+          bodyHtml = `
+            <div style="font-size:12px;color:var(--muted);">Stage 1 · Tap chunks in natural Taiwan Mandarin word order</div>
+            <div class="chunk-tray">
+              ${selectedChunks.length
+                ? selectedChunks.map((c, idx) => `<button class="chunk-chip" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('')
+                : '<span style="font-size:13px;color:#aaa;">Tap blocks below…</span>'}
             </div>
-          `;
-        } else if (appState.graduationOutcome === 'streak_up') {
-          outcomeBannerHtml = `
-            <div class="px-3.5 py-2.5 rounded-2xl bg-[#15803D]/10 border border-[#15803D]/25 text-xs font-semibold text-[#15803D] flex items-center justify-between">
-              <span>✓ +1 Streak (${routeProgress.streak}/${STREAK_TO_GRADUATE} to Graduate)</span>
-              <span>${routeMeta.label}</span>
+            <div class="chunk-pool">
+              ${poolChunks.map((c, idx) => `<button class="chunk-chip" onclick="pickChunk(${idx})">${escapeHtml(c)}</button>`).join('')}
             </div>
-          `;
-        } else if (appState.graduationOutcome === 'degraduated') {
-          outcomeBannerHtml = `
-            <div class="px-3.5 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
-              ✗ De-graduated — back in active rotation
+            <div class="btn-row">
+              <button class="action secondary" onclick="revealSentence()">Don't Know</button>
+              <button class="action primary" onclick="submitSentenceChunks()">Check Order</button>
             </div>
           `;
         } else {
-          outcomeBannerHtml = `
-            <div class="px-3.5 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
-              ✗ Missed (0/${STREAK_TO_GRADUATE} Streak)
+          bodyHtml = `
+            <div style="font-size:12px;color:var(--muted);">${isEnToZh ? 'Stage 2 · Full Write-In' : 'Translate into English'}</div>
+            <input id="sentenceFreeInput" class="answer-input" type="text" placeholder="${isEnToZh ? 'Type Traditional Chinese sentence…' : 'Type English meaning…'}" />
+            <div class="btn-row">
+              <button class="action secondary" onclick="revealSentence()">Don't Know</button>
+              <button class="action primary" onclick="submitSentenceFree()">Check</button>
             </div>
           `;
         }
       }
 
-      const postCheckSection = `
-        <div class="pt-4 border-t border-zinc-100 space-y-3.5 card-fade">
-          ${outcomeBannerHtml}
-          ${renderDiagnosisCalloutHtml()}
-
-          <div class="flex items-start justify-between gap-2">
-            <div class="space-y-1">
-              <div class="tc text-3xl font-semibold text-[#18181B] tracking-tight">${escapeHtml(word.traditional)}</div>
-              <div class="text-sm font-medium text-[#52525B]">
-                ${escapeHtml(word.pinyin)} ${word.zhuyin ? `<span class="tc text-xs text-[#71717A] ml-1">· ${escapeHtml(word.zhuyin)}</span>` : ''}
-              </div>
-              <div class="text-sm font-medium text-[#18181B] pt-0.5">${escapeHtml(word.english)}</div>
-            </div>
-            ${renderSpeakerButtonHtml(word.traditional)}
+      stage.innerHTML = `
+        <div class="card ${targetClass}">
+          <div class="color-bar"></div>
+          <div class="card-head">
+            <span class="target-badge">${targetLabel}</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:600;">Streak ${sentence.chunkStreak || 0}/2</span>
           </div>
-
-          <button
-            type="button"
-            id="next-card-btn"
-            onclick="nextCard()"
-            class="w-full py-3.5 rounded-2xl ${theme.buttonClass} active:scale-[0.99] text-sm font-medium transition shadow-xs"
-          >
-            Next →
-          </button>
+          <div class="card-body">
+            <div class="prompt-text medium">${escapeHtml(promptText)}</div>
+            ${bodyHtml}
+            <div id="feedbackSlot" style="width:100%;"></div>
+          </div>
         </div>
       `;
 
-      // FREE ANSWER MODE
-      if (appState.mode === 'free') {
-        const placeholderMap = {
-          characters: 'Type Traditional 漢字…',
-          pinyin: 'Type Pinyin (e.g. jie2 yun4 or jiéyùn)…',
-          english: 'Type English meaning…'
-        };
-
-        card.innerHTML = `
-          ${topColorBar}
-          <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-            ${topMetaRow}
-
-            <div class="my-auto py-5 space-y-5 card-fade">
-              <div class="text-center space-y-1.5">
-                <div class="text-[11px] font-medium text-[#71717A]">
-                  Route: <span class="text-[#18181B] font-semibold">${routeMeta.label}</span> · ${escapeHtml(word.theme || 'Daily Life')}
-                </div>
-                ${renderPromptContent(word, routeMeta.promptType)}
-              </div>
-
-              ${
-                !appState.checked
-                  ? `
-                <div class="space-y-2.5">
-                  <input
-                    id="answer-input"
-                    type="text"
-                    autocomplete="off"
-                    autocapitalize="off"
-                    autocorrect="off"
-                    spellcheck="false"
-                    value="${escapeHtml(appState.userInput)}"
-                    oninput="appState.userInput = this.value"
-                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleCheckFreeAnswer(); }"
-                    placeholder="${placeholderMap[targetType]}"
-                    class="tc w-full text-center text-base px-4 py-3.5 rounded-2xl bg-[#F8F7F4] border-2 border-[#E4E4E7] text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none ${theme.inputClass} transition"
-                  />
-                  <div class="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onclick="handleDontKnowReveal()"
-                      class="col-span-1 py-3.5 px-2 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-[#52525B] transition"
-                    >
-                      Don’t Know
-                    </button>
-                    <button
-                      type="button"
-                      onclick="handleCheckFreeAnswer()"
-                      class="col-span-2 py-3.5 px-3 rounded-2xl ${theme.buttonClass} active:scale-[0.99] text-sm font-medium transition shadow-xs"
-                    >
-                      Check
-                    </button>
-                  </div>
-                </div>
-              `
-                  : `
-                ${
-                  appState.userInput.trim()
-                    ? `<div class="text-center text-xs text-[#71717A]">
-                        Your answer: <span class="tc font-medium text-[#18181B]">${escapeHtml(
-                          targetType === 'pinyin'
-                            ? numberedPinyinToMarks(appState.userInput.trim())
-                            : appState.userInput.trim()
-                        )}</span>
-                      </div>`
-                    : ''
-                }
-                ${postCheckSection}
-              `
-              }
-            </div>
-
-            <div class="h-1"></div>
-          </div>
-        `;
-        return;
-      }
-
-      // MATCH / CHOICE MODE
-      if (appState.mode === 'choice') {
-        const options = buildMultipleChoiceOptions(word);
-        card.innerHTML = `
-          ${topColorBar}
-          <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-            ${topMetaRow}
-
-            <div class="my-auto py-4 space-y-5 card-fade">
-              <div class="text-center space-y-1.5">
-                <div class="text-[11px] font-medium text-[#71717A]">
-                  Route: <span class="text-[#18181B] font-semibold">${routeMeta.label}</span>
-                </div>
-                ${renderPromptContent(word, routeMeta.promptType)}
-              </div>
-
-              <div class="space-y-2">
-                ${options
-                  .map((opt) => {
-                    const isPicked = appState.selectedChoiceId === opt.id;
-                    const isTarget = opt.id === word.id;
-                    let tileClass =
-                      'bg-[#F8F7F4] border-[#E4E4E7] text-[#18181B] hover:bg-zinc-100';
-
-                    if (appState.checked) {
-                      if (isTarget) {
-                        tileClass = theme.selectedOptionClass;
-                      } else if (isPicked) {
-                        tileClass = 'bg-rose-50 border-rose-400 text-rose-900';
-                      } else {
-                        tileClass = 'bg-[#F8F7F4] border-[#E4E4E7]/60 text-[#A1A1AA]';
-                      }
-                    }
-
-                    return `
-                      <button
-                        type="button"
-                        onclick="handleSelectChoice('${opt.id}')"
-                        class="w-full text-left px-4 py-3 rounded-2xl border-2 transition ${tileClass}"
-                      >
-                        ${renderOptionLabel(opt, targetType)}
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-
-              ${
-                !appState.checked
-                  ? `<button
-                      type="button"
-                      onclick="handleDontKnowReveal()"
-                      class="w-full py-2 text-xs font-medium text-[#71717A] hover:text-[#18181B] transition"
-                    >
-                      I Don’t Know / Reveal
-                    </button>`
-                  : postCheckSection
-              }
-            </div>
-
-            <div class="h-1"></div>
-          </div>
-        `;
-        return;
-      }
-
-      // TONE PRACTICE MODE
-      if (appState.mode === 'tone') {
-        const toneButtons = [
-          { num: 1, label: '1st', mark: 'ˉ' },
-          { num: 2, label: '2nd', mark: 'ˊ' },
-          { num: 3, label: '3rd', mark: 'ˇ' },
-          { num: 4, label: '4th', mark: 'ˋ' },
-          { num: 5, label: 'Neutral', mark: '˙' }
-        ];
-
-        card.innerHTML = `
-          ${topColorBar}
-          <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-            ${topMetaRow}
-
-            <div class="my-auto py-4 space-y-5 card-fade">
-              <div class="text-center space-y-2">
-                <div class="text-[11px] text-[#71717A]">Select the tone for</div>
-                <div class="tc text-4xl font-semibold text-[#18181B]">${escapeHtml(word.traditional)}</div>
-                <div class="inline-block px-3.5 py-1.5 rounded-full bg-[#EDE9FE] border border-[#C4B5FD] tc text-sm font-semibold text-[#5B21B6]">
-                  ${escapeHtml(word.toneSyllable || word.traditional[0])}
-                </div>
-              </div>
-
-              <div class="grid grid-cols-5 gap-1.5">
-                ${toneButtons
-                  .map((t) => {
-                    const isPicked = appState.selectedTone === t.num;
-                    const isTarget = Number(word.toneAnswer) === t.num;
-                    let btnStyle =
-                      'bg-[#F8F7F4] border-[#E4E4E7] text-[#18181B] hover:bg-purple-50 hover:border-purple-300';
-
-                    if (appState.checked) {
-                      if (isTarget) {
-                        btnStyle = 'bg-[#7C3AED] border-[#7C3AED] text-white font-semibold';
-                      } else if (isPicked) {
-                        btnStyle = 'bg-rose-100 border-rose-400 text-rose-900';
-                      } else {
-                        btnStyle = 'bg-[#F8F7F4] border-[#E4E4E7]/60 text-[#A1A1AA]';
-                      }
-                    }
-
-                    return `
-                      <button
-                        type="button"
-                        onclick="handleSelectTone(${t.num})"
-                        class="py-3 px-1 rounded-2xl border-2 flex flex-col items-center justify-center gap-0.5 transition ${btnStyle}"
-                      >
-                        <span class="text-base font-semibold leading-none">${t.mark}</span>
-                        <span class="text-[10px]">${t.label}</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-
-              ${
-                !appState.checked
-                  ? `<button
-                      type="button"
-                      onclick="handleDontKnowReveal()"
-                      class="w-full py-2 text-xs font-medium text-[#71717A] hover:text-[#18181B] transition"
-                    >
-                      I Don’t Know / Reveal
-                    </button>`
-                  : postCheckSection
-              }
-            </div>
-
-            <div class="h-1"></div>
-          </div>
-        `;
-      }
-    }
-
-    function renderDrawer() {
-      let graduatedRoutes = 0;
-      const totalRoutes = appState.words.length * ALL_ROUTES.length;
-      appState.words.forEach((w) => {
-        ensureWordRoutes(w);
-        ALL_ROUTES.forEach((r) => {
-          if (w.routes[r].graduated) graduatedRoutes++;
+      const inp = document.getElementById('sentenceFreeInput');
+      if (inp) {
+        inp.focus();
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') submitSentenceFree();
         });
-      });
-
-      document.getElementById('drawer-subtitle').textContent =
-        `${appState.words.length} words · ${appState.sentences.length} sentences · ${graduatedRoutes}/${totalRoutes} routes`;
-
-      const keyInput = document.getElementById('gemini-key-input');
-      if (keyInput && !keyInput.value && appState.geminiApiKey) {
-        keyInput.value = appState.geminiApiKey;
       }
-
-      const query = appState.drawerSearch.trim().toLowerCase();
-      const filtered = appState.words.filter((w) => {
-        if (!query) return true;
-        return (
-          w.traditional.includes(query) ||
-          (w.zhuyin && w.zhuyin.includes(query)) ||
-          stripDiacritics(w.pinyin).toLowerCase().includes(stripDiacritics(query)) ||
-          w.english.toLowerCase().includes(query) ||
-          (w.theme || '').toLowerCase().includes(query)
-        );
-      });
-
-      const listEl = document.getElementById('drawer-word-list');
-      listEl.innerHTML = filtered
-        .map((w) => {
-          ensureWordRoutes(w);
-          const skills = getWordSkillMastery(w);
-          const gradCount = ALL_ROUTES.filter((r) => w.routes[r].graduated).length;
-
-          return `
-            <div class="bg-white border border-[#E4E4E7] rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-baseline gap-2">
-                    <span class="tc text-base font-semibold text-[#18181B]">${escapeHtml(w.traditional)}</span>
-                    <span class="text-[11px] text-[#71717A] truncate">${escapeHtml(w.pinyin)}</span>
-                  </div>
-                  <div class="text-xs text-[#52525B] truncate mt-0.5">${escapeHtml(w.english)}</div>
-                  <div class="text-[10px] text-[#A1A1AA] mt-0.5">${escapeHtml(w.theme || 'Daily Life')} · ${gradCount}/6 routes graduated</div>
-                </div>
-
-                <button
-                  type="button"
-                  onclick="deleteWordFromDrawer('${w.id}')"
-                  aria-label="Remove ${escapeHtml(w.traditional)}"
-                  class="w-7 h-7 rounded-full flex items-center justify-center text-[#A1A1AA] hover:text-rose-600 hover:bg-rose-50 transition text-xs shrink-0"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <!-- 3 Distinct Output Mastery Pills (字 Red, PY Purple, EN Red/White/Blue) -->
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                  skills.characters
-                    ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                    : 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]'
-                }">
-                  字 ${skills.characters ? '✓' : '·'}
-                </span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                  skills.pinyin
-                    ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
-                    : 'bg-[#F5F3FF] text-[#5B21B6] border-[#DDD6FE]'
-                }">
-                  PY ${skills.pinyin ? '✓' : '·'}
-                </span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                  skills.english
-                    ? 'bg-[#1E3A8A] text-white border-[#DC2626]'
-                    : 'target-badge-english'
-                }">
-                  EN ${skills.english ? '✓' : '·'}
-                </span>
-              </div>
-
-              <!-- Per-Route Streak, Graduation & Spaced Return Status -->
-              <div class="flex flex-wrap gap-1 pt-0.5">
-                ${ALL_ROUTES.map((r) => {
-                  const rp = w.routes[r];
-                  const due = isRouteSpacedReview(rp);
-                  return `
-                    <span
-                      class="px-2 py-0.5 rounded-md text-[10px] font-medium border ${
-                        due
-                          ? 'bg-amber-50 border-amber-300 text-amber-800'
-                          : rp.graduated
-                          ? 'bg-[#15803D]/10 border-[#15803D]/30 text-[#15803D]'
-                          : 'bg-[#F8F7F4] border-[#E4E4E7] text-[#71717A]'
-                      }"
-                    >
-                      ${ROUTE_META[r].label} ${due ? '↻' : rp.graduated ? '✓' : `(${rp.streak}/${STREAK_TO_GRADUATE})`}
-                    </span>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
     }
 
-    function deleteWordFromDrawer(id) {
-      if (appState.words.length <= 1) {
-        showToast('Keep at least 1 word in the deck');
-        return;
+    window.pickChunk = function(idx) {
+      const [item] = poolChunks.splice(idx, 1);
+      selectedChunks.push(item);
+      renderCard();
+    };
+
+    window.removeChunk = function(idx) {
+      const [item] = selectedChunks.splice(idx, 1);
+      poolChunks.push(item);
+      renderCard();
+    };
+
+    window.submitChoice = function(chosenId) {
+      if (answered) return;
+      const { word, route, mode } = currentCard;
+      const isCorrect = mode === 'tone'
+        ? normalizePy(chosenId) === normalizePy(word.py)
+        : String(chosenId) === String(word.id);
+      gradeWord(isCorrect, chosenId);
+    };
+
+    window.submitFreeAnswer = function() {
+      if (answered) return;
+      const inp = document.getElementById('freeAnswerInput');
+      const userVal = (inp ? inp.value : '').trim();
+      if (!userVal) return;
+
+      const { word, route } = currentCard;
+      let isCorrect = false;
+      if (route.target === 'char') {
+        isCorrect = cleanZh(userVal) === cleanZh(word.zh);
+      } else if (route.target === 'py') {
+        isCorrect = normalizePy(userVal) === normalizePy(word.py);
+      } else {
+        isCorrect = checkEnglishMatch(userVal, word.en);
       }
-      appState.words = appState.words.filter((w) => w.id !== id);
+      gradeWord(isCorrect, userVal);
+    };
+
+    window.revealUnknown = function() {
+      if (answered) return;
+      gradeWord(false, '(Revealed)');
+    };
+
+    function gradeWord(isCorrect, userVal) {
+      answered = true;
+      const { word, route, isSpacedReview } = currentCard;
+      const st = word.routes[route.id];
+      let statusBadge = '';
+
+      if (isCorrect) {
+        if (isSpacedReview) {
+          st.intervalIdx = Math.min(st.intervalIdx + 1, INTERVAL_DAYS.length - 1);
+          st.nextReview = Date.now() + INTERVAL_DAYS[st.intervalIdx] * DAY_MS;
+          statusBadge = `<span class="grad-pill up">REVIEW PASSED · NEXT IN ${INTERVAL_DAYS[st.intervalIdx]}D</span>`;
+        } else {
+          st.streak = (st.streak || 0) + 1;
+          if (st.streak >= 2 && !st.graduated) {
+            st.graduated = true;
+            st.intervalIdx = 0;
+            st.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
+            statusBadge = `<span class="grad-pill up">GRADUATED ✓ (NEXT IN 3D)</span>`;
+          } else if (st.graduated) {
+            statusBadge = `<span class="grad-pill up">GRADUATED ✓</span>`;
+          } else {
+            statusBadge = `<span class="grad-pill prog">STREAK ${st.streak}/2</span>`;
+          }
+        }
+      } else {
+        const wasGrad = st.graduated;
+        st.streak = 0;
+        st.graduated = false;
+        st.intervalIdx = 0;
+        st.nextReview = 0;
+        statusBadge = wasGrad
+          ? `<span class="grad-pill down">DE-GRADUATED ↓</span>`
+          : `<span class="grad-pill prog">STREAK 0/2</span>`;
+      }
+
       saveState();
-      render();
-      renderDrawer();
-      showToast('Removed word');
+      renderCard(); // hides input buttons cleanly
+
+      const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
+      const slot = document.getElementById('feedbackSlot');
+      slot.innerHTML = `
+        <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
+          <div class="fb-header ${isCorrect ? 'correct' : 'wrong'}">
+            <span>${isCorrect ? 'Correct' : 'Not Quite'}</span>
+            ${statusBadge}
+          </div>
+          <div class="reveal-card">
+            <div>
+              <div class="reveal-zh">${escapeHtml(word.zh)}</div>
+              <div class="reveal-py">${escapeHtml(word.py)}</div>
+              <div class="reveal-en">${escapeHtml(word.en)}</div>
+            </div>
+            ${twVoice ? `<button class="audio-btn" onclick="speakZh('${escapeAttr(word.zh)}')" title="Listen">🔊</button>` : ''}
+          </div>
+          ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
+          <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next ➔</button>
+        </div>
+      `;
     }
 
-    async function handleGenerateStrictSentences() {
-      const statusEl = document.getElementById('sentence-gen-status');
-      const btn = document.getElementById('generate-strict-sentences-btn');
-      const keyInput = document.getElementById('gemini-key-input');
-
-      if (keyInput) {
-        appState.geminiApiKey = keyInput.value.trim();
-        saveState();
+    function diagnoseWordError(userVal, word, route) {
+      if (!userVal || userVal === '(Revealed)') {
+        if (route.target === 'char') {
+          const hint = [...word.zh].map(ch => LOOKALIKES[ch] ? `Watch out: <strong>${ch}</strong> looks like ${LOOKALIKES[ch]}.` : '').filter(Boolean).join(' ');
+          return hint || `Focus on the radical structure of <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}).`;
+        }
+        if (route.target === 'py') {
+          return `Pay attention to the exact tone contour in <strong>${escapeHtml(word.py)}</strong>.`;
+        }
+        return `Connect <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) directly to “${escapeHtml(word.en)}”.`;
       }
 
-      statusEl.classList.remove('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Generating…';
+      if (route.target === 'py') {
+        const uBase = stripTones(userVal).replace(/\s+/g, '').toLowerCase();
+        const tBase = stripTones(word.py).replace(/\s+/g, '').toLowerCase();
+        if (uBase === tBase) {
+          return `Your syllables (<strong>${escapeHtml(uBase)}</strong>) are right, but the tone marks differed—expected <strong>${escapeHtml(word.py)}</strong>.`;
+        }
+        return `You entered <strong>${escapeHtml(userVal)}</strong>; check both syllable spelling and tones for <strong>${escapeHtml(word.py)}</strong>.`;
+      }
 
-      const targetWord = getCurrentWord() || appState.words[0];
-      const allowedVocabList = appState.words.map((w) => `${w.traditional} (${w.english})`).join(', ');
+      if (route.target === 'char') {
+        const notes = [];
+        for (const ch of userVal) {
+          if (LOOKALIKES[ch]) notes.push(`<strong>${ch}</strong> is easily confused with ${LOOKALIKES[ch]}.`);
+        }
+        if (notes.length) return notes.join(' ');
+        return `You wrote <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
+      }
 
-      if (!appState.geminiApiKey) {
-        const helperWords = appState.words.filter((w) => w.id !== targetWord.id);
-        const partner = helperWords[Math.floor(Math.random() * helperWords.length)] || targetWord;
-        const candidateZh = `我今天打算去買${targetWord.traditional}，也喜歡${partner.traditional}。`;
-        const check = validateSentenceAgainstDeck(candidateZh);
+      return `You answered “${escapeHtml(userVal)}”; the core meaning here is <strong>${escapeHtml(word.en)}</strong>.`;
+    }
 
-        appState.sentences.unshift(
-          ensureSentenceSchema({
-            chinese: candidateZh,
-            pinyin: `Wǒ jīntiān dǎsuàn qù mǎi ${targetWord.pinyin}, yě xǐhuān ${partner.pinyin}.`,
-            english: `Today I plan to go buy ${targetWord.english}, and I also like ${partner.english}.`,
-            chunks: ['我今天', '打算', `去買${targetWord.traditional}`, `也喜歡${partner.traditional}`],
-            grammarTip: 'Time words (今天) follow the subject (我今天) before the verb phrase (打算去買...).'
-          })
-        );
-        appState.sentenceIndex = 0;
+    window.submitSentenceChunks = function() {
+      if (answered) return;
+      const joined = selectedChunks.join('');
+      const { sentence } = currentCard;
+      const isCorrect = cleanZh(joined) === cleanZh(sentence.zh);
+      gradeSentence(isCorrect, joined || '(Empty)');
+    };
+
+    window.submitSentenceFree = function() {
+      if (answered) return;
+      const inp = document.getElementById('sentenceFreeInput');
+      const val = (inp ? inp.value : '').trim();
+      if (!val) return;
+      const { sentence, dir } = currentCard;
+      const isCorrect = dir === 'en_to_zh'
+        ? cleanZh(val) === cleanZh(sentence.zh)
+        : checkEnglishMatch(val, sentence.en);
+      gradeSentence(isCorrect, val);
+    };
+
+    window.revealSentence = function() {
+      if (answered) return;
+      gradeSentence(false, '(Revealed)');
+    };
+
+    function gradeSentence(isCorrect, userVal) {
+      answered = true;
+      const { sentence, dir } = currentCard;
+      if (isCorrect) {
+        sentence.chunkStreak = (sentence.chunkStreak || 0) + 1;
+      } else {
+        sentence.chunkStreak = 0;
+      }
+      saveState();
+      renderCard();
+
+      const whyText = isCorrect ? '' : (
+        dir === 'en_to_zh'
+          ? `Check Mandarin word order: <strong>Subject → Time → Place → Verb + Object</strong>. Expected: <strong>${escapeHtml(sentence.zh)}</strong>.`
+          : `Compare your phrasing against the full meaning: <strong>${escapeHtml(sentence.en)}</strong>.`
+      );
+
+      const slot = document.getElementById('feedbackSlot');
+      slot.innerHTML = `
+        <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
+          <div class="fb-header ${isCorrect ? 'correct' : 'wrong'}">
+            <span>${isCorrect ? 'Natural & Accurate' : 'Review Structure'}</span>
+            <span class="grad-pill ${isCorrect ? 'up' : 'prog'}">STREAK ${sentence.chunkStreak}/2</span>
+          </div>
+          <div class="reveal-card">
+            <div>
+              <div class="reveal-zh" style="font-size:18px;">${escapeHtml(sentence.zh)}</div>
+              <div class="reveal-py">${escapeHtml(sentence.py)}</div>
+              <div class="reveal-en">${escapeHtml(sentence.en)}</div>
+            </div>
+            ${twVoice ? `<button class="audio-btn" onclick="speakZh('${escapeAttr(sentence.zh)}')" title="Listen">🔊</button>` : ''}
+          </div>
+          ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
+          <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next Sentence ➔</button>
+        </div>
+      `;
+    }
+
+    // Drawer & Importers
+    window.openDrawer = function() {
+      renderSavedWords();
+      document.getElementById('drawerBackdrop').classList.add('open');
+    };
+
+    document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      pickNextCard();
+    });
+
+    document.getElementById('importWordsBtn').addEventListener('click', () => {
+      const raw = document.getElementById('bulkWordInput').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+
+      lines.forEach(line => {
+        // Ignore header lines like "custom vocabulary"
+        if (!/[\u4e00-\u9fff]/.test(line)) return;
+
+        let zh = '', py = '', en = '', theme = 'General';
+        if (line.includes('|')) {
+          const parts = line.split('|').map(p => p.trim());
+          zh = parts[0] || '';
+          py = parts[1] || '';
+          en = parts[2] || '';
+          theme = parts[3] || 'General';
+        } else {
+          // Split strictly on first two commas so commas inside English stay intact
+          const firstComma = line.indexOf(',');
+          const secondComma = firstComma !== -1 ? line.indexOf(',', firstComma + 1) : -1;
+          if (firstComma !== -1 && secondComma !== -1) {
+            zh = line.slice(0, firstComma).trim();
+            py = line.slice(firstComma + 1, secondComma).trim();
+            en = line.slice(secondComma + 1).trim();
+          }
+        }
+
+        if (zh && py && en) {
+          const exists = state.words.some(w => w.zh === zh && w.py === py);
+          if (!exists) {
+            state.words.push({
+              id: Date.now() + Math.random(),
+              zh, py, en, theme,
+              routes: createEmptyRoutes()
+            });
+            added++;
+          }
+        }
+      });
+
+      document.getElementById('bulkWordInput').value = '';
+      document.getElementById('importMsg').textContent = `Added ${added} new word${added === 1 ? '' : 's'}.`;
+      saveState();
+      renderSavedWords();
+    });
+
+    document.getElementById('clearAllWordsBtn').addEventListener('click', () => {
+      if (!state.words.length) return;
+      if (confirm(`Delete all ${state.words.length} saved words and reset progress?`)) {
+        state.words = [];
         saveState();
-        renderDrawer();
+        renderSavedWords();
+        document.getElementById('importMsg').textContent = 'All words cleared.';
+      }
+    });
 
-        statusEl.innerHTML = check.isValid
-          ? `<span class="text-[#15803D] font-medium">✓ Added strict deck-only sentence for「${escapeHtml(targetWord.traditional)}」to Translation mode.</span>`
-          : `<span class="text-[#B45309] font-medium">Flagged outside char: ${escapeHtml(check.unknownChars.join(', '))}</span>`;
+    document.getElementById('importSentencesBtn').addEventListener('click', () => {
+      const raw = document.getElementById('bulkSentenceInput').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
+          state.sentences.push({
+            id: Date.now() + Math.random(),
+            zh: parts[0],
+            py: parts[1],
+            en: parts[2],
+            chunkStreak: 0
+          });
+          added++;
+        }
+      });
+      document.getElementById('bulkSentenceInput').value = '';
+      document.getElementById('sentenceMsg').textContent = `Added ${added} sentence${added === 1 ? '' : 's'}.`;
+      saveState();
+    });
 
-        btn.disabled = false;
-        btn.textContent = 'Generate Strict Sentence';
+    document.getElementById('clearSentencesBtn').addEventListener('click', () => {
+      if (!state.sentences.length) return;
+      if (confirm('Clear all saved sentences?')) {
+        state.sentences = [];
+        saveState();
+        document.getElementById('sentenceMsg').textContent = 'All sentences cleared.';
+      }
+    });
+
+    // Offline local sentence builder strictly using saved words
+    document.getElementById('genLocalSentencesBtn').addEventListener('click', () => {
+      if (state.words.length < 2) {
+        document.getElementById('sentenceMsg').textContent = 'Add at least a few words first so sentences only use words you know.';
         return;
       }
+      const byZh = new Map(state.words.map(w => [w.zh, w]));
+      const templates = [
+        ['我', '喜歡', '喝', '茶'],
+        ['我', '喜歡', '喝', '咖啡'],
+        ['今天', '很', '好'],
+        ['我', '不', '懂'],
+        ['他', '去', '北京'],
+        ['我', '想', '回家'],
+        ['這', '個', '很', '貴'],
+        ['我', '在', '家裡', '看', '電影']
+      ];
+      let created = 0;
+      templates.forEach(tokens => {
+        if (tokens.every(t => byZh.has(t))) {
+          const zh = tokens.join('') + '。';
+          if (!state.sentences.some(s => s.zh === zh)) {
+            const py = tokens.map(t => byZh.get(t).py).join(' ');
+            const en = tokens.map(t => byZh.get(t).en.split(';')[0]).join(' ');
+            state.sentences.push({ id: Date.now() + Math.random(), zh, py, en, chunkStreak: 0 });
+            created++;
+          }
+        }
+      });
+      saveState();
+      document.getElementById('sentenceMsg').textContent = created
+        ? `Built ${created} sentence${created === 1 ? '' : 's'} using only your saved words.`
+        : 'Add more core words (or use the Gemini generator below) to build new combinations.';
+    });
+
+    // Gemini AI Sentence Generator with strict character allowlist verification
+    document.getElementById('genAiSentencesBtn').addEventListener('click', async () => {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      if (!key) {
+        document.getElementById('sentenceMsg').textContent = 'Paste your Gemini API key first.';
+        return;
+      }
+      if (state.words.length < 5) {
+        document.getElementById('sentenceMsg').textContent = 'Import at least 5 words first.';
+        return;
+      }
+      state.apiKey = key;
+      saveState();
+
+      const msgEl = document.getElementById('sentenceMsg');
+      msgEl.textContent = 'Generating strict-vocabulary Taiwan Mandarin sentences…';
+
+      const allowedChars = new Set(['我','你','他','她','們','的','了','嗎','呢','不','沒','在','是','有','很','也','都','去','來','想','要','會','能','可以','這','那','裡','上','下','和','跟','。','，','？','！']);
+      state.words.forEach(w => [...w.zh].forEach(c => allowedChars.add(c)));
+
+      const vocabSummary = state.words.slice(0, 120).map(w => `${w.zh} (${w.py}: ${w.en})`).join(', ');
+      const prompt = `Create 5 short, natural Taiwan Mandarin sentences in Traditional Chinese using ONLY words from this vocabulary list (plus basic pronouns/particles like 我, 你, 他, 的, 了, 嗎, 不, 在, 是, 有, 很): ${vocabSummary}. Output strictly one per line as: Traditional | Pinyin | English`;
 
       try {
-        const prompt = [
-          'You are a Taiwan Mandarin tutor.',
-          `Generate ONE natural, everyday Taiwan Mandarin sentence using Traditional Chinese characters that includes the target word "${targetWord.traditional}" (${targetWord.english}).`,
-          `CRITICAL RULE: You may ONLY use Chinese words/characters from this exact known vocabulary list: [${allowedVocabList}], plus basic grammar particles/pronouns (我, 你, 他, 她, 們, 的, 了, 在, 是, 不, 有, 這, 那, 嗎, 呢, 吧, 很, 太, 都, 也, 還, 就, 要, 會, 想, 喜歡, 去, 來, 吃, 喝, 買, 今天, 明天, 昨天, 一, 個, 杯, 搭, 台北, 台南).`,
-          'Do NOT introduce any unlearned nouns, verbs, or adjectives outside that list.',
-          'Respond strictly as JSON: {"chinese":"...","pinyin":"...","english":"...","chunks":["...","..."],"grammarTip":"..."}'
-        ].join('\n');
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let kept = 0, skipped = 0;
 
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-            appState.geminiApiKey
-          )}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
+        lines.forEach(line => {
+          const parts = line.split('|').map(p => p.trim());
+          if (parts.length >= 3) {
+            const zh = parts[0];
+            const outside = [...zh].filter(ch => /[\u4e00-\u9fff]/.test(ch) && !allowedChars.has(ch));
+            if (outside.length === 0) {
+              state.sentences.push({
+                id: Date.now() + Math.random(),
+                zh, py: parts[1], en: parts[2], chunkStreak: 0
+              });
+              kept++;
+            } else {
+              skipped++;
+            }
           }
-        );
-
-        if (!response.ok) {
-          throw new Error(`API status ${response.status}`);
-        }
-
-        const data = await response.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(text);
-
-        if (parsed.chinese) {
-          const check = validateSentenceAgainstDeck(parsed.chinese);
-          appState.sentences.unshift(ensureSentenceSchema(parsed));
-          appState.sentenceIndex = 0;
-          saveState();
-          renderDrawer();
-
-          statusEl.innerHTML = check.isValid
-            ? `<span class="text-[#15803D] font-medium">✓ Validated 100% deck characters and added to Translation mode.</span>`
-            : `<span class="text-[#B45309] font-medium">⚠ Added, but outside character detected: ${escapeHtml(check.unknownChars.join(', '))}</span>`;
-        }
-      } catch (err) {
-        statusEl.innerHTML = `<span class="text-[#B45309]">Could not reach Gemini API (${escapeHtml(err.message)}).</span>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Generate Strict Sentence';
-      }
-    }
-
-    function setImportTab(tab) {
-      appState.importTab = tab;
-      const wBtn = document.getElementById('import-tab-words');
-      const sBtn = document.getElementById('import-tab-sentences');
-      const hint = document.getElementById('bulk-format-hint');
-      const area = document.getElementById('bulk-import-input');
-
-      if (tab === 'words') {
-        wBtn.className = 'px-2 py-0.5 rounded-md bg-white text-[#18181B] shadow-2xs transition';
-        sBtn.className = 'px-2 py-0.5 rounded-md text-[#71717A] transition';
-        hint.innerHTML = '1 per line: <code class="text-[#18181B]">Chinese | Pinyin | English | Theme</code>';
-        area.placeholder = '珍珠奶茶 | zhēnzhū nǎichá | bubble milk tea | Food & Drink\n方便 | fāngbiàn | convenient | Daily Life';
-      } else {
-        sBtn.className = 'px-2 py-0.5 rounded-md bg-white text-[#18181B] shadow-2xs transition';
-        wBtn.className = 'px-2 py-0.5 rounded-md text-[#71717A] transition';
-        hint.innerHTML = '1 per line: <code class="text-[#18181B]">Chinese | Pinyin | English</code>';
-        area.placeholder = '我週末打算去夜市。 | Wǒ zhōumò dǎsuàn qù yèshì. | I plan to go to the night market this weekend.';
-      }
-    }
-
-    function handleBulkImport() {
-      const textarea = document.getElementById('bulk-import-input');
-      const raw = textarea ? textarea.value : '';
-      const lines = raw
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-      if (lines.length === 0) {
-        showToast('Paste at least one line to add');
-        return;
-      }
-
-      let addedCount = 0;
-      if (appState.importTab === 'sentences') {
-        lines.forEach((line, idx) => {
-          const parts = line.split('|').map((p) => p.trim());
-          if (!parts[0]) return;
-          appState.sentences.unshift(
-            ensureSentenceSchema(
-              {
-                chinese: parts[0],
-                pinyin: parts[1] || '',
-                english: parts[2] || 'Custom sentence'
-              },
-              idx
-            )
-          );
-          addedCount++;
         });
-        if (addedCount > 0) {
-          textarea.value = '';
-          appState.sentenceIndex = 0;
-          prepareChunksForCurrentSentence();
-          saveState();
-          render();
-          renderDrawer();
-          showToast(`Added ${addedCount} sentence${addedCount > 1 ? 's' : ''}`);
-        }
-        return;
-      }
-
-      lines.forEach((line, idx) => {
-        const parts = line.split('|').map((p) => p.trim());
-        const traditional = parts[0];
-        if (!traditional) return;
-
-        const pinyin = parts[1] || traditional;
-        const english = parts[2] || 'custom vocabulary';
-        const theme = parts[3] || 'Daily Life';
-
-        appState.words.unshift({
-          id: `custom-${Date.now()}-${idx}`,
-          traditional,
-          pinyin,
-          zhuyin: '',
-          english,
-          theme,
-          toneSyllable: `${traditional[0]} (${pinyin.split(' ')[0] || traditional[0]})`,
-          toneAnswer: 1,
-          routes: createInitialRoutesProgress()
-        });
-        addedCount++;
-      });
-
-      if (addedCount > 0) {
-        textarea.value = '';
-        appState.currentIndex = 0;
-        resetCardAttempt();
-        pickEffectiveRouteForCard();
         saveState();
-        render();
-        renderDrawer();
-        showToast(`Added ${addedCount} word${addedCount > 1 ? 's' : ''}`);
+        msgEl.textContent = `Added ${kept} verified sentence${kept === 1 ? '' : 's'}${skipped ? ` (${skipped} filtered out for using unlearned words)` : ''}.`;
+      } catch (err) {
+        msgEl.textContent = 'Could not reach Gemini API. Check your key or connection.';
       }
-    }
+    });
 
-    function handleExportJson() {
-      const backupPayload = {
-        version: 4,
-        exportedAt: new Date().toISOString(),
-        words: appState.words,
-        sentences: appState.sentences
-      };
-      const payload = JSON.stringify(backupPayload, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
+    // Export / Import JSON Backup
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `taiwan-mandarin-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
+      a.download = `chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Exported full backup (.json)');
-    }
+    });
 
-    function handleImportJsonFile(event) {
-      const file = event.target.files && event.target.files[0];
+    document.getElementById('importJsonFile').addEventListener('change', e => {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = ev => {
         try {
-          const parsed = JSON.parse(String(e.target.result || '{}'));
-          const wordList = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed.words)
-            ? parsed.words
-            : null;
-          if (!wordList || wordList.length === 0) {
-            showToast('Invalid JSON backup format');
-            return;
-          }
-          appState.words = wordList.map((w, idx) =>
-            ensureWordRoutes({
-              id: w.id || `imp-${Date.now()}-${idx}`,
-              traditional: String(w.traditional || '').trim(),
-              pinyin: String(w.pinyin || '').trim(),
-              zhuyin: String(w.zhuyin || '').trim(),
-              english: String(w.english || '').trim(),
-              theme: String(w.theme || 'Daily Life').trim(),
-              toneSyllable: String(w.toneSyllable || `${String(w.traditional || '')[0] || ''}`),
-              toneAnswer: Number(w.toneAnswer || 1),
-              routes: w.routes
-            })
-          );
-          if (Array.isArray(parsed.sentences) && parsed.sentences.length > 0) {
-            appState.sentences = parsed.sentences.map(ensureSentenceSchema);
-          }
-          appState.currentIndex = 0;
-          appState.sentenceIndex = 0;
-          resetCardAttempt();
-          pickEffectiveRouteForCard();
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.words)) state.words = parsed.words;
+          if (Array.isArray(parsed.sentences)) state.sentences = parsed.sentences;
           saveState();
-          render();
-          renderDrawer();
-          showToast(`Restored ${appState.words.length} words & ${appState.sentences.length} sentences`);
-        } catch (err) {
-          showToast('Could not parse JSON backup');
+          renderSavedWords();
+          document.getElementById('importMsg').textContent = 'Backup restored!';
+        } catch {
+          alert('Invalid backup file.');
         }
-        event.target.value = '';
       };
       reader.readAsText(file);
-    }
+    });
 
-    function openDrawer() {
-      const backdrop = document.getElementById('drawer-backdrop');
-      const panel = document.getElementById('words-drawer');
-      backdrop.classList.remove('hidden');
-      renderDrawer();
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-x-full');
-        panel.setAttribute('aria-hidden', 'false');
-      });
-    }
+    document.getElementById('searchWordInput').addEventListener('input', renderSavedWords);
 
-    function closeDrawer() {
-      const backdrop = document.getElementById('drawer-backdrop');
-      const panel = document.getElementById('words-drawer');
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-x-full');
-      panel.setAttribute('aria-hidden', 'true');
-      setTimeout(() => {
-        backdrop.classList.add('hidden');
-      }, 260);
-    }
+    function renderSavedWords() {
+      const q = document.getElementById('searchWordInput').value.trim().toLowerCase();
+      const listEl = document.getElementById('savedWordList');
+      const filtered = state.words.filter(w =>
+        !q || w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) || (w.theme || '').toLowerCase().includes(q)
+      );
 
-    function render() {
-      renderHeaderAndCounters();
-      renderStudyCard();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      detectZhTwVoice();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = detectZhTwVoice;
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px;">No words match.</div>`;
+        return;
       }
 
-      loadState();
-      render();
-      focusInputIfNeeded();
+      listEl.innerHTML = filtered.slice(0, 150).map(w => `
+        <div class="word-item">
+          <div class="word-top">
+            <div>
+              <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
+              <span style="color:var(--py-primary);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
+              <div style="font-size:13px;color:var(--text);">${escapeHtml(w.en)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(w.theme || 'General')}</div>
+            </div>
+            <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
+          </div>
+          <div class="route-tags">
+            ${ROUTES.map(rt => {
+              const st = w.routes?.[rt.id] || { streak: 0, graduated: false };
+              return `<span class="r-tag ${st.graduated ? 'done' : ''}">${rt.label} (${st.streak}/2)</span>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
 
-      document.getElementById('filter-select').addEventListener('change', (e) => {
-        appState.filter = e.target.value;
-        appState.currentIndex = 0;
-        resetCardAttempt();
-        pickEffectiveRouteForCard();
-        saveState();
-        render();
-        focusInputIfNeeded();
+    window.deleteWord = function(id) {
+      state.words = state.words.filter(w => w.id !== id);
+      saveState();
+      renderSavedWords();
+    };
+
+    // Helpers
+    function cleanZh(s) {
+      return s.replace(/[\s，。？！、；：""''（）()]/g, '');
+    }
+
+    function stripTones(s) {
+      return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function normalizePy(s) {
+      return s.trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function checkEnglishMatch(userStr, targetEn) {
+      const u = userStr.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+      if (!u) return false;
+      const parts = targetEn.toLowerCase().split(/[;,/]/).map(p => p.replace(/[^a-z0-9\s]/g, '').trim()).filter(Boolean);
+      return parts.some(p => {
+        const bare = p.replace(/^to\s+/, '');
+        const uBare = u.replace(/^to\s+/, '');
+        return u === p || uBare === bare || (uBare.length >= 3 && bare.includes(uBare));
       });
+    }
 
-      document.getElementById('mode-select').addEventListener('change', (e) => {
-        appState.mode = e.target.value;
-        resetCardAttempt();
-        pickEffectiveRouteForCard();
-        saveState();
-        render();
-        focusInputIfNeeded();
-      });
-
-      document.getElementById('route-select').addEventListener('change', (e) => {
-        appState.routeSetting = e.target.value;
-        appState.currentIndex = 0;
-        resetCardAttempt();
-        pickEffectiveRouteForCard();
-        saveState();
-        render();
-        focusInputIfNeeded();
-      });
-
-      document.getElementById('open-words-btn').addEventListener('click', openDrawer);
-      document.getElementById('close-words-btn').addEventListener('click', closeDrawer);
-      document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
-      document.getElementById('import-tab-words').addEventListener('click', () => setImportTab('words'));
-      document.getElementById('import-tab-sentences').addEventListener('click', () => setImportTab('sentences'));
-      document.getElementById('import-words-btn').addEventListener('click', handleBulkImport);
-      document.getElementById('export-json-btn').addEventListener('click', handleExportJson);
-      document.getElementById('import-json-file').addEventListener('change', handleImportJsonFile);
-      document
-        .getElementById('generate-strict-sentences-btn')
-        .addEventListener('click', handleGenerateStrictSentences);
-
-      document.getElementById('drawer-search-input').addEventListener('input', (e) => {
-        appState.drawerSearch = e.target.value;
-        renderDrawer();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && appState.checked) {
-          const drawer = document.getElementById('words-drawer');
-          if (drawer && drawer.getAttribute('aria-hidden') === 'false') return;
-          e.preventDefault();
-          nextCard();
+    function segmentSentence(zh) {
+      const clean = zh.replace(/[。？！，]/g, '');
+      const sortedWords = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
+      const chunks = [];
+      let i = 0;
+      while (i < clean.length) {
+        let matched = '';
+        for (const w of sortedWords) {
+          if (clean.startsWith(w, i)) {
+            matched = w;
+            break;
+          }
         }
-      });
-
-      document.getElementById('reset-defaults-btn').addEventListener('click', (e) => {
-        if (!confirmResetArmed) {
-          confirmResetArmed = true;
-          e.target.textContent = 'Tap again to reset';
-          setTimeout(() => {
-            confirmResetArmed = false;
-            e.target.textContent = 'Reset Sample';
-          }, 2800);
-          return;
+        if (matched) {
+          chunks.push(matched);
+          i += matched.length;
+        } else {
+          chunks.push(clean[i]);
+          i++;
         }
-        confirmResetArmed = false;
-        e.target.textContent = 'Reset Sample';
-        appState.words = JSON.parse(JSON.stringify(DEFAULT_DECK));
-        appState.sentences = JSON.parse(JSON.stringify(DEFAULT_SENTENCES));
-        appState.filter = 'active';
-        appState.routeSetting = 'mixed';
-        appState.currentIndex = 0;
-        appState.sentenceIndex = 0;
-        resetCardAttempt();
-        pickEffectiveRouteForCard();
-        saveState();
-        render();
-        renderDrawer();
-        showToast('Sample deck & sentences restored');
-      });
+      }
+      return chunks;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/'/g, "\\'");
+    }
+
+    ['filterSelect', 'modeSelect', 'routeSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('change', pickNextCard);
     });
+
+    loadState();
+    initVoices();
+    updateFilterThemes();
+    updateCounters();
+    pickNextCard();
   </script>
 </body>
 </html>
