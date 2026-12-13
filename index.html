@@ -686,7 +686,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.5 · Museum Label · Uploaded Dec 13, 2026 · 10:33 AM PST
+      Version v6.6 · Museum Label · Uploaded Dec 13, 2026 · 10:57 AM PST
     </footer>
   </div>
 
@@ -708,30 +708,31 @@
           Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
         </div>
         <textarea id="bulkWordInput" rows="5" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
+          <button class="small-btn" id="resetProgressBtn">Reset Progress</button>
           <button class="small-btn danger" id="clearAllWordsBtn">Clear All Words</button>
         </div>
         <div id="importMsg" style="font-size:12px;color:var(--ok);"></div>
       </div>
 
-      <!-- Sentences & Constrained Generator -->
+      <!-- Sentences & Mastery-Synced Generator -->
       <div class="section-box">
-        <h3>Sentences (Using Only Your Saved Words)</h3>
+        <h3>Sentences (Synced to Reviewed &amp; Working Words)</h3>
         <div style="font-size:12px;color:var(--muted);">
-          Paste sentences as <code>Traditional | Pinyin | English</code> or generate from your saved list.
+          Only uses words you have reviewed or are actively working on—never unseen words.
         </div>
         <textarea id="bulkSentenceInput" rows="3" placeholder="我喜歡喝咖啡。 | Wǒ xǐhuān hē kāfēi. | I like to drink coffee."></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="small-btn primary" id="importSentencesBtn">Add Sentences</button>
-          <button class="small-btn" id="genLocalSentencesBtn">Build From My Words</button>
+          <button class="small-btn" id="genLocalSentencesBtn">Build From Active Words</button>
           <button class="small-btn danger" id="clearSentencesBtn">Clear Sentences</button>
         </div>
         <details style="font-size:12px;color:var(--muted);margin-top:4px;">
-          <summary style="cursor:pointer;">Optional: Gemini AI Sentence Generator (Strict Vocab Lock)</summary>
+          <summary style="cursor:pointer;">Optional: Gemini AI Sentence Generator (Active Vocab Lock)</summary>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
             <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
-            <button class="small-btn" id="genAiSentencesBtn">Generate 5 Strict-Vocab Sentences</button>
+            <button class="small-btn" id="genAiSentencesBtn">Generate 5 Active-Vocab Sentences</button>
           </div>
         </details>
         <div id="sentenceMsg" style="font-size:12px;color:var(--ok);"></div>
@@ -764,8 +765,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.5 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 10:33 AM PST'
+      version: 'v6.6 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 10:57 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -813,6 +814,11 @@
       '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
+
+    const BASE_GLUE_CHARS = new Set([
+      '我','你','他','她','們','的','了','嗎','呢','不','沒','在','是','有','很','也','都',
+      '去','來','想','要','會','能','可以','這','那','裡','上','下','和','跟','。','，','？','！','、',' '
+    ]);
 
     function clampLevel(val) {
       if (typeof val !== 'number' || Number.isNaN(val)) return 0;
@@ -923,6 +929,34 @@
       return countCompletedBoxes(word) >= TOTAL_BOXES;
     }
 
+    // Active/Working Pool: words the user has actually reviewed or is working on
+    function getActiveSentenceWords() {
+      return state.words
+        .filter(isWordTouched)
+        .sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
+    }
+
+    function buildAllowedActiveChars() {
+      const allowed = new Set(BASE_GLUE_CHARS);
+      getActiveSentenceWords().forEach(w => {
+        [...w.zh].forEach(ch => allowed.add(ch));
+      });
+      return allowed;
+    }
+
+    function isSentenceUnlockedByMastery(sentence) {
+      const activeWords = getActiveSentenceWords();
+      if (!activeWords.length) return false;
+      const allowedChars = buildAllowedActiveChars();
+      const chars = [...String(sentence.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
+      if (!chars.length) return false;
+      return chars.every(ch => allowedChars.has(ch));
+    }
+
+    function getUnlockedSentences() {
+      return state.sentences.filter(isSentenceUnlockedByMastery);
+    }
+
     let state = {
       words: [],
       sentences: [],
@@ -983,9 +1017,10 @@
     function updateCounters() {
       const totalWords = state.words.length;
       const starredCount = state.words.filter(hasGoldStar).length;
+      const unlockedSentences = getUnlockedSentences().length;
       document.getElementById('queueCounter').textContent = `${totalWords} word${totalWords === 1 ? '' : 's'}`;
       document.getElementById('gradCounter').textContent = `${starredCount} / ${totalWords} ★ Mastered`;
-      document.getElementById('drawerStats').textContent = `${totalWords} words · ${state.sentences.length} sentences`;
+      document.getElementById('drawerStats').textContent = `${totalWords} words · ${unlockedSentences}/${state.sentences.length} sentences unlocked`;
     }
 
     function updateProgressBar() {
@@ -1035,8 +1070,13 @@
         if (orderMode === 'unseen') {
           priorityScore = (touched ? 10000 : 0) + eng;
         } else if (orderMode === 'weakest') {
-          priorityScore = eng * 10 + (touched ? 0 : -50);
+          // Touched words with 0 engagements (missed/revealed) come FIRST (-100),
+          // then low-engagement working words, then untouched words (500)
+          if (touched && eng === 0) priorityScore = -100;
+          else if (touched) priorityScore = eng * 10;
+          else priorityScore = 500;
         } else {
+          // Smart Queue: unseen first, then weakest touched
           priorityScore = (touched ? 1000 : 0) + eng;
         }
         return { word: w, priorityScore, jitter: Math.random() };
@@ -1057,17 +1097,23 @@
       const routeChoice = document.getElementById('routeSelect').value;
 
       if (mode === 'sentence') {
-        if (!state.sentences.length) {
-          currentCard = { type: 'empty_sentences' };
+        const activeWords = getActiveSentenceWords();
+        const unlocked = getUnlockedSentences();
+        if (!activeWords.length || !unlocked.length) {
+          currentCard = {
+            type: 'empty_sentences',
+            activeCount: activeWords.length,
+            totalSentences: state.sentences.length
+          };
           renderCard();
           return;
         }
-        const s = state.sentences[Math.floor(Math.random() * state.sentences.length)];
+        const s = unlocked[Math.floor(Math.random() * unlocked.length)];
         const dir = (routeChoice === 'char_to_en' || routeChoice === 'py_to_en') ? 'zh_to_en' :
                     (routeChoice === 'en_to_char' || routeChoice === 'en_to_py') ? 'en_to_zh' :
                     (Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh');
         const stage = (s.chunkStreak || 0) >= 2 ? 2 : 1;
-        currentCard = { type: 'sentence', sentence: s, dir, stage };
+        currentCard = { type: 'sentence', sentence: s, dir, stage, unlockedCount: unlocked.length };
         if (dir === 'en_to_zh' && stage === 1) {
           selectedChunks = [];
           poolChunks = shuffle(segmentSentence(s.zh));
@@ -1183,15 +1229,21 @@
       }
 
       if (currentCard.type === 'empty_sentences') {
+        const { activeCount, totalSentences } = currentCard;
+        const explanation = activeCount === 0
+          ? 'Review or practice a few words in <strong>Free</strong> or <strong>Match</strong> mode first so sentences only use words you are actively working on.'
+          : totalSentences > 0
+            ? `You have <strong>${activeCount}</strong> reviewed/working words, but your ${totalSentences} saved sentences contain unreviewed words. Generate new sentences locked to your ${activeCount} active words.`
+            : `You have <strong>${activeCount}</strong> reviewed/working words ready. Open <strong>Words</strong> to build or generate sentences using only those words.`;
         stage.innerHTML = `
           <div class="placard">
             <div class="placard-stripe"></div>
             <div class="empty-state">
-              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">No Sentences Yet</div>
-              <div style="font-size:13.5px;color:var(--muted);max-width:300px;line-height:1.5;">
-                Add sentences or build combinations locked strictly to your saved vocabulary.
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">No Active-Word Sentences Ready</div>
+              <div style="font-size:13.5px;color:var(--muted);max-width:310px;line-height:1.5;">
+                ${explanation}
               </div>
-              <button class="pill-btn right" onclick="openDrawer()">Add Sentences</button>
+              <button class="pill-btn right" onclick="openDrawer()">Build Active-Word Sentences</button>
             </div>
           </div>
         `;
@@ -1279,7 +1331,7 @@
     }
 
     function renderSentenceCard(stage) {
-      const { sentence, dir, stage: sStage } = currentCard;
+      const { sentence, dir, stage: sStage, unlockedCount } = currentCard;
       const isEnToZh = dir === 'en_to_zh';
       const targetClass = isEnToZh ? 'target-char' : 'target-en';
       const targetLabel = isEnToZh ? 'TARGET: CHARACTERS' : 'TARGET: ENGLISH';
@@ -1289,7 +1341,7 @@
       if (!answered) {
         if (isEnToZh && sStage === 1) {
           bodyHtml = `
-            <div class="route-caption">Stage 1 · Arrange chunks in natural Taiwan Mandarin order</div>
+            <div class="route-caption">Stage 1 · Arrange chunks (${unlockedCount} mastery-unlocked sentences)</div>
             <div class="chunk-tray">
               ${selectedChunks.length
                 ? selectedChunks.map((c, idx) => `<button class="chunk-chip" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('')
@@ -1305,7 +1357,7 @@
           `;
         } else {
           bodyHtml = `
-            <div class="route-caption">${isEnToZh ? 'Stage 2 · Full Write-In' : 'Translate into English'}</div>
+            <div class="route-caption">${isEnToZh ? 'Stage 2 · Full Write-In' : 'Translate into English'} (${unlockedCount} unlocked)</div>
             <input id="sentenceFreeInput" class="answer-input" type="text" placeholder="${isEnToZh ? 'Type Traditional Chinese sentence…' : 'Type English meaning…'}" />
             <div class="btn-row">
               <button class="action secondary" onclick="revealSentence()">Reveal</button>
@@ -1617,6 +1669,22 @@
       renderSavedWords();
     });
 
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      if (!state.words.length) return;
+      if (confirm(`Reset all box levels and touched progress back to 0 across your ${state.words.length} words? (Your word list stays intact.)`)) {
+        state.words.forEach(w => {
+          w.attempts = 0;
+          w.matrix = createEmptyMatrix();
+        });
+        state.sentences.forEach(s => {
+          s.chunkStreak = 0;
+        });
+        saveState();
+        renderSavedWords();
+        document.getElementById('importMsg').textContent = 'Progress reset to 0 across all words.';
+      }
+    });
+
     document.getElementById('clearAllWordsBtn').addEventListener('click', () => {
       if (!state.words.length) return;
       if (confirm(`Delete all ${state.words.length} saved words and reset progress?`)) {
@@ -1659,11 +1727,12 @@
     });
 
     document.getElementById('genLocalSentencesBtn').addEventListener('click', () => {
-      if (state.words.length < 2) {
-        document.getElementById('sentenceMsg').textContent = 'Add at least a few words first so sentences only use words you know.';
+      const activeWords = getActiveSentenceWords();
+      if (activeWords.length < 2) {
+        document.getElementById('sentenceMsg').textContent = 'Review at least 2 words first so sentences only use words you have worked on.';
         return;
       }
-      const byZh = new Map(state.words.map(w => [w.zh, w]));
+      const byZh = new Map(activeWords.map(w => [w.zh, w]));
       const templates = [
         ['我', '喜歡', '喝', '茶'],
         ['我', '喜歡', '喝', '咖啡'],
@@ -1688,8 +1757,8 @@
       });
       saveState();
       document.getElementById('sentenceMsg').textContent = created
-        ? `Built ${created} sentence${created === 1 ? '' : 's'} using only your saved words.`
-        : 'Add more core words (or use the Gemini generator below) to build new combinations.';
+        ? `Built ${created} sentence${created === 1 ? '' : 's'} from your ${activeWords.length} reviewed/working words.`
+        : `No preset patterns matched your ${activeWords.length} active words yet—try the Gemini generator below to build custom ones.`;
     });
 
     document.getElementById('genAiSentencesBtn').addEventListener('click', async () => {
@@ -1698,21 +1767,20 @@
         document.getElementById('sentenceMsg').textContent = 'Paste your Gemini API key first.';
         return;
       }
-      if (state.words.length < 5) {
-        document.getElementById('sentenceMsg').textContent = 'Import at least 5 words first.';
+      const activeWords = getActiveSentenceWords();
+      if (activeWords.length < 3) {
+        document.getElementById('sentenceMsg').textContent = 'Review at least 3 words first so sentences stay locked to your active vocabulary.';
         return;
       }
       state.apiKey = key;
       saveState();
 
       const msgEl = document.getElementById('sentenceMsg');
-      msgEl.textContent = 'Generating strict-vocabulary Taiwan Mandarin sentences…';
+      msgEl.textContent = `Generating sentences from your ${activeWords.length} reviewed/working words…`;
 
-      const allowedChars = new Set(['我','你','他','她','們','的','了','嗎','呢','不','沒','在','是','有','很','也','都','去','來','想','要','會','能','可以','這','那','裡','上','下','和','跟','。','，','？','！']);
-      state.words.forEach(w => [...w.zh].forEach(c => allowedChars.add(c)));
-
-      const vocabSummary = state.words.slice(0, 120).map(w => `${w.zh} (${w.py}: ${w.en})`).join(', ');
-      const prompt = `Create 5 short, natural Taiwan Mandarin sentences in Traditional Chinese using ONLY words from this vocabulary list (plus basic pronouns/particles like 我, 你, 他, 的, 了, 嗎, 不, 在, 是, 有, 很): ${vocabSummary}. Output strictly one per line as: Traditional | Pinyin | English`;
+      const allowedChars = buildAllowedActiveChars();
+      const vocabSummary = activeWords.slice(0, 120).map(w => `${w.zh} (${w.py}: ${w.en})`).join(', ');
+      const prompt = `Create 5 short, natural Taiwan Mandarin sentences (5 to 10 characters each) in Traditional Chinese using ONLY words from this active vocabulary list (plus basic pronouns/particles like 我, 你, 他, 的, 了, 嗎, 不, 在, 是, 有, 很): ${vocabSummary}. Output strictly one per line as: Traditional | Pinyin | English`;
 
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
@@ -1742,7 +1810,7 @@
           }
         });
         saveState();
-        msgEl.textContent = `Added ${kept} verified sentence${kept === 1 ? '' : 's'}${skipped ? ` (${skipped} filtered out for using unlearned words)` : ''}.`;
+        msgEl.textContent = `Added ${kept} verified sentence${kept === 1 ? '' : 's'} locked to your active words${skipped ? ` (${skipped} filtered out)` : ''}.`;
       } catch (err) {
         msgEl.textContent = 'Could not reach Gemini API. Check your key or connection.';
       }
