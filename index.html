@@ -706,7 +706,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.0 · Museum Label · Uploaded Dec 13, 2026 · 12:53 PM PST
+      Version v7.0 · Museum Label · Uploaded Dec 13, 2026 · 1:29 PM PST
     </footer>
   </div>
 
@@ -793,7 +793,7 @@
   <script>
     const BUILD_INFO = {
       version: 'v7.0 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 12:53 PM PST'
+      uploadedAt: 'Dec 13, 2026 · 1:29 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -1936,7 +1936,6 @@
       const allowedChars = buildAllowedActiveChars();
       const allowedCharList = [...allowedChars].filter(ch => /[\u4e00-\u9fff]/.test(ch)).join('');
 
-      // Prioritize higher-mastery words first while sampling variety across the active pool
       const topMastered = activeWords.slice(0, 120);
       const restActive = shuffle(activeWords.slice(120)).slice(0, 180);
       const vocabSummary = [...topMastered, ...restActive]
