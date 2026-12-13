@@ -686,7 +686,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.8 · Museum Label · Uploaded Dec 13, 2026 · 11:47 AM PST
+      Version v6.9 · Museum Label · Uploaded Dec 13, 2026 · 12:28 PM PST
     </footer>
   </div>
 
@@ -765,8 +765,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.8 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 11:47 AM PST'
+      version: 'v6.9 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 12:28 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -1758,7 +1758,7 @@
     });
 
     async function callGeminiStrictSentences(key, promptText) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1842,7 +1842,6 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
 
         processItems(items);
 
-        // Automatic self-correction pass if any sentences used outside characters
         if (kept < 5 && rejectedItems.length > 0) {
           msgEl.textContent = `Refining sentences to remove unlearned characters (${[...blockedChars].slice(0, 6).join(', ')})…`;
           const retryPrompt = `${basePrompt}\n\nYour previous attempt used these forbidden characters that are NOT in the allowed set: ${[...blockedChars].join(', ')}. Generate ${5 - kept} brand-new Traditional Chinese sentences using ZERO characters outside [${allowedCharList}].`;
