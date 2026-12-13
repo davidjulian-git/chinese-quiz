@@ -191,6 +191,12 @@
       font-weight: 700;
     }
 
+    .box-tally {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
     .gold-star {
       font-size: 15px;
       color: #d0cdc6;
@@ -614,7 +620,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.5 · Uploaded Dec 12, 2026 · 8:26 PM PST
+      Version v5.6 · Uploaded Dec 12, 2026 · 8:34 PM PST
     </footer>
   </div>
 
@@ -690,8 +696,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.5',
-      uploadedAt: 'Dec 12, 2026 · 8:26 PM PST'
+      version: 'v5.6',
+      uploadedAt: 'Dec 12, 2026 · 8:34 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -718,6 +724,7 @@
       { id: 'en_to_py',   label: 'EN → Pinyin', target: 'py', promptType: 'en' }
     ];
 
+    const TOTAL_BOXES = ROUTES.length * MODES_META.length; // 24 boxes
     const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -828,27 +835,86 @@
       return tokens.map(tok => syllableToBpmf(tok)).filter(Boolean).join(' ');
     }
 
+    function clampLevel(val) {
+      if (typeof val !== 'number' || Number.isNaN(val)) return 0;
+      return Math.max(0, Math.min(3, Math.round(val)));
+    }
+
+    function createEmptyMatrix() {
+      const m = {};
+      ROUTES.forEach(rt => {
+        m[rt.id] = {
+          level: 0,
+          intervalIdx: 0,
+          nextReview: 0,
+          modes: { mc: 0, free: 0, tone: 0, sentence: 0 }
+        };
+      });
+      return m;
+    }
+
     function ensureWordTracking(word) {
-      if (!word.routes) word.routes = createEmptyRoutes();
-      if (!word.modeLevels) {
-        word.modeLevels = { mc: 0, free: 0, tone: 0, sentence: 0 };
+      if (!word.matrix) {
+        word.matrix = createEmptyMatrix();
+        ROUTES.forEach(rt => {
+          const oldRoute = word.routes?.[rt.id];
+          const rLvl = oldRoute
+            ? clampLevel(typeof oldRoute.level === 'number' ? oldRoute.level : (oldRoute.graduated ? 3 : oldRoute.streak || 0))
+            : 0;
+          word.matrix[rt.id].level = rLvl;
+          word.matrix[rt.id].intervalIdx = oldRoute?.intervalIdx || 0;
+          word.matrix[rt.id].nextReview = oldRoute?.nextReview || 0;
+          MODES_META.forEach(m => {
+            const mLvl = word.modeLevels ? clampLevel(word.modeLevels[m.id]) : rLvl;
+            word.matrix[rt.id].modes[m.id] = Math.min(rLvl, mLvl);
+          });
+        });
+      } else {
+        ROUTES.forEach(rt => {
+          if (!word.matrix[rt.id]) {
+            word.matrix[rt.id] = { level: 0, intervalIdx: 0, nextReview: 0, modes: { mc: 0, free: 0, tone: 0, sentence: 0 } };
+          }
+          if (!word.matrix[rt.id].modes) {
+            word.matrix[rt.id].modes = { mc: 0, free: 0, tone: 0, sentence: 0 };
+          }
+          MODES_META.forEach(m => {
+            word.matrix[rt.id].modes[m.id] = clampLevel(word.matrix[rt.id].modes[m.id]);
+          });
+          word.matrix[rt.id].level = clampLevel(word.matrix[rt.id].level);
+        });
       }
       return word;
     }
 
-    function getLevelFromEntry(st) {
-      if (!st) return 0;
-      if (typeof st === 'number') return Math.max(0, Math.min(3, st));
-      if (typeof st.level === 'number') return Math.max(0, Math.min(3, st.level));
-      if (st.graduated) return 3;
-      return Math.max(0, Math.min(2, st.streak || 0));
+    function getBoxLevel(word, routeId, modeId) {
+      ensureWordTracking(word);
+      return clampLevel(word.matrix?.[routeId]?.modes?.[modeId]);
+    }
+
+    function countCompletedBoxes(word) {
+      ensureWordTracking(word);
+      let done = 0;
+      ROUTES.forEach(rt => {
+        MODES_META.forEach(m => {
+          if (getBoxLevel(word, rt.id, m.id) >= 3) done++;
+        });
+      });
+      return done;
+    }
+
+    function countCorrectEngagements(word) {
+      ensureWordTracking(word);
+      let total = 0;
+      ROUTES.forEach(rt => {
+        MODES_META.forEach(m => {
+          total += getBoxLevel(word, rt.id, m.id);
+        });
+      });
+      return total; // max 24 * 3 = 72
     }
 
     function hasGoldStar(word) {
-      ensureWordTracking(word);
-      const routesOk = ROUTES.every(rt => getLevelFromEntry(word.routes?.[rt.id]) >= 3);
-      const modesOk = MODES_META.every(m => getLevelFromEntry(word.modeLevels?.[m.id]) >= 3);
-      return routesOk && modesOk;
+      return countCompletedBoxes(word) >= TOTAL_BOXES;
     }
 
     let state = {
@@ -939,14 +1005,6 @@
       }
     };
 
-    function createEmptyRoutes() {
-      const r = {};
-      ROUTES.forEach(rt => {
-        r[rt.id] = { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
-      });
-      return r;
-    }
-
     function updateFilterThemes() {
       const sel = document.getElementById('filterSelect');
       const prev = sel.value;
@@ -983,14 +1041,11 @@
       }
       return state.words.filter(w => {
         ensureWordTracking(w);
-        const anyModeBelow3 = MODES_META.some(m => getLevelFromEntry(w.modeLevels?.[m.id]) < 3);
-        const anyRouteDue = ROUTES.some(rt => {
-          const st = w.routes?.[rt.id];
-          const lvl = getLevelFromEntry(st);
-          if (lvl < 3) return true;
-          return st.nextReview && st.nextReview <= now;
+        if (!hasGoldStar(w)) return true;
+        return ROUTES.some(rt => {
+          const rEntry = w.matrix[rt.id];
+          return rEntry && rEntry.nextReview && rEntry.nextReview <= now;
         });
-        return anyModeBelow3 || anyRouteDue;
       });
     }
 
@@ -1034,21 +1089,16 @@
       } else if (routeChoice !== 'mixed') {
         routeObj = ROUTES.find(r => r.id === routeChoice) || ROUTES[0];
       } else {
-        const now = Date.now();
-        const dueRoutes = ROUTES.filter(rt => {
-          const st = word.routes?.[rt.id];
-          const lvl = getLevelFromEntry(st);
-          return lvl < 3 || (st.nextReview && st.nextReview <= now);
-        });
-        const candidates = dueRoutes.length ? dueRoutes : ROUTES;
+        const unmasteredRoutes = ROUTES.filter(rt =>
+          MODES_META.some(m => getBoxLevel(word, rt.id, m.id) < 3)
+        );
+        const candidates = unmasteredRoutes.length ? unmasteredRoutes : ROUTES;
         routeObj = candidates[Math.floor(Math.random() * candidates.length)];
       }
 
-      const rState = word.routes[routeObj.id] || { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
-      const rLvl = getLevelFromEntry(rState);
-      const mLvl = getLevelFromEntry(word.modeLevels?.[mode]);
-      const combinedLvl = Math.min(rLvl, mLvl);
-      const isSpacedReview = rLvl >= 3 && rState.nextReview && rState.nextReview <= Date.now();
+      const boxLvl = getBoxLevel(word, routeObj.id, mode);
+      const rEntry = word.matrix[routeObj.id];
+      const isSpacedReview = hasGoldStar(word) && rEntry.nextReview && rEntry.nextReview <= Date.now();
 
       let options = [];
       if (mode === 'mc') {
@@ -1062,7 +1112,7 @@
         mode,
         word,
         route: routeObj,
-        combinedLvl,
+        boxLvl,
         isSpacedReview,
         options
       };
@@ -1116,7 +1166,7 @@
               <div style="font-size:20px;font-weight:700;">${hasAny ? 'All Caught Up!' : 'Your Word List Is Empty'}</div>
               <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
                 ${hasAny
-                  ? 'Every route and mode in this filter is at Level 3 (Knowledge).'
+                  ? 'Every word in this filter has reached Level 3 across all 24 route-and-mode combinations.'
                   : 'Tap <strong>Words</strong> above to paste your vocabulary list and start practicing.'}
               </div>
               <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">
@@ -1149,7 +1199,7 @@
         return;
       }
 
-      const { word, route, mode, combinedLvl, isSpacedReview, options } = currentCard;
+      const { word, route, mode, boxLvl, isSpacedReview, options } = currentCard;
       const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
       const targetLabel = route.target === 'char' ? 'TARGET: CHARACTERS' :
                           route.target === 'py'   ? 'TARGET: PINYIN (TONES)' :
@@ -1158,6 +1208,7 @@
       const promptVal = route.promptType === 'char' ? word.zh :
                         route.promptType === 'py'   ? word.py : word.en;
 
+      const completedBoxes = countCompletedBoxes(word);
       const starred = hasGoldStar(word);
       const modeShort = MODES_META.find(m => m.id === mode)?.label || mode;
 
@@ -1193,13 +1244,14 @@
           <div class="card-head">
             <span class="target-badge">${targetLabel}</span>
             <div class="card-level-status">
-              <span class="level-chip" title="${escapeAttr(modeShort)} & ${escapeAttr(route.label)}">${LEVEL_LABELS[combinedLvl]}</span>
-              <span class="gold-star ${starred ? 'earned' : ''}" title="${starred ? 'Mastered across all routes & modes ★' : 'Reach Level 3 across all routes & modes for ★'}">★</span>
+              <span class="level-chip" title="This box (${escapeAttr(route.label)} · ${escapeAttr(modeShort)})">${LEVEL_LABELS[boxLvl]}</span>
+              <span class="box-tally" title="Boxes at Level 3 out of 24">${completedBoxes}/${TOTAL_BOXES}</span>
+              <span class="gold-star ${starred ? 'earned' : ''}" title="${starred ? 'Mastered across all 24 combinations ★' : 'Reach Level 3 on all 24 combinations (72 engagements) for ★'}">★</span>
             </div>
           </div>
           <div class="card-body">
             <div class="route-meta">
-              <strong>${escapeHtml(modeShort)}</strong> · ${route.label}${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
+              Box: <strong>${route.label} · ${escapeHtml(modeShort)}</strong>${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
               ${isSpacedReview ? `<span class="review-tag">SPACED REVIEW</span>` : ''}
             </div>
             <div class="prompt-text ${promptVal.length > 16 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
@@ -1329,54 +1381,43 @@
       answered = true;
       const { word, route, mode, isSpacedReview } = currentCard;
       ensureWordTracking(word);
-      const st = word.routes[route.id] || { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
-      const prevRLvl = getLevelFromEntry(st);
-      const prevMLvl = getLevelFromEntry(word.modeLevels[mode]);
+      const rEntry = word.matrix[route.id];
+      const prevBoxLvl = getBoxLevel(word, route.id, mode);
       let statusBadge = '';
       let justEarnedStar = false;
 
       if (isCorrect) {
-        const nextMLvl = Math.min(3, prevMLvl + 1);
-        word.modeLevels[mode] = nextMLvl;
+        const nextBoxLvl = Math.min(3, prevBoxLvl + 1);
+        rEntry.modes[mode] = nextBoxLvl;
+        rEntry.level = nextBoxLvl;
 
         if (isSpacedReview) {
-          st.level = 3;
-          st.graduated = true;
-          st.intervalIdx = Math.min((st.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1);
-          st.nextReview = Date.now() + INTERVAL_DAYS[st.intervalIdx] * DAY_MS;
-          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT ${INTERVAL_DAYS[st.intervalIdx]}D)</span>`;
+          rEntry.intervalIdx = Math.min((rEntry.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1);
+          rEntry.nextReview = Date.now() + INTERVAL_DAYS[rEntry.intervalIdx] * DAY_MS;
+          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT ${INTERVAL_DAYS[rEntry.intervalIdx]}D)</span>`;
+        } else if (nextBoxLvl === 3) {
+          rEntry.intervalIdx = 0;
+          rEntry.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
+          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT 3D)</span>`;
         } else {
-          const nextRLvl = Math.min(3, prevRLvl + 1);
-          st.level = nextRLvl;
-          st.streak = nextRLvl;
-          if (nextRLvl === 3) {
-            st.graduated = true;
-            st.intervalIdx = 0;
-            st.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
-            statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT 3D)</span>`;
-          } else {
-            st.graduated = false;
-            statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextRLvl])}</span>`;
-          }
+          statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextBoxLvl])}</span>`;
         }
+
         if (hasGoldStar(word)) {
           justEarnedStar = true;
-          statusBadge += ` <span class="grad-pill star">★ MASTERY</span>`;
+          statusBadge += ` <span class="grad-pill star">★ 24/24 MASTERY</span>`;
         }
       } else {
-        word.modeLevels[mode] = 0;
-        const wasKnowledge = prevRLvl >= 3 || st.graduated;
-        st.level = 0;
-        st.streak = 0;
-        st.graduated = false;
-        st.intervalIdx = 0;
-        st.nextReview = 0;
+        const wasKnowledge = prevBoxLvl >= 3;
+        rEntry.modes[mode] = 0;
+        rEntry.level = 0;
+        rEntry.intervalIdx = 0;
+        rEntry.nextReview = 0;
         statusBadge = wasKnowledge
-          ? `<span class="grad-pill down">DROPPED TO 0 · NEW ↓</span>`
+          ? `<span class="grad-pill down">BOX RESET TO 0 · NEW ↓</span>`
           : `<span class="grad-pill prog">0 · NEW</span>`;
       }
 
-      word.routes[route.id] = st;
       saveState();
       renderCard();
 
@@ -1468,12 +1509,14 @@
       gradeSentence(false, '(Revealed)');
     };
 
-    function advanceSentenceWordModeLevels(sentenceZh, passed) {
+    function advanceSentenceWordMatrix(sentenceZh, passed) {
       state.words.forEach(w => {
         if (w.zh && sentenceZh.includes(w.zh)) {
           ensureWordTracking(w);
-          const prev = getLevelFromEntry(w.modeLevels.sentence);
-          w.modeLevels.sentence = passed ? Math.min(3, prev + 1) : 0;
+          ROUTES.forEach(rt => {
+            const prev = getBoxLevel(w, rt.id, 'sentence');
+            w.matrix[rt.id].modes.sentence = passed ? Math.min(3, prev + 1) : 0;
+          });
         }
       });
     }
@@ -1486,7 +1529,7 @@
       } else {
         sentence.chunkStreak = 0;
       }
-      advanceSentenceWordModeLevels(sentence.zh, isCorrect);
+      advanceSentenceWordMatrix(sentence.zh, isCorrect);
       saveState();
       renderCard();
 
@@ -1563,8 +1606,7 @@
             state.words.push(ensureWordTracking({
               id: Date.now() + Math.random(),
               zh, py, en, theme,
-              routes: createEmptyRoutes(),
-              modeLevels: { mc: 0, free: 0, tone: 0, sentence: 0 }
+              matrix: createEmptyMatrix()
             }));
             added++;
           }
@@ -1754,12 +1796,15 @@
       listEl.innerHTML = filtered.slice(0, 150).map(w => {
         ensureWordTracking(w);
         const starred = hasGoldStar(w);
+        const doneBoxes = countCompletedBoxes(w);
+        const engagements = countCorrectEngagements(w);
         return `
           <div class="word-item">
             <div class="word-top">
               <div>
                 <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
                 <span class="gold-star ${starred ? 'earned' : ''}" style="margin-left:4px;">★</span>
+                <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} boxes · ${engagements}/72</span>
                 <span style="color:var(--py-primary);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 <span style="color:var(--char-primary);font-size:12px;font-weight:700;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span>
                 <div style="font-size:13px;color:var(--text);">${escapeHtml(w.en)}</div>
@@ -1769,12 +1814,8 @@
             </div>
             <div class="route-tags">
               ${ROUTES.map(rt => {
-                const lvl = getLevelFromEntry(w.routes?.[rt.id]);
-                return `<span class="r-tag ${lvl >= 3 ? 'done' : ''}">${rt.label}: ${lvl}</span>`;
-              }).join('')}
-              ${MODES_META.map(m => {
-                const lvl = getLevelFromEntry(w.modeLevels?.[m.id]);
-                return `<span class="r-tag ${lvl >= 3 ? 'done' : ''}">${m.label}: ${lvl}</span>`;
+                const rDone = MODES_META.filter(m => getBoxLevel(w, rt.id, m.id) >= 3).length;
+                return `<span class="r-tag ${rDone === MODES_META.length ? 'done' : ''}">${rt.label}: ${rDone}/4</span>`;
               }).join('')}
             </div>
           </div>
