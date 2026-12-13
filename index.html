@@ -3,35 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chinese Study</title>
+  <title>Chinese Study — Museum Label</title>
   <style>
     :root {
-      --bg: #f6f5f2;
-      --card: #ffffff;
-      --text: #1c1b18;
-      --muted: #6f6c64;
-      --border: #e5e2dc;
+      --bg: #f4f2ed;
+      --placard: #ffffff;
+      --ink: #141413;
+      --muted: #6e6b63;
+      --rule: #141413;
+      --subtle-rule: #dedad0;
 
       /* Target Color Coding */
-      --char-primary: #c92a2a;
-      --char-soft: #fff5f5;
-      --char-border: #ffa8a8;
+      --char-accent: #b82929;
+      --char-tint: #fdf4f4;
 
-      --py-primary: #6741d9;
-      --py-soft: #f3f0ff;
-      --py-border: #d0bfff;
+      --py-accent: #5b3cc4;
+      --py-tint: #f5f2fc;
 
-      --en-red: #c92a2a;
-      --en-blue: #1864ab;
-      --en-soft: #eef5fc;
-      --en-border: #a5d8ff;
+      --en-red: #b82929;
+      --en-blue: #185a9d;
+      --en-tint: #f2f7fc;
 
-      --gold: #d99b00;
+      --gold: #c98a00;
       --gold-soft: #fff9db;
-      --ok: #2b8a3e;
-      --ok-soft: #ebfbee;
-      --bad: #c92a2a;
-      --bad-soft: #fff5f5;
+      --ok: #237032;
+      --ok-soft: #eef9f0;
+      --bad: #b82929;
+      --bad-soft: #fdf4f4;
     }
 
     * {
@@ -43,12 +41,12 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 16px 28px;
+      padding: 16px 16px 28px;
     }
 
     .app {
@@ -60,7 +58,7 @@
       flex: 1;
     }
 
-    /* Top Bar with Generous Spacing */
+    /* Museum Catalog Top Controls */
     .topbar {
       display: flex;
       gap: 8px;
@@ -72,22 +70,23 @@
     select, .pill-btn {
       appearance: none;
       -webkit-appearance: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 11px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text);
+      background: var(--placard);
+      border: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--ink);
       cursor: pointer;
       white-space: nowrap;
     }
 
     select {
       padding-right: 22px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236f6c64' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.4' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 8px center;
+      background-position: right 7px center;
       flex: 1 1 0;
       min-width: 0;
       text-overflow: ellipsis;
@@ -95,205 +94,215 @@
 
     .pill-btn.right {
       flex: 0 0 auto;
-      font-weight: 600;
+      background: var(--ink);
+      color: #ffffff;
       padding: 8px 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
 
     .status-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
       color: var(--muted);
-      padding: 2px 6px 4px;
-    }
-
-    /* Main Study Card */
-    .card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.04);
-      display: flex;
-      flex-direction: column;
-      transition: border-color 0.2s ease;
-    }
-
-    .color-bar {
-      height: 7px;
-      width: 100%;
-      background: var(--border);
-    }
-
-    /* Target-Specific Themes */
-    .card.target-char { border-color: var(--char-border); }
-    .card.target-char .color-bar { background: var(--char-primary); }
-
-    .card.target-py { border-color: var(--py-border); }
-    .card.target-py .color-bar { background: var(--py-primary); }
-
-    .card.target-en { border-color: var(--en-border); }
-    .card.target-en .color-bar {
-      background: linear-gradient(90deg, var(--en-red) 0%, var(--en-red) 33.3%, #ffffff 33.3%, #ffffff 66.6%, var(--en-blue) 66.6%, var(--en-blue) 100%);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 18px 4px;
-      gap: 10px;
-    }
-
-    .target-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
-      border-radius: 999px;
+      padding: 2px 2px 4px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
 
-    .target-char .target-badge {
-      background: var(--char-soft);
-      color: var(--char-primary);
-      border: 1px solid var(--char-border);
+    /* Museum Placard Card */
+    .placard {
+      background: var(--placard);
+      border: 1.5px solid var(--rule);
+      box-shadow: 4px 4px 0 rgba(20, 20, 19, 0.08);
+      display: flex;
+      flex-direction: column;
     }
 
-    .target-py .target-badge {
-      background: var(--py-soft);
-      color: var(--py-primary);
-      border: 1px solid var(--py-border);
+    .placard-stripe {
+      height: 5px;
+      width: 100%;
+      background: var(--rule);
     }
 
-    .target-en .target-badge {
-      background: linear-gradient(90deg, #fff5f5 0%, #ffffff 50%, #eef5fc 100%);
+    .placard.target-char .placard-stripe { background: var(--char-accent); }
+    .placard.target-py .placard-stripe { background: var(--py-accent); }
+    .placard.target-en .placard-stripe {
+      background: linear-gradient(90deg, var(--en-red) 0%, var(--en-red) 33.3%, #ffffff 33.3%, #ffffff 66.6%, var(--en-blue) 66.6%, var(--en-blue) 100%);
+      border-bottom: 1px solid var(--subtle-rule);
+    }
+
+    .placard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--subtle-rule);
+      gap: 10px;
+    }
+
+    .target-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--rule);
+    }
+
+    .target-char .target-label {
+      color: var(--char-accent);
+      border-color: var(--char-accent);
+      background: var(--char-tint);
+    }
+
+    .target-py .target-label {
+      color: var(--py-accent);
+      border-color: var(--py-accent);
+      background: var(--py-tint);
+    }
+
+    .target-en .target-label {
       color: var(--en-blue);
-      border: 1px solid var(--en-border);
+      border-color: var(--en-blue);
+      background: var(--en-tint);
     }
 
-    .card-level-status {
+    .catalog-meta {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 11.5px;
-      font-weight: 600;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
       color: var(--muted);
     }
 
-    .level-chip {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #f3f1ec;
-      color: var(--text);
-      font-size: 11px;
+    .level-tag {
       font-weight: 700;
-    }
-
-    .box-tally {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
+      color: var(--ink);
     }
 
     .gold-star {
       font-size: 15px;
-      color: #d0cdc6;
+      color: #d4d0c7;
       line-height: 1;
     }
 
     .gold-star.earned {
       color: var(--gold);
-      filter: drop-shadow(0 1px 2px rgba(217, 155, 0, 0.35));
     }
 
-    .card-body {
-      padding: 16px 20px 24px;
+    .placard-body {
+      padding: 24px 20px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 15px;
+      gap: 18px;
     }
 
-    .route-meta {
-      font-size: 12px;
+    .route-caption {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
       color: var(--muted);
-      line-height: 1.4;
+      letter-spacing: 0.03em;
+      line-height: 1.45;
     }
 
     .review-tag {
       display: inline-block;
-      background: #fff9db;
+      background: var(--gold-soft);
       color: #8f6400;
-      border: 1px solid #ffe066;
-      font-size: 10px;
+      border: 1px solid #e6c200;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-left: 5px;
+      padding: 1px 6px;
+      margin-left: 6px;
     }
 
-    .prompt-text {
-      font-size: 34px;
+    .exhibit-prompt {
+      font-size: 46px;
       font-weight: 700;
-      line-height: 1.35;
-      margin: 4px 0;
+      line-height: 1.25;
+      margin: 6px 0 8px;
+      letter-spacing: 0.02em;
       word-break: break-word;
     }
 
-    .prompt-text.medium {
-      font-size: 22px;
+    .exhibit-prompt.medium {
+      font-size: 26px;
+      line-height: 1.35;
     }
 
-    /* Inputs & Buttons */
+    .placard-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--subtle-rule);
+    }
+
+    /* Inputs & Gallery Action Buttons */
     .answer-input {
       width: 100%;
       padding: 14px 16px;
       font-size: 18px;
-      border-radius: 14px;
-      border: 2px solid var(--border);
-      background: #faf9f7;
+      border-radius: 0;
+      border: 1.5px solid var(--rule);
+      background: #faf9f6;
       text-align: center;
-      color: var(--text);
+      color: var(--ink);
       outline: none;
       scroll-margin-top: 90px;
     }
 
-    .target-char .answer-input:focus { border-color: var(--char-primary); background: #fff; }
-    .target-py .answer-input:focus { border-color: var(--py-primary); background: #fff; }
-    .target-en .answer-input:focus { border-color: var(--en-blue); background: #fff; }
+    .target-char .answer-input:focus { border-color: var(--char-accent); background: #ffffff; }
+    .target-py .answer-input:focus { border-color: var(--py-accent); background: #ffffff; }
+    .target-en .answer-input:focus { border-color: var(--en-blue); background: #ffffff; }
 
     .btn-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
-      margin-top: 2px;
     }
 
     button.action {
       flex: 1;
       padding: 13px 16px;
-      border-radius: 14px;
-      border: none;
-      font-size: 15px;
-      font-weight: 600;
+      border-radius: 0;
+      border: 1.5px solid var(--rule);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
     button.secondary {
-      background: #f1efe9;
+      background: #f4f2ed;
       color: var(--muted);
+      border-color: #bcb7ab;
       flex: 0.75;
     }
 
-    .target-char button.primary { background: var(--char-primary); color: #fff; }
-    .target-py button.primary { background: var(--py-primary); color: #fff; }
+    .target-char button.primary {
+      background: var(--char-accent);
+      border-color: var(--char-accent);
+      color: #ffffff;
+    }
+
+    .target-py button.primary {
+      background: var(--py-accent);
+      border-color: var(--py-accent);
+      color: #ffffff;
+    }
+
     .target-en button.primary {
       background: var(--en-blue);
-      color: #fff;
+      border-color: var(--en-blue);
+      color: #ffffff;
       border-bottom: 3px solid var(--en-red);
     }
 
@@ -302,23 +311,26 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .opt-btn {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: #faf9f7;
+      padding: 13px 14px;
+      border-radius: 0;
+      border: 1px solid var(--rule);
+      background: #faf9f6;
       font-size: 16px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--ink);
       cursor: pointer;
       text-align: center;
     }
 
-    .opt-btn:active { transform: scale(0.99); }
+    .opt-btn:active {
+      background: var(--ink);
+      color: #ffffff;
+    }
 
     /* Sentence Chunks */
     .chunk-tray, .chunk-pool {
@@ -329,54 +341,56 @@
       justify-content: center;
       min-height: 46px;
       padding: 10px;
-      border-radius: 14px;
-      border: 1.5px dashed var(--border);
-      background: #faf9f7;
+      border: 1px dashed var(--rule);
+      background: #faf9f6;
     }
 
     .chunk-pool {
       border-style: solid;
+      border-color: var(--subtle-rule);
       background: transparent;
     }
 
     .chunk-chip {
       padding: 8px 13px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
+      border: 1px solid var(--rule);
+      background: #ffffff;
       font-size: 17px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Result & Diagnosis Box */
+    /* Curatorial Note / Feedback Box */
     .feedback-box {
       width: 100%;
-      border-radius: 16px;
-      padding: 14px 16px;
+      border: 1.5px solid var(--rule);
+      padding: 16px;
       text-align: left;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       font-size: 14px;
     }
 
     .feedback-box.correct {
       background: var(--ok-soft);
-      border: 1.5px solid #8ce99a;
+      border-color: var(--ok);
     }
 
     .feedback-box.wrong {
       background: var(--bad-soft);
-      border: 1.5px solid #ffa8a8;
+      border-color: var(--bad);
     }
 
     .fb-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       gap: 8px;
     }
 
@@ -384,48 +398,46 @@
     .fb-header.wrong { color: var(--bad); }
 
     .grad-pill {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border: 1px solid currentColor;
       font-weight: 700;
     }
-    .grad-pill.up { background: #d3f9d8; color: #2b8a3e; }
-    .grad-pill.down { background: #ffe3e3; color: #c92a2a; }
-    .grad-pill.prog { background: #f1f3f5; color: #495057; }
-    .grad-pill.star { background: var(--gold-soft); color: #8f6400; border: 1px solid #ffe066; }
+    .grad-pill.up { color: var(--ok); background: #ffffff; }
+    .grad-pill.down { color: var(--bad); background: #ffffff; }
+    .grad-pill.prog { color: var(--ink); background: #ffffff; }
+    .grad-pill.star { color: #8f6400; background: var(--gold-soft); border-color: #c98a00; }
 
     .reveal-card {
-      background: rgba(255,255,255,0.92);
-      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--subtle-rule);
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
-    .reveal-zh { font-size: 22px; font-weight: 700; }
-    .reveal-py { font-size: 14px; color: var(--py-primary); font-weight: 600; }
-    .reveal-bpmf { font-size: 15px; color: var(--char-primary); font-weight: 700; margin-top: 2px; }
-    .reveal-en { font-size: 14px; color: var(--text); margin-top: 2px; }
+    .reveal-zh { font-size: 24px; font-weight: 700; }
+    .reveal-py { font-size: 14.5px; color: var(--py-accent); font-weight: 600; }
+    .reveal-en { font-size: 14px; color: var(--ink); margin-top: 2px; }
 
     .why-box {
-      background: #fff;
+      background: #ffffff;
       border-left: 3px solid var(--bad);
-      padding: 9px 12px;
-      border-radius: 8px;
+      padding: 10px 12px;
       font-size: 13px;
       line-height: 1.5;
-      color: var(--text);
+      color: var(--ink);
     }
 
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 36px 20px;
+      padding: 40px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     /* Version Footnote */
@@ -433,16 +445,17 @@
       margin-top: auto;
       padding-top: 14px;
       text-align: center;
-      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
       color: var(--muted);
-      letter-spacing: 0.01em;
+      letter-spacing: 0.03em;
     }
 
-    /* Slide-over Drawer */
+    /* Slide-over Archive Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.35);
+      background: rgba(20, 20, 19, 0.45);
       display: none;
       justify-content: center;
       align-items: flex-end;
@@ -455,7 +468,7 @@
       width: 100%;
       max-width: 500px;
       height: 90dvh;
-      border-radius: 24px 24px 0 0;
+      border-top: 2px solid var(--rule);
       padding: 18px 16px 32px;
       overflow-y: auto;
       display: flex;
@@ -470,14 +483,14 @@
       position: sticky;
       top: 0;
       background: var(--bg);
-      padding-bottom: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--subtle-rule);
       z-index: 5;
     }
 
     .section-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      background: var(--placard);
+      border: 1px solid var(--rule);
       padding: 14px;
       display: flex;
       flex-direction: column;
@@ -486,44 +499,47 @@
 
     .section-box h3 {
       margin: 0;
-      font-size: 15px;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     textarea, input[type="text"], input[type="password"] {
       width: 100%;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--rule);
+      border-radius: 0;
       padding: 10px 12px;
       font-size: 14px;
       font-family: inherit;
+      background: #faf9f6;
     }
 
     .small-btn {
       padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #faf9f7;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 0;
+      border: 1px solid var(--rule);
+      background: #faf9f6;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
 
     .small-btn.primary {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
+      background: var(--ink);
+      color: #ffffff;
     }
 
     .small-btn.danger {
-      background: #fff5f5;
+      background: var(--bad-soft);
       color: var(--bad);
-      border-color: #ffa8a8;
+      border-color: var(--bad);
     }
 
     .word-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--placard);
+      border: 1px solid var(--subtle-rule);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -544,15 +560,17 @@
     }
 
     .r-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
       padding: 2px 6px;
-      border-radius: 6px;
-      background: #f1f3f5;
-      color: #495057;
+      border: 1px solid var(--subtle-rule);
+      background: #faf9f6;
+      color: var(--muted);
     }
     .r-tag.done {
-      background: #d3f9d8;
-      color: #2b8a3e;
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
       font-weight: 700;
     }
   </style>
@@ -594,7 +612,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.13 · Uploaded Dec 13, 2026 · 9:41 AM PST
+      Version v6.0 · Museum Label · Uploaded Dec 13, 2026 · 9:52 AM PST
     </footer>
   </div>
 
@@ -603,8 +621,8 @@
     <div class="drawer">
       <div class="drawer-head">
         <div>
-          <strong style="font-size:17px;">Words &amp; Sentences</strong>
-          <div id="drawerStats" style="font-size:12px;color:var(--muted);">0 words · 0 sentences</div>
+          <strong style="font-size:15px;text-transform:uppercase;letter-spacing:0.05em;">Archive &amp; Sentences</strong>
+          <div id="drawerStats" style="font-size:11.5px;color:var(--muted);">0 words · 0 sentences</div>
         </div>
         <button class="pill-btn" id="closeDrawerBtn">Done</button>
       </div>
@@ -670,8 +688,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.13',
-      uploadedAt: 'Dec 13, 2026 · 9:41 AM PST'
+      version: 'v6.0 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 9:52 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -719,129 +737,6 @@
       '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
-
-    const TONE_MARKS_MAP = {
-      'ā': ['a', '1'], 'á': ['a', '2'], 'ǎ': ['a', '3'], 'à': ['a', '4'],
-      'ē': ['e', '1'], 'é': ['e', '2'], 'ě': ['e', '3'], 'è': ['e', '4'],
-      'ī': ['i', '1'], 'í': ['i', '2'], 'ǐ': ['i', '3'], 'ì': ['i', '4'],
-      'ō': ['o', '1'], 'ó': ['o', '2'], 'ǒ': ['o', '3'], 'ò': ['o', '4'],
-      'ū': ['u', '1'], 'ú': ['u', '2'], 'ǔ': ['u', '3'], 'ù': ['u', '4'],
-      'ǖ': ['v', '1'], 'ǘ': ['v', '2'], 'ǚ': ['v', '3'], 'ǜ': ['v', '4']
-    };
-
-    const BPMF_TONE_SYMBOL = {
-      '1': '',
-      '2': 'ˊ',
-      '3': 'ˇ',
-      '4': 'ˋ',
-      '5': '˙'
-    };
-
-    const PINYIN_SYLLABLE_BPMF = {
-      'a': 'ㄚ', 'ai': 'ㄞ', 'an': 'ㄢ', 'ang': 'ㄤ', 'ao': 'ㄠ',
-      'ba': 'ㄅㄚ', 'bai': 'ㄅㄞ', 'ban': 'ㄅㄢ', 'bang': 'ㄅㄤ', 'bao': 'ㄅㄠ', 'bei': 'ㄅㄟ', 'ben': 'ㄅㄣ', 'beng': 'ㄅㄥ', 'bi': 'ㄅㄧ', 'bian': 'ㄅㄧㄢ', 'biao': 'ㄅㄧㄠ', 'bie': 'ㄅㄧㄝ', 'bin': 'ㄅㄧㄣ', 'bing': 'ㄅㄧㄥ', 'bo': 'ㄅㄛ', 'bu': 'ㄅㄨ',
-      'ca': 'ㄘㄚ', 'cai': 'ㄘㄞ', 'can': 'ㄘㄢ', 'cang': 'ㄘㄤ', 'cao': 'ㄘㄠ', 'ce': 'ㄘㄜ', 'cen': 'ㄘㄣ', 'ceng': 'ㄘㄥ', 'cha': 'ㄔㄚ', 'chai': 'ㄔㄞ', 'chan': 'ㄔㄢ', 'chang': 'ㄔㄤ', 'chao': 'ㄔㄠ', 'che': 'ㄔㄜ', 'chen': 'ㄔㄣ', 'cheng': 'ㄔㄥ', 'chi': 'ㄔ', 'chong': 'ㄔㄨㄥ', 'chou': 'ㄔㄡ', 'chu': 'ㄔㄨ', 'chuai': 'ㄔㄨㄞ', 'chuan': 'ㄔㄨㄢ', 'chuang': 'ㄔㄨㄤ', 'chui': 'ㄔㄨㄟ', 'chun': 'ㄔㄨㄣ', 'chuo': 'ㄔㄨㄛ', 'ci': 'ㄘ', 'cong': 'ㄘㄨㄥ', 'cou': 'ㄘㄡ', 'cu': 'ㄘㄨ', 'cuan': 'ㄘㄨㄢ', 'cui': 'ㄘㄨㄟ', 'cun': 'ㄘㄨㄣ', 'cuo': 'ㄘㄨㄛ',
-      'da': 'ㄉㄚ', 'dai': 'ㄉㄞ', 'dan': 'ㄉㄢ', 'dang': 'ㄉㄤ', 'dao': 'ㄉㄠ', 'de': 'ㄉㄜ', 'dei': 'ㄉㄟ', 'deng': 'ㄉㄥ', 'di': 'ㄉㄧ', 'dian': 'ㄉㄧㄢ', 'diao': 'ㄉㄧㄠ', 'die': 'ㄉㄧㄝ', 'ding': 'ㄉㄧㄥ', 'diu': 'ㄉㄧㄡ', 'dong': 'ㄉㄨㄥ', 'dou': 'ㄉㄡ', 'du': 'ㄉㄨ', 'duan': 'ㄉㄨㄢ', 'dui': 'ㄉㄨㄟ', 'dun': 'ㄉㄨㄣ', 'duo': 'ㄉㄨㄛ',
-      'e': 'ㄜ', 'ei': 'ㄟ', 'en': 'ㄣ', 'eng': 'ㄥ', 'er': 'ㄦ',
-      'fa': 'ㄈㄚ', 'fan': 'ㄈㄢ', 'fang': 'ㄈㄤ', 'fei': 'ㄈㄟ', 'fen': 'ㄈㄣ', 'feng': 'ㄈㄥ', 'fo': 'ㄈㄛ', 'fou': 'ㄈㄡ', 'fu': 'ㄈㄨ',
-      'ga': 'ㄍㄚ', 'gai': 'ㄍㄞ', 'gan': 'ㄍㄢ', 'gang': 'ㄍㄤ', 'gao': 'ㄍㄠ', 'ge': 'ㄍㄜ', 'gei': 'ㄍㄟ', 'gen': 'ㄍㄣ', 'geng': 'ㄍㄥ', 'gong': 'ㄍㄨㄥ', 'gou': 'ㄍㄡ', 'gu': 'ㄍㄨ', 'gua': 'ㄍㄨㄚ', 'guai': 'ㄍㄨㄞ', 'guan': 'ㄍㄨㄢ', 'guang': 'ㄍㄨㄤ', 'gui': 'ㄍㄨㄟ', 'gun': 'ㄍㄨㄣ', 'guo': 'ㄍㄨㄛ',
-      'ha': 'ㄏㄚ', 'hai': 'ㄏㄞ', 'han': 'ㄏㄢ', 'hang': 'ㄏㄤ', 'hao': 'ㄏㄠ', 'he': 'ㄏㄜ', 'hei': 'ㄏㄟ', 'hen': 'ㄏㄣ', 'heng': 'ㄏㄥ', 'hong': 'ㄏㄨㄥ', 'hou': 'ㄏㄡ', 'hu': 'ㄏㄨ', 'hua': 'ㄏㄨㄚ', 'huai': 'ㄏㄨㄞ', 'huan': 'ㄏㄨㄢ', 'huang': 'ㄏㄨㄤ', 'hui': 'ㄏㄨㄟ', 'hun': 'ㄏㄨㄣ', 'huo': 'ㄏㄨㄛ',
-      'ji': 'ㄐㄧ', 'jia': 'ㄐㄧㄚ', 'jian': 'ㄐㄧㄢ', 'jiang': 'ㄐㄧㄤ', 'jiao': 'ㄐㄧㄠ', 'jie': 'ㄐㄧㄝ', 'jin': 'ㄐㄧㄣ', 'jing': 'ㄐㄧㄥ', 'jiong': 'ㄐㄩㄥ', 'jiu': 'ㄐㄧㄡ', 'ju': 'ㄐㄩ', 'juan': 'ㄐㄩㄢ', 'jue': 'ㄐㄩㄝ', 'jun': 'ㄐㄩㄣ',
-      'ka': 'ㄎㄚ', 'kai': 'ㄎㄞ', 'kan': 'ㄎㄢ', 'kang': 'ㄎㄤ', 'kao': 'ㄎㄠ', 'ke': 'ㄎㄜ', 'ken': 'ㄎㄣ', 'keng': 'ㄎㄥ', 'kong': 'ㄎㄨㄥ', 'kou': 'ㄎㄡ', 'ku': 'ㄎㄨ', 'kua': 'ㄎㄨㄚ', 'kuai': 'ㄎㄨㄞ', 'kuan': 'ㄎㄨㄢ', 'kuang': 'ㄎㄨㄤ', 'kui': 'ㄎㄨㄟ', 'kun': 'ㄎㄨㄣ', 'kuo': 'ㄎㄨㄛ',
-      'la': 'ㄌㄚ', 'lai': 'ㄌㄞ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'lao': 'ㄌㄠ', 'le': 'ㄌㄜ', 'lei': 'ㄌㄟ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lian': 'ㄌㄧㄢ', 'liang': 'ㄌㄧㄤ', 'liao': 'ㄌㄧㄠ', 'lie': 'ㄌㄧㄝ', 'lin': 'ㄌㄧㄣ', 'ling': 'ㄌㄧㄥ', 'liu': 'ㄌㄧㄡ', 'long': 'ㄌㄨㄥ', 'lou': 'ㄌㄡ', 'lu': 'ㄌㄨ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'luo': 'ㄌㄨㄛ', 'lv': 'ㄌㄩ', 'lve': 'ㄌㄩㄝ',
-      'ma': 'ㄇㄚ', 'mai': 'ㄇㄞ', 'man': 'ㄇㄢ', 'mang': 'ㄇㄤ', 'mao': 'ㄇㄠ', 'me': 'ㄇㄜ', 'mei': 'ㄇㄟ', 'men': 'ㄇㄣ', 'meng': 'ㄇㄥ', 'mi': 'ㄇㄧ', 'mian': 'ㄇㄧㄢ', 'miao': 'ㄇㄧㄠ', 'mie': 'ㄇㄧㄝ', 'min': 'ㄇㄧㄣ', 'ming': 'ㄇㄧㄥ', 'miu': 'ㄇㄧㄡ', 'mo': 'ㄇㄛ', 'mou': 'ㄇㄡ', 'mu': 'ㄇㄨ',
-      'na': 'ㄋㄚ', 'nai': 'ㄋㄞ', 'nan': 'ㄋㄢ', 'nang': 'ㄋㄤ', 'nao': 'ㄋㄠ', 'ne': 'ㄋㄜ', 'nei': 'ㄋㄟ', 'nen': 'ㄋㄣ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nian': 'ㄋㄧㄢ', 'niang': 'ㄋㄧㄤ', 'niao': 'ㄋㄧㄠ', 'nie': 'ㄋㄧㄝ', 'nin': 'ㄋㄧㄣ', 'ning': 'ㄋㄧㄥ', 'niu': 'ㄋㄧㄡ', 'nong': 'ㄋㄨㄥ', 'nou': 'ㄋㄡ', 'nu': 'ㄋㄨ', 'nuan': 'ㄋㄨㄢ', 'nuo': 'ㄋㄨㄛ', 'nv': 'ㄋㄩ', 'nve': 'ㄋㄩㄝ',
-      'o': 'ㄛ', 'ou': 'ㄡ',
-      'pa': 'ㄆㄚ', 'pai': 'ㄆㄞ', 'pan': 'ㄆㄢ', 'pang': 'ㄆㄤ', 'pao': 'ㄆㄠ', 'pei': 'ㄆㄟ', 'pen': 'ㄆㄣ', 'peng': 'ㄆㄥ', 'pi': 'ㄆㄧ', 'pian': 'ㄆㄧㄢ', 'piao': 'ㄆㄧㄠ', 'pie': 'ㄆㄧㄝ', 'pin': 'ㄆㄧㄣ', 'ping': 'ㄆㄧㄥ', 'po': 'ㄆㄛ', 'pou': 'ㄆㄡ', 'pu': 'ㄆㄨ',
-      'qi': 'ㄑㄧ', 'qia': 'ㄑㄧㄚ', 'qian': 'ㄑㄧㄢ', 'qiang': 'ㄑㄧㄤ', 'qiao': 'ㄑㄧㄠ', 'qie': 'ㄑㄧㄝ', 'qin': 'ㄑㄧㄣ', 'qing': 'ㄑㄧㄥ', 'qiong': 'ㄑㄩㄥ', 'qiu': 'ㄑㄧㄡ', 'qu': 'ㄑㄩ', 'quan': 'ㄑㄩㄢ', 'que': 'ㄑㄩㄝ', 'qun': 'ㄑㄩㄣ',
-      'ran': 'ㄖㄢ', 'rang': 'ㄖㄤ', 'rao': 'ㄖㄠ', 're': 'ㄖㄜ', 'ren': 'ㄖㄣ', 'reng': 'ㄖㄥ', 'ri': 'ㄖ', 'rong': 'ㄖㄨㄥ', 'rou': 'ㄖㄡ', 'ru': 'ㄖㄨ', 'ruan': 'ㄖㄨㄢ', 'rui': 'ㄖㄨㄟ', 'run': 'ㄖㄨㄣ', 'ruo': 'ㄖㄨㄛ',
-      'sa': 'ㄙㄚ', 'sai': 'ㄙㄞ', 'san': 'ㄙㄢ', 'sang': 'ㄙㄤ', 'sao': 'ㄙㄠ', 'se': 'ㄙㄜ', 'sen': 'ㄙㄣ', 'seng': 'ㄙㄥ', 'sha': 'ㄕㄚ', 'shai': 'ㄕㄞ', 'shan': 'ㄕㄢ', 'shang': 'ㄕㄤ', 'shao': 'ㄕㄠ', 'she': 'ㄕㄜ', 'shei': 'ㄕㄟ', 'shen': 'ㄕㄣ', 'sheng': 'ㄕㄥ', 'shi': 'ㄕ', 'shou': 'ㄕㄡ', 'shu': 'ㄕㄨ', 'shua': 'ㄕㄨㄚ', 'shuai': 'ㄕㄨㄞ', 'shuan': 'ㄕㄨㄢ', 'shuang': 'ㄕㄨㄤ', 'shui': 'ㄕㄨㄟ', 'shun': 'ㄕㄨㄣ', 'shuo': 'ㄕㄨㄛ', 'si': 'ㄙ', 'song': 'ㄙㄨㄥ', 'sou': 'ㄙㄡ', 'su': 'ㄙㄨ', 'suan': 'ㄙㄨㄢ', 'sui': 'ㄙㄨㄟ', 'sun': 'ㄙㄨㄣ', 'suo': 'ㄙㄨㄛ',
-      'ta': 'ㄊㄚ', 'tai': 'ㄊㄞ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'tao': 'ㄊㄠ', 'te': 'ㄊㄜ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tian': 'ㄊㄧㄢ', 'tiao': 'ㄊㄧㄠ', 'tie': 'ㄊㄧㄝ', 'ting': 'ㄊㄧㄥ', 'tong': 'ㄊㄨㄥ', 'tou': 'ㄊㄡ', 'tu': 'ㄊㄨ', 'tuan': 'ㄊㄨㄢ', 'tui': 'ㄊㄨㄟ', 'tun': 'ㄊㄨㄣ', 'tuo': 'ㄊㄨㄛ',
-      'wa': 'ㄨㄚ', 'wai': 'ㄨㄞ', 'wan': 'ㄨㄢ', 'wang': 'ㄨㄤ', 'wei': 'ㄨㄟ', 'wen': 'ㄨㄣ', 'weng': 'ㄨㄥ', 'wo': 'ㄨㄛ', 'wu': 'ㄨ',
-      'xi': 'ㄒㄧ', 'xia': 'ㄒㄧㄚ', 'xian': 'ㄒㄧㄢ', 'xiang': 'ㄒㄧㄤ', 'xiao': 'ㄒㄧㄠ', 'xie': 'ㄒㄧㄝ', 'xin': 'ㄒㄧㄣ', 'xing': 'ㄒㄧㄥ', 'xiong': 'ㄒㄩㄥ', 'xiu': 'ㄒㄧㄡ', 'xu': 'ㄒㄩ', 'xuan': 'ㄒㄩㄢ', 'xue': 'ㄒㄩㄝ', 'xun': 'ㄒㄩㄣ',
-      'ya': 'ㄧㄚ', 'yan': 'ㄧㄢ', 'yang': 'ㄧㄤ', 'yao': 'ㄧㄠ', 'ye': 'ㄧㄝ', 'yi': 'ㄧ', 'yin': 'ㄧㄣ', 'ying': 'ㄧㄥ', 'yo': 'ㄧㄛ', 'yong': 'ㄩㄥ', 'you': 'ㄧㄡ', 'yu': 'ㄩ', 'yuan': 'ㄩㄢ', 'yue': 'ㄩㄝ', 'yun': 'ㄩㄣ',
-      'za': 'ㄗㄚ', 'zai': 'ㄗㄞ', 'zan': 'ㄗㄢ', 'zang': 'ㄗㄤ', 'zao': 'ㄗㄠ', 'ze': 'ㄗㄜ', 'zei': 'ㄗㄟ', 'zen': 'ㄗㄣ', 'zeng': 'ㄗㄥ', 'zha': 'ㄓㄚ', 'zhai': 'ㄓㄞ', 'zhan': 'ㄓㄢ', 'zhang': 'ㄓㄤ', 'zhao': 'ㄓㄠ', 'zhe': 'ㄓㄜ', 'zhei': 'ㄓㄟ', 'zhen': 'ㄓㄣ', 'zheng': 'ㄓㄥ', 'zhi': 'ㄓ', 'zhong': 'ㄓㄨㄥ', 'zhou': 'ㄓㄡ', 'zhu': 'ㄓㄨ', 'zhua': 'ㄓㄨㄚ', 'zhuai': 'ㄓㄨㄞ', 'zhuan': 'ㄓㄨㄢ', 'zhuang': 'ㄓㄨㄤ', 'zhui': 'ㄓㄨㄟ', 'zhun': 'ㄓㄨㄣ', 'zhuo': 'ㄓㄨㄛ',
-      'zi': 'ㄗ', 'zong': 'ㄗㄨㄥ', 'zou': 'ㄗㄡ', 'zu': 'ㄗㄨ', 'zuan': 'ㄗㄨㄢ', 'zui': 'ㄗㄨㄟ', 'zun': 'ㄗㄨㄣ', 'zuo': 'ㄗㄨㄛ'
-    };
-
-    function splitSyllableTone(rawSyl) {
-      let s = String(rawSyl || '').toLowerCase().replace(/ü/g, 'v').replace(/[^a-zv1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, '');
-      if (!s) return null;
-
-      let tone = '5';
-      let plain = '';
-      for (const ch of s) {
-        if (TONE_MARKS_MAP[ch]) {
-          plain += TONE_MARKS_MAP[ch][0];
-          tone = TONE_MARKS_MAP[ch][1];
-        } else if (/[1-5]/.test(ch)) {
-          tone = ch;
-        } else {
-          plain += ch;
-        }
-      }
-      return { plain, tone };
-    }
-
-    function segmentPinyinStream(inputStr) {
-      const cleaned = String(inputStr || '')
-        .toLowerCase()
-        .replace(/ü/g, 'v')
-        .replace(/[^a-zv1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g, ' ');
-
-      const pieces = cleaned.split(/[\s']+/).filter(Boolean);
-      const syllables = [];
-
-      pieces.forEach(piece => {
-        const parsed = splitSyllableTone(piece);
-        if (!parsed) return;
-        const { plain, tone } = parsed;
-
-        if (PINYIN_SYLLABLE_BPMF[plain]) {
-          syllables.push({ plain, tone });
-          return;
-        }
-
-        const keysByLen = Object.keys(PINYIN_SYLLABLE_BPMF).sort((a, b) => b.length - a.length);
-        let i = 0;
-        const found = [];
-        while (i < plain.length) {
-          let matched = '';
-          for (const k of keysByLen) {
-            if (plain.startsWith(k, i)) {
-              matched = k;
-              break;
-            }
-          }
-          if (matched) {
-            found.push(matched);
-            i += matched.length;
-          } else {
-            found.push(plain[i]);
-            i++;
-          }
-        }
-
-        found.forEach((syl, idx) => {
-          const sylTone = idx === found.length - 1 ? tone : '1';
-          syllables.push({ plain: syl, tone: sylTone });
-        });
-      });
-
-      return syllables;
-    }
-
-    function pinyinToZhuyin(pyText) {
-      const syllables = segmentPinyinStream(pyText);
-      const out = [];
-      syllables.forEach(({ plain, tone }) => {
-        const bpmfBase = PINYIN_SYLLABLE_BPMF[plain];
-        if (!bpmfBase) return;
-        const toneMark = BPMF_TONE_SYMBOL[tone] || '';
-        out.push(`${bpmfBase}${toneMark}`);
-      });
-      return out.join(' ');
-    }
 
     function clampLevel(val) {
       if (typeof val !== 'number' || Number.isNaN(val)) return 0;
@@ -1042,7 +937,9 @@
         return;
       }
 
-      const word = ensureWordTracking(pool[Math.floor(Math.random() * pool.length)]);
+      const idxInAll = Math.floor(Math.random() * pool.length);
+      const word = ensureWordTracking(pool[idxInAll]);
+      const catalogIndex = Math.max(1, state.words.indexOf(word) + 1);
       let routeObj;
 
       if (mode === 'tone') {
@@ -1072,6 +969,7 @@
         type: 'word',
         mode,
         word,
+        catalogIndex,
         route: routeObj,
         boxLvl,
         isSpacedReview,
@@ -1121,17 +1019,17 @@
       if (!currentCard || currentCard.type === 'empty_words') {
         const hasAny = state.words.length > 0;
         stage.innerHTML = `
-          <div class="card">
-            <div class="color-bar"></div>
+          <div class="placard">
+            <div class="placard-stripe"></div>
             <div class="empty-state">
-              <div style="font-size:20px;font-weight:700;">${hasAny ? 'All Caught Up!' : 'Your Word List Is Empty'}</div>
-              <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">${hasAny ? 'All Caught Up' : 'Collection Empty'}</div>
+              <div style="font-size:13.5px;color:var(--muted);max-width:300px;line-height:1.5;">
                 ${hasAny
-                  ? 'Every word in this filter has reached Level 3 across all 24 route-and-mode combinations.'
-                  : 'Tap <strong>Words</strong> above to paste your vocabulary list and start practicing.'}
+                  ? 'Every entry in this view has reached Level 3 across all 24 route-and-mode combinations.'
+                  : 'Tap <strong>Words</strong> above to import your Traditional Mandarin vocabulary list.'}
               </div>
-              <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">
-                ${hasAny ? 'Manage Words' : 'Import Words'}
+              <button class="pill-btn right" onclick="openDrawer()">
+                ${hasAny ? 'Manage Archive' : 'Import Words'}
               </button>
             </div>
           </div>
@@ -1141,14 +1039,14 @@
 
       if (currentCard.type === 'empty_sentences') {
         stage.innerHTML = `
-          <div class="card">
-            <div class="color-bar"></div>
+          <div class="placard">
+            <div class="placard-stripe"></div>
             <div class="empty-state">
-              <div style="font-size:20px;font-weight:700;">No Sentences Yet</div>
-              <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
-                Add your own sentences or generate sentences locked strictly to your saved vocabulary.
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">No Sentences Yet</div>
+              <div style="font-size:13.5px;color:var(--muted);max-width:300px;line-height:1.5;">
+                Add sentences or build combinations locked strictly to your saved vocabulary.
               </div>
-              <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">Add Sentences</button>
+              <button class="pill-btn right" onclick="openDrawer()">Add Sentences</button>
             </div>
           </div>
         `;
@@ -1160,10 +1058,10 @@
         return;
       }
 
-      const { word, route, mode, boxLvl, isSpacedReview, options } = currentCard;
+      const { word, catalogIndex, route, mode, boxLvl, isSpacedReview, options } = currentCard;
       const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
       const targetLabel = route.target === 'char' ? 'TARGET: CHARACTERS' :
-                          route.target === 'py'   ? 'TARGET: PINYIN (TONES)' :
+                          route.target === 'py'   ? 'TARGET: PINYIN' :
                                                     'TARGET: ENGLISH';
 
       const promptVal = route.promptType === 'char' ? word.zh :
@@ -1172,8 +1070,9 @@
       const completedBoxes = countCompletedBoxes(word);
       const starred = hasGoldStar(word);
       const modeShort = MODES_META.find(m => m.id === mode)?.label || mode;
+      const catNo = String(catalogIndex).padStart(3, '0');
 
-      const placeholder = route.target === 'char' ? 'Type Traditional 漢字 or 注音…' :
+      const placeholder = route.target === 'char' ? 'Type Traditional 漢字…' :
                           route.target === 'py'   ? 'Type Pinyin with tone marks…' :
                                                     'Type English meaning…';
 
@@ -1186,13 +1085,13 @@
                 <button class="opt-btn" onclick="submitChoice('${escapeAttr(String(opt.id))}')">${escapeHtml(opt.label)}</button>
               `).join('')}
             </div>
-            <button class="action secondary" style="width:100%;" onclick="revealUnknown()">I Don't Know / Reveal</button>
+            <button class="action secondary" style="width:100%;" onclick="revealUnknown()">Reveal</button>
           `;
         } else {
           inputHtml = `
             <input id="freeAnswerInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}" />
             <div class="btn-row">
-              <button class="action secondary" onclick="revealUnknown()">Don't Know</button>
+              <button class="action secondary" onclick="revealUnknown()">Reveal</button>
               <button class="action primary" onclick="submitFreeAnswer()">Check</button>
             </div>
           `;
@@ -1200,22 +1099,23 @@
       }
 
       stage.innerHTML = `
-        <div class="card ${targetClass}">
-          <div class="color-bar"></div>
-          <div class="card-head">
-            <span class="target-badge">${targetLabel}</span>
-            <div class="card-level-status">
-              <span class="level-chip" title="This box (${escapeAttr(route.label)} · ${escapeAttr(modeShort)})">${LEVEL_LABELS[boxLvl]}</span>
-              <span class="box-tally" title="Boxes at Level 3 out of 24">${completedBoxes}/${TOTAL_BOXES}</span>
-              <span class="gold-star ${starred ? 'earned' : ''}" title="${starred ? 'Mastered across all 24 combinations ★' : 'Reach Level 3 on all 24 combinations (72 engagements) for ★'}">★</span>
+        <div class="placard ${targetClass}">
+          <div class="placard-stripe"></div>
+          <div class="placard-header">
+            <span class="target-label">${targetLabel}</span>
+            <div class="catalog-meta">
+              <span class="level-tag">${LEVEL_LABELS[boxLvl]}</span>
+              <span>${completedBoxes}/${TOTAL_BOXES}</span>
+              <span class="gold-star ${starred ? 'earned' : ''}">★</span>
             </div>
           </div>
-          <div class="card-body">
-            <div class="route-meta">
-              Box: <strong>${route.label} · ${escapeHtml(modeShort)}</strong>${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
-              ${isSpacedReview ? `<span class="review-tag">SPACED REVIEW</span>` : ''}
+          <div class="placard-body">
+            <div class="route-caption">
+              NO. ${catNo} · <strong>${route.label} · ${escapeHtml(modeShort)}</strong>${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
+              ${isSpacedReview ? `<span class="review-tag">REVIEW</span>` : ''}
             </div>
-            <div class="prompt-text ${promptVal.length > 16 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
+            <div class="exhibit-prompt ${promptVal.length > 14 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
+            <div class="placard-divider"></div>
             ${inputHtml}
             <div id="feedbackSlot" style="width:100%;"></div>
           </div>
@@ -1235,33 +1135,33 @@
       const { sentence, dir, stage: sStage } = currentCard;
       const isEnToZh = dir === 'en_to_zh';
       const targetClass = isEnToZh ? 'target-char' : 'target-en';
-      const targetLabel = isEnToZh ? 'TARGET: CHARACTERS (SENTENCE)' : 'TARGET: ENGLISH (SENTENCE)';
+      const targetLabel = isEnToZh ? 'TARGET: CHARACTERS' : 'TARGET: ENGLISH';
       const promptText = isEnToZh ? sentence.en : sentence.zh;
 
       let bodyHtml = '';
       if (!answered) {
         if (isEnToZh && sStage === 1) {
           bodyHtml = `
-            <div style="font-size:12px;color:var(--muted);">Stage 1 · Tap chunks in natural Taiwan Mandarin word order</div>
+            <div class="route-caption">Stage 1 · Arrange chunks in natural Taiwan Mandarin order</div>
             <div class="chunk-tray">
               ${selectedChunks.length
                 ? selectedChunks.map((c, idx) => `<button class="chunk-chip" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('')
-                : '<span style="font-size:13px;color:#aaa;">Tap blocks below…</span>'}
+                : '<span style="font-size:12.5px;color:var(--muted);">Tap blocks below…</span>'}
             </div>
             <div class="chunk-pool">
               ${poolChunks.map((c, idx) => `<button class="chunk-chip" onclick="pickChunk(${idx})">${escapeHtml(c)}</button>`).join('')}
             </div>
             <div class="btn-row">
-              <button class="action secondary" onclick="revealSentence()">Don't Know</button>
-              <button class="action primary" onclick="submitSentenceChunks()">Check Order</button>
+              <button class="action secondary" onclick="revealSentence()">Reveal</button>
+              <button class="action primary" onclick="submitSentenceChunks()">Check</button>
             </div>
           `;
         } else {
           bodyHtml = `
-            <div style="font-size:12px;color:var(--muted);">${isEnToZh ? 'Stage 2 · Full Write-In' : 'Translate into English'}</div>
+            <div class="route-caption">${isEnToZh ? 'Stage 2 · Full Write-In' : 'Translate into English'}</div>
             <input id="sentenceFreeInput" class="answer-input" type="text" placeholder="${isEnToZh ? 'Type Traditional Chinese sentence…' : 'Type English meaning…'}" />
             <div class="btn-row">
-              <button class="action secondary" onclick="revealSentence()">Don't Know</button>
+              <button class="action secondary" onclick="revealSentence()">Reveal</button>
               <button class="action primary" onclick="submitSentenceFree()">Check</button>
             </div>
           `;
@@ -1269,14 +1169,17 @@
       }
 
       stage.innerHTML = `
-        <div class="card ${targetClass}">
-          <div class="color-bar"></div>
-          <div class="card-head">
-            <span class="target-badge">${targetLabel}</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:600;">Streak ${sentence.chunkStreak || 0}/2</span>
+        <div class="placard ${targetClass}">
+          <div class="placard-stripe"></div>
+          <div class="placard-header">
+            <span class="target-label">${targetLabel}</span>
+            <div class="catalog-meta">
+              <span class="level-tag">STREAK ${sentence.chunkStreak || 0}/2</span>
+            </div>
           </div>
-          <div class="card-body">
-            <div class="prompt-text medium">${escapeHtml(promptText)}</div>
+          <div class="placard-body">
+            <div class="exhibit-prompt medium">${escapeHtml(promptText)}</div>
+            <div class="placard-divider"></div>
             ${bodyHtml}
             <div id="feedbackSlot" style="width:100%;"></div>
           </div>
@@ -1355,18 +1258,18 @@
         if (isSpacedReview) {
           rEntry.intervalIdx = Math.min((rEntry.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1);
           rEntry.nextReview = Date.now() + INTERVAL_DAYS[rEntry.intervalIdx] * DAY_MS;
-          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT ${INTERVAL_DAYS[rEntry.intervalIdx]}D)</span>`;
+          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (${INTERVAL_DAYS[rEntry.intervalIdx]}D)</span>`;
         } else if (nextBoxLvl === 3) {
           rEntry.intervalIdx = 0;
           rEntry.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
-          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT 3D)</span>`;
+          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (3D)</span>`;
         } else {
           statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextBoxLvl])}</span>`;
         }
 
         if (hasGoldStar(word)) {
           justEarnedStar = true;
-          statusBadge += ` <span class="grad-pill star">★ 24/24 MASTERY</span>`;
+          statusBadge += ` <span class="grad-pill star">★ 24/24</span>`;
         }
       } else {
         const wasKnowledge = prevBoxLvl >= 3;
@@ -1375,56 +1278,51 @@
         rEntry.intervalIdx = 0;
         rEntry.nextReview = 0;
         statusBadge = wasKnowledge
-          ? `<span class="grad-pill down">BOX RESET TO 0 · NEW ↓</span>`
+          ? `<span class="grad-pill down">RESET · 0 · NEW</span>`
           : `<span class="grad-pill prog">0 · NEW</span>`;
       }
 
       saveState();
       renderCard();
 
-      const bpmf = pinyinToZhuyin(word.py);
-      const showZhuyinHelp = !isCorrect || route.target === 'char' || route.target === 'py';
-      const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route, bpmf);
+      const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
           <div class="fb-header ${isCorrect ? 'correct' : 'wrong'}">
-            <span>${isCorrect ? (justEarnedStar ? '★ Mastered!' : 'Correct') : 'Not Quite'}</span>
+            <span>${isCorrect ? (justEarnedStar ? '★ Mastered' : 'Verified') : 'Review'}</span>
             <span>${statusBadge}</span>
           </div>
           <div class="reveal-card">
             <div class="reveal-zh">${escapeHtml(word.zh)}</div>
             <div class="reveal-py">${escapeHtml(word.py)}</div>
-            ${showZhuyinHelp && bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
-          ${whyText ? `<div class="why-box"><strong>Why &amp; How to Type:</strong> ${whyText}</div>` : ''}
-          <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next ➔</button>
+          ${whyText ? `<div class="why-box"><strong>Note:</strong> ${whyText}</div>` : ''}
+          <button class="action primary" style="width:100%;" onclick="pickNextCard()">Next ➔</button>
         </div>
       `;
     }
 
-    function diagnoseWordError(userVal, word, route, bpmf) {
-      const bpmfTip = bpmf ? ` Type <strong>${escapeHtml(bpmf)}</strong> to bring up <strong>${escapeHtml(word.zh)}</strong>.` : '';
-
+    function diagnoseWordError(userVal, word, route) {
       if (!userVal || userVal === '(Revealed)') {
         if (route.target === 'char') {
           const hint = [...word.zh].map(ch => LOOKALIKES[ch] ? `Watch out: <strong>${ch}</strong> looks like ${LOOKALIKES[ch]}.` : '').filter(Boolean).join(' ');
-          return `${hint}${bpmfTip}`.trim() || `Focus on <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}).`;
+          return hint || `Focus on <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}).`;
         }
         if (route.target === 'py') {
-          return `Check the tone contour in <strong>${escapeHtml(word.py)}</strong>${bpmf ? ` (<strong>${escapeHtml(bpmf)}</strong>)` : ''}.`;
+          return `Check the tone contour in <strong>${escapeHtml(word.py)}</strong>.`;
         }
-        return `Connect <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) to “${escapeHtml(word.en)}”.${bpmfTip}`;
+        return `Connect <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) to “${escapeHtml(word.en)}”.`;
       }
 
       if (route.target === 'py') {
         const uBase = stripTones(userVal).replace(/\s+/g, '').toLowerCase();
         const tBase = stripTones(word.py).replace(/\s+/g, '').toLowerCase();
         if (uBase === tBase) {
-          return `Your syllables (<strong>${escapeHtml(uBase)}</strong>) match, but the tone marks differed—expected <strong>${escapeHtml(word.py)}</strong>${bpmf ? ` (<strong>${escapeHtml(bpmf)}</strong>)` : ''}.`;
+          return `Your syllables (<strong>${escapeHtml(uBase)}</strong>) match, but the tone marks differed—expected <strong>${escapeHtml(word.py)}</strong>.`;
         }
-        return `You picked/entered <strong>${escapeHtml(userVal)}</strong>; expected <strong>${escapeHtml(word.py)}</strong>${bpmf ? ` (<strong>${escapeHtml(bpmf)}</strong>)` : ''}.`;
+        return `You entered <strong>${escapeHtml(userVal)}</strong>; expected <strong>${escapeHtml(word.py)}</strong>.`;
       }
 
       if (route.target === 'char') {
@@ -1432,13 +1330,12 @@
         for (const ch of userVal) {
           if (LOOKALIKES[ch]) notes.push(`<strong>${ch}</strong> is easily confused with ${LOOKALIKES[ch]}.`);
         }
-        const baseMsg = notes.length
+        return notes.length
           ? notes.join(' ')
-          : `You picked/wrote <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
-        return `${baseMsg}${bpmfTip}`;
+          : `You entered <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
       }
 
-      return `You picked/answered “${escapeHtml(userVal)}”; the core meaning here is <strong>${escapeHtml(word.en)}</strong>.${bpmfTip}`;
+      return `You answered “${escapeHtml(userVal)}”; the meaning here is <strong>${escapeHtml(word.en)}</strong>.`;
     }
 
     window.submitSentenceChunks = function() {
@@ -1490,7 +1387,6 @@
       saveState();
       renderCard();
 
-      const bpmf = pinyinToZhuyin(sentence.py);
       const whyText = isCorrect ? '' : (
         dir === 'en_to_zh'
           ? `Check Mandarin word order: <strong>Subject → Time → Place → Verb + Object</strong>. Expected: <strong>${escapeHtml(sentence.zh)}</strong>.`
@@ -1501,17 +1397,16 @@
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
           <div class="fb-header ${isCorrect ? 'correct' : 'wrong'}">
-            <span>${isCorrect ? 'Natural & Accurate' : 'Review Structure'}</span>
+            <span>${isCorrect ? 'Verified' : 'Review Structure'}</span>
             <span class="grad-pill ${isCorrect ? 'up' : 'prog'}">STREAK ${sentence.chunkStreak}/2</span>
           </div>
           <div class="reveal-card">
-            <div class="reveal-zh" style="font-size:18px;">${escapeHtml(sentence.zh)}</div>
+            <div class="reveal-zh" style="font-size:19px;">${escapeHtml(sentence.zh)}</div>
             <div class="reveal-py">${escapeHtml(sentence.py)}</div>
-            ${!isCorrect && bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
             <div class="reveal-en">${escapeHtml(sentence.en)}</div>
           </div>
-          ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
-          <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next Sentence ➔</button>
+          ${whyText ? `<div class="why-box"><strong>Note:</strong> ${whyText}</div>` : ''}
+          <button class="action primary" style="width:100%;" onclick="pickNextCard()">Next Sentence ➔</button>
         </div>
       `;
     }
@@ -1758,9 +1653,8 @@
                 <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
                 <span class="gold-star ${starred ? 'earned' : ''}" style="margin-left:4px;">★</span>
                 <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} boxes · ${engagements}/72</span>
-                <span style="color:var(--py-primary);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
-                <span style="color:var(--char-primary);font-size:12px;font-weight:700;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span>
-                <div style="font-size:13px;color:var(--text);">${escapeHtml(w.en)}</div>
+                <span style="color:var(--py-accent);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
+                <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
                 <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(w.theme || 'General')}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
