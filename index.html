@@ -69,16 +69,16 @@
 
     .subbar {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       width: 100%;
     }
 
     .subbar label {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--muted);
       white-space: nowrap;
@@ -285,8 +285,8 @@
     }
 
     .exhibit-prompt.medium {
-      font-size: 26px;
-      line-height: 1.35;
+      font-size: 24px;
+      line-height: 1.38;
     }
 
     .placard-divider {
@@ -409,6 +409,11 @@
       font-size: 17px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .chunk-chip.py-chip {
+      font-size: 14.5px;
+      color: var(--py-accent);
     }
 
     /* Curatorial Note / Feedback Box */
@@ -627,6 +632,15 @@
       color: var(--ok);
       font-weight: 700;
     }
+
+    .tier-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      padding: 4px 8px;
+      background: #faf9f6;
+      border: 1px solid var(--subtle-rule);
+      color: var(--ink);
+    }
   </style>
 </head>
 <body>
@@ -666,6 +680,12 @@
         <option value="py_to_en">Pinyin → EN</option>
         <option value="en_to_py">EN → Pinyin</option>
       </select>
+
+      <select id="sentenceFormatSelect" aria-label="Sentence practice style" style="display:none;max-width:118px;">
+        <option value="blocks">Blocks</option>
+        <option value="type">Type</option>
+        <option value="auto">Auto</option>
+      </select>
     </div>
 
     <div class="status-strip">
@@ -686,7 +706,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.9 · Museum Label · Uploaded Dec 13, 2026 · 12:28 PM PST
+      Version v7.0 · Museum Label · Uploaded Dec 13, 2026 · 12:53 PM PST
     </footer>
   </div>
 
@@ -707,7 +727,7 @@
         <div style="font-size:12px;color:var(--muted);">
           Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
         </div>
-        <textarea id="bulkWordInput" rows="5" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
+        <textarea id="bulkWordInput" rows="4" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
           <button class="small-btn" id="resetProgressBtn">Reset Progress</button>
@@ -716,23 +736,30 @@
         <div id="importMsg" style="font-size:12px;color:var(--ok);"></div>
       </div>
 
-      <!-- Sentences & Mastery-Synced Generator -->
+      <!-- Sentences & Cumulative Mastery-Scaled Repository -->
       <div class="section-box">
-        <h3>Sentences (Synced to Reviewed &amp; Working Words)</h3>
+        <h3>Sentence Repository (Scales With Your Mastery)</h3>
+        <div id="masteryTierBanner" class="tier-badge">
+          Active pool: 0 words · Tier 1 (Starter Phrases)
+        </div>
         <div style="font-size:12px;color:var(--muted);">
-          Only uses words you have reviewed or are actively working on—never unseen words.
+          Each press appends <strong>+10 new sentences</strong> to your permanent repository, locked strictly to your reviewed words and growing in complexity as your mastery climbs.
         </div>
-        <textarea id="bulkSentenceInput" rows="3" placeholder="我喜歡喝咖啡。 | Wǒ xǐhuān hē kāfēi. | I like to drink coffee."></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="small-btn primary" id="importSentencesBtn">Add Sentences</button>
-          <button class="small-btn" id="genLocalSentencesBtn">Build From Active Words</button>
-          <button class="small-btn danger" id="clearSentencesBtn">Clear Sentences</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="small-btn primary" id="genAiSentencesBtn" style="flex:1;">+ Add 10 Mastery-Scaled Sentences</button>
+            <button class="small-btn" id="genLocalSentencesBtn">+ Starter Pack</button>
+          </div>
         </div>
-        <details style="font-size:12px;color:var(--muted);margin-top:4px;" open>
-          <summary style="cursor:pointer;">Gemini AI Sentence Generator (Strict Active Vocab Lock)</summary>
+        <details style="font-size:12px;color:var(--muted);margin-top:2px;">
+          <summary style="cursor:pointer;">Manual Paste or Clear Sentence Repository (<span id="repoCountInline">0</span> saved)</summary>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
-            <button class="small-btn primary" id="genAiSentencesBtn">Generate 5 Active-Vocab Sentences</button>
+            <textarea id="bulkSentenceInput" rows="3" placeholder="我喜歡喝咖啡。 | Wǒ xǐhuān hē kāfēi. | I like to drink coffee."></textarea>
+            <div style="display:flex;gap:8px;">
+              <button class="small-btn primary" id="importSentencesBtn" style="flex:1;">Add Pasted Sentences</button>
+              <button class="small-btn danger" id="clearSentencesBtn">Clear All</button>
+            </div>
           </div>
         </details>
         <div id="sentenceMsg" style="font-size:12px;color:var(--ok);line-height:1.45;"></div>
@@ -765,8 +792,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.9 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 12:28 PM PST'
+      version: 'v7.0 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 12:53 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -935,6 +962,38 @@
         .sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
     }
 
+    function getMasteryTierInfo() {
+      const active = getActiveSentenceWords();
+      const strongWords = active.filter(w => countCorrectEngagements(w) >= 3);
+      const knowledgeWords = active.filter(w => countCompletedBoxes(w) >= 1);
+
+      if (knowledgeWords.length >= 25 || strongWords.length >= 60) {
+        return {
+          tier: 3,
+          label: 'Tier 3 · Connected & Multi-Clause (8–14 chars)',
+          lengthGuide: '8 to 14 characters each, linking two clauses with natural connectors (因為, 所以, 可是, 的時候, 然後, 如果) when available in the allowed set',
+          active,
+          strongWords
+        };
+      }
+      if (strongWords.length >= 15 || active.length >= 50) {
+        return {
+          tier: 2,
+          label: 'Tier 2 · Everyday Sentences (6–10 chars)',
+          lengthGuide: '6 to 10 characters each, using natural time/place + verb + object patterns',
+          active,
+          strongWords
+        };
+      }
+      return {
+        tier: 1,
+        label: 'Tier 1 · Core Phrases (4–7 chars)',
+        lengthGuide: '4 to 7 characters each, crisp beginner subject + verb + object phrases',
+        active,
+        strongWords
+      };
+    }
+
     function buildAllowedActiveChars() {
       const allowed = new Set(BASE_GLUE_CHARS);
       getActiveSentenceWords().forEach(w => {
@@ -1017,9 +1076,20 @@
       const totalWords = state.words.length;
       const starredCount = state.words.filter(hasGoldStar).length;
       const unlockedSentences = getUnlockedSentences().length;
+      const tierInfo = getMasteryTierInfo();
+
       document.getElementById('queueCounter').textContent = `${totalWords} word${totalWords === 1 ? '' : 's'}`;
       document.getElementById('gradCounter').textContent = `${starredCount} / ${totalWords} ★ Mastered`;
       document.getElementById('drawerStats').textContent = `${totalWords} words · ${unlockedSentences}/${state.sentences.length} sentences unlocked`;
+
+      const tierBanner = document.getElementById('masteryTierBanner');
+      if (tierBanner) {
+        tierBanner.textContent = `Active pool: ${tierInfo.active.length} words (${tierInfo.strongWords.length} reinforced) · ${tierInfo.label}`;
+      }
+      const repoInline = document.getElementById('repoCountInline');
+      if (repoInline) {
+        repoInline.textContent = String(state.sentences.length);
+      }
     }
 
     function updateProgressBar() {
@@ -1086,8 +1156,17 @@
       return scored[0].word;
     }
 
+    function syncSentenceFormatVisibility() {
+      const mode = document.getElementById('modeSelect').value;
+      const fmtSel = document.getElementById('sentenceFormatSelect');
+      if (fmtSel) {
+        fmtSel.style.display = mode === 'sentence' ? 'inline-block' : 'none';
+      }
+    }
+
     function pickNextCard() {
       answered = false;
+      syncSentenceFormatVisibility();
       updateProgressBar();
       const mode = document.getElementById('modeSelect').value;
       const routeChoice = document.getElementById('routeSelect').value;
@@ -1104,15 +1183,37 @@
           renderCard();
           return;
         }
+
         const s = unlocked[Math.floor(Math.random() * unlocked.length)];
-        const dir = (routeChoice === 'char_to_en' || routeChoice === 'py_to_en') ? 'zh_to_en' :
-                    (routeChoice === 'en_to_char' || routeChoice === 'en_to_py') ? 'en_to_zh' :
-                    (Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh');
-        const stage = (s.chunkStreak || 0) >= 2 ? 2 : 1;
-        currentCard = { type: 'sentence', sentence: s, dir, stage, unlockedCount: unlocked.length };
-        if (dir === 'en_to_zh' && stage === 1) {
+        const routeObj = routeChoice !== 'mixed'
+          ? (ROUTES.find(r => r.id === routeChoice) || ROUTES[0])
+          : ROUTES[Math.floor(Math.random() * ROUTES.length)];
+
+        const fmtChoice = document.getElementById('sentenceFormatSelect').value;
+        const canUseBlocks = routeObj.target === 'char' || routeObj.target === 'py' || routeObj.target === 'en';
+        const useBlocks = fmtChoice === 'blocks'
+          ? canUseBlocks
+          : fmtChoice === 'type'
+            ? false
+            : ((s.chunkStreak || 0) < 2 && routeObj.target === 'char');
+
+        currentCard = {
+          type: 'sentence',
+          sentence: s,
+          route: routeObj,
+          useBlocks,
+          unlockedCount: unlocked.length
+        };
+
+        if (useBlocks) {
           selectedChunks = [];
-          poolChunks = shuffle(segmentSentence(s.zh));
+          if (routeObj.target === 'char') {
+            poolChunks = shuffle(segmentSentence(s.zh));
+          } else if (routeObj.target === 'py') {
+            poolChunks = shuffle(segmentPinyin(s.py));
+          } else {
+            poolChunks = shuffle(segmentEnglish(s.en));
+          }
         }
         renderCard();
         return;
@@ -1229,17 +1330,17 @@
         const explanation = activeCount === 0
           ? 'Review or practice a few words in <strong>Free</strong> or <strong>Match</strong> mode first so sentences only use words you are actively working on.'
           : totalSentences > 0
-            ? `You have <strong>${activeCount}</strong> reviewed/working words, but your ${totalSentences} saved sentences contain unreviewed words. Generate new sentences locked to your ${activeCount} active words.`
-            : `You have <strong>${activeCount}</strong> reviewed/working words ready. Open <strong>Words</strong> to build or generate sentences using only those words.`;
+            ? `You have <strong>${activeCount}</strong> reviewed words, and ${totalSentences} sentences in your repository. Tap below to add 10 mastery-scaled sentences.`
+            : `You have <strong>${activeCount}</strong> reviewed words ready. Tap below to add your first 10 mastery-scaled sentences to the repository.`;
         stage.innerHTML = `
           <div class="placard">
             <div class="placard-stripe"></div>
             <div class="empty-state">
-              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">No Active-Word Sentences Ready</div>
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Sentence Repository Ready</div>
               <div style="font-size:13.5px;color:var(--muted);max-width:310px;line-height:1.5;">
                 ${explanation}
               </div>
-              <button class="pill-btn right" onclick="openDrawer()">Build Active-Word Sentences</button>
+              <button class="pill-btn right" onclick="openDrawer()">+ Add 10 Sentences</button>
             </div>
           </div>
         `;
@@ -1327,24 +1428,29 @@
     }
 
     function renderSentenceCard(stage) {
-      const { sentence, dir, stage: sStage, unlockedCount } = currentCard;
-      const isEnToZh = dir === 'en_to_zh';
-      const targetClass = isEnToZh ? 'target-char' : 'target-en';
-      const targetLabel = isEnToZh ? 'TARGET: CHARACTERS' : 'TARGET: ENGLISH';
-      const promptText = isEnToZh ? sentence.en : sentence.zh;
+      const { sentence, route, useBlocks, unlockedCount } = currentCard;
+      const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
+      const targetLabel = route.target === 'char' ? 'TARGET: CHARACTERS' :
+                          route.target === 'py'   ? 'TARGET: PINYIN' :
+                                                    'TARGET: ENGLISH';
+
+      const promptText = route.promptType === 'char' ? sentence.zh :
+                         route.promptType === 'py'   ? sentence.py : sentence.en;
+
+      const chipClass = route.target === 'py' ? 'chunk-chip py-chip' : 'chunk-chip';
 
       let bodyHtml = '';
       if (!answered) {
-        if (isEnToZh && sStage === 1) {
+        if (useBlocks) {
           bodyHtml = `
-            <div class="route-caption">Stage 1 · Arrange chunks (${unlockedCount} mastery-unlocked sentences)</div>
+            <div class="route-caption">${route.label} · Blocks (${unlockedCount} in repository)</div>
             <div class="chunk-tray">
               ${selectedChunks.length
-                ? selectedChunks.map((c, idx) => `<button class="chunk-chip" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('')
-                : '<span style="font-size:12.5px;color:var(--muted);">Tap blocks below…</span>'}
+                ? selectedChunks.map((c, idx) => `<button class="${chipClass}" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('')
+                : '<span style="font-size:12.5px;color:var(--muted);">Tap blocks below in order…</span>'}
             </div>
             <div class="chunk-pool">
-              ${poolChunks.map((c, idx) => `<button class="chunk-chip" onclick="pickChunk(${idx})">${escapeHtml(c)}</button>`).join('')}
+              ${poolChunks.map((c, idx) => `<button class="${chipClass}" onclick="pickChunk(${idx})">${escapeHtml(c)}</button>`).join('')}
             </div>
             <div class="btn-row">
               <button class="action secondary" onclick="revealSentence()">Reveal</button>
@@ -1352,9 +1458,12 @@
             </div>
           `;
         } else {
+          const placeholder = route.target === 'char' ? 'Type Traditional Chinese sentence…' :
+                              route.target === 'py'   ? 'Type Pinyin with tone marks…' :
+                                                        'Type English translation…';
           bodyHtml = `
-            <div class="route-caption">${isEnToZh ? 'Stage 2 · Full Write-In' : 'Translate into English'} (${unlockedCount} unlocked)</div>
-            <input id="sentenceFreeInput" class="answer-input" type="text" placeholder="${isEnToZh ? 'Type Traditional Chinese sentence…' : 'Type English meaning…'}" />
+            <div class="route-caption">${route.label} · Write-In (${unlockedCount} in repository)</div>
+            <input id="sentenceFreeInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}" />
             <div class="btn-row">
               <button class="action secondary" onclick="revealSentence()">Reveal</button>
               <button class="action primary" onclick="submitSentenceFree()">Check</button>
@@ -1537,9 +1646,17 @@
 
     window.submitSentenceChunks = function() {
       if (answered) return;
-      const joined = selectedChunks.join('');
-      const { sentence } = currentCard;
-      const isCorrect = cleanZh(joined) === cleanZh(sentence.zh);
+      const { sentence, route } = currentCard;
+      const joined = selectedChunks.join(' ');
+      let isCorrect = false;
+
+      if (route.target === 'char') {
+        isCorrect = cleanZh(selectedChunks.join('')) === cleanZh(sentence.zh);
+      } else if (route.target === 'py') {
+        isCorrect = normalizePy(joined) === normalizePy(sentence.py);
+      } else {
+        isCorrect = cleanEnglishSentence(joined) === cleanEnglishSentence(sentence.en);
+      }
       gradeSentence(isCorrect, joined || '(Empty)');
     };
 
@@ -1548,10 +1665,16 @@
       const inp = document.getElementById('sentenceFreeInput');
       const val = (inp ? inp.value : '').trim();
       if (!val) return;
-      const { sentence, dir } = currentCard;
-      const isCorrect = dir === 'en_to_zh'
-        ? cleanZh(val) === cleanZh(sentence.zh)
-        : checkEnglishMatch(val, sentence.en);
+      const { sentence, route } = currentCard;
+      let isCorrect = false;
+
+      if (route.target === 'char') {
+        isCorrect = cleanZh(val) === cleanZh(sentence.zh);
+      } else if (route.target === 'py') {
+        isCorrect = normalizePy(val) === normalizePy(sentence.py);
+      } else {
+        isCorrect = checkEnglishMatch(val, sentence.en);
+      }
       gradeSentence(isCorrect, val);
     };
 
@@ -1560,34 +1683,34 @@
       gradeSentence(false, '(Revealed)');
     };
 
-    function advanceSentenceWordMatrix(sentenceZh, passed) {
+    function advanceSentenceWordMatrix(sentenceZh, routeId, passed) {
       state.words.forEach(w => {
         if (w.zh && sentenceZh.includes(w.zh)) {
           ensureWordTracking(w);
-          ROUTES.forEach(rt => {
-            const prev = getBoxLevel(w, rt.id, 'sentence');
-            w.matrix[rt.id].modes.sentence = passed ? Math.min(3, prev + 1) : 0;
-          });
+          const prev = getBoxLevel(w, routeId, 'sentence');
+          w.matrix[routeId].modes.sentence = passed ? Math.min(3, prev + 1) : 0;
         }
       });
     }
 
     function gradeSentence(isCorrect, userVal) {
       answered = true;
-      const { sentence, dir } = currentCard;
+      const { sentence, route } = currentCard;
       if (isCorrect) {
         sentence.chunkStreak = (sentence.chunkStreak || 0) + 1;
       } else {
         sentence.chunkStreak = 0;
       }
-      advanceSentenceWordMatrix(sentence.zh, isCorrect);
+      advanceSentenceWordMatrix(sentence.zh, route.id, isCorrect);
       saveState();
       renderCard();
 
       const whyText = isCorrect ? '' : (
-        dir === 'en_to_zh'
+        route.target === 'char'
           ? `Check Mandarin word order: <strong>Subject → Time → Place → Verb + Object</strong>. Expected: <strong>${escapeHtml(sentence.zh)}</strong>.`
-          : `Compare your phrasing against the full meaning: <strong>${escapeHtml(sentence.en)}</strong>.`
+          : route.target === 'py'
+            ? `Compare tone marks and syllable order against <strong>${escapeHtml(sentence.py)}</strong>.`
+            : `Compare your phrasing against the full meaning: <strong>${escapeHtml(sentence.en)}</strong>.`
       );
 
       const slot = document.getElementById('feedbackSlot');
@@ -1611,6 +1734,7 @@
     // Drawer & Importers
     window.openDrawer = function() {
       renderSavedWords();
+      updateCounters();
       document.getElementById('drawerBackdrop').classList.add('open');
     };
 
@@ -1698,27 +1822,29 @@
       lines.forEach(line => {
         const parts = line.split('|').map(p => p.trim());
         if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
-          state.sentences.push({
-            id: Date.now() + Math.random(),
-            zh: parts[0],
-            py: parts[1],
-            en: parts[2],
-            chunkStreak: 0
-          });
-          added++;
+          if (!state.sentences.some(s => cleanZh(s.zh) === cleanZh(parts[0]))) {
+            state.sentences.push({
+              id: Date.now() + Math.random(),
+              zh: parts[0],
+              py: parts[1],
+              en: parts[2],
+              chunkStreak: 0
+            });
+            added++;
+          }
         }
       });
       document.getElementById('bulkSentenceInput').value = '';
-      document.getElementById('sentenceMsg').textContent = `Added ${added} sentence${added === 1 ? '' : 's'}.`;
+      document.getElementById('sentenceMsg').textContent = `Added ${added} sentence${added === 1 ? '' : 's'} (total repository: ${state.sentences.length}).`;
       saveState();
     });
 
     document.getElementById('clearSentencesBtn').addEventListener('click', () => {
       if (!state.sentences.length) return;
-      if (confirm('Clear all saved sentences?')) {
+      if (confirm('Clear all saved sentences from your repository?')) {
         state.sentences = [];
         saveState();
-        document.getElementById('sentenceMsg').textContent = 'All sentences cleared.';
+        document.getElementById('sentenceMsg').textContent = 'Sentence repository cleared.';
       }
     });
 
@@ -1743,7 +1869,7 @@
       templates.forEach(tokens => {
         if (tokens.every(t => byZh.has(t))) {
           const zh = tokens.join('') + '。';
-          if (!state.sentences.some(s => s.zh === zh)) {
+          if (!state.sentences.some(s => cleanZh(s.zh) === cleanZh(zh))) {
             const py = tokens.map(t => byZh.get(t).py).join(' ');
             const en = tokens.map(t => byZh.get(t).en.split(';')[0]).join(' ');
             state.sentences.push({ id: Date.now() + Math.random(), zh, py, en, chunkStreak: 0 });
@@ -1753,8 +1879,8 @@
       });
       saveState();
       document.getElementById('sentenceMsg').textContent = created
-        ? `Built ${created} sentence${created === 1 ? '' : 's'} from your ${activeWords.length} reviewed/working words.`
-        : `No preset patterns matched your ${activeWords.length} active words yet—use the Gemini generator below.`;
+        ? `Added ${created} starter sentence${created === 1 ? '' : 's'} (total repository: ${state.sentences.length}).`
+        : `No new starter patterns matched your ${activeWords.length} active words—tap "+ Add 10 Mastery-Scaled Sentences" above.`;
     });
 
     async function callGeminiStrictSentences(key, promptText) {
@@ -1794,7 +1920,8 @@
         document.getElementById('sentenceMsg').textContent = 'Paste your Gemini API key first.';
         return;
       }
-      const activeWords = getActiveSentenceWords();
+      const tierInfo = getMasteryTierInfo();
+      const activeWords = tierInfo.active;
       if (activeWords.length < 3) {
         document.getElementById('sentenceMsg').textContent = 'Review at least 3 words first so sentences stay locked to your active vocabulary.';
         return;
@@ -1804,16 +1931,27 @@
 
       const msgEl = document.getElementById('sentenceMsg');
       msgEl.style.color = 'var(--muted)';
-      msgEl.textContent = `Generating Traditional Taiwan Mandarin sentences from your ${activeWords.length} active words…`;
+      msgEl.textContent = `Generating +10 ${tierInfo.label} sentences from your ${activeWords.length} active words…`;
 
       const allowedChars = buildAllowedActiveChars();
       const allowedCharList = [...allowedChars].filter(ch => /[\u4e00-\u9fff]/.test(ch)).join('');
-      const vocabSummary = activeWords.slice(0, 300).map(w => `${w.zh} (${w.py}: ${w.en})`).join(', ');
 
-      const basePrompt = `You are creating 5 short, natural Taiwan Mandarin sentences (4 to 9 characters each) in TRADITIONAL CHINESE (繁體字) ONLY—NEVER use Simplified Chinese characters.
+      // Prioritize higher-mastery words first while sampling variety across the active pool
+      const topMastered = activeWords.slice(0, 120);
+      const restActive = shuffle(activeWords.slice(120)).slice(0, 180);
+      const vocabSummary = [...topMastered, ...restActive]
+        .map(w => `${w.zh} [lvl:${countCorrectEngagements(w)}] (${w.py}: ${w.en})`)
+        .join(', ');
+
+      const existingSamples = state.sentences.slice(-25).map(s => s.zh).join(' / ');
+      const avoidNote = existingSamples
+        ? `\nDo NOT repeat or closely duplicate any of these existing repository sentences: ${existingSamples}`
+        : '';
+
+      const basePrompt = `You are expanding a Taiwan Mandarin sentence repository. Create 10 distinct, natural Taiwan Mandarin sentences (${tierInfo.lengthGuide}) in TRADITIONAL CHINESE (繁體字) ONLY—NEVER use Simplified Chinese characters.
 CRITICAL CONSTRAINT: Every single Chinese character in "zh" MUST come exclusively from this allowed character set: [${allowedCharList}]. Do NOT use ANY Chinese character outside that bracketed set, even common ones.
-Build the sentences using combinations of these active vocabulary words: ${vocabSummary}.
-Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pinyin with tone marks), and "en" (natural English translation).`;
+Favor combining higher-mastery words (higher [lvl] numbers) with other active vocabulary from this list: ${vocabSummary}.${avoidNote}
+Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (Pinyin with tone marks), and "en" (natural English translation).`;
 
       try {
         let items = await callGeminiStrictSentences(key, basePrompt);
@@ -1823,13 +1961,14 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
 
         const processItems = list => {
           (Array.isArray(list) ? list : []).forEach(item => {
+            if (kept >= 10) return;
             const zh = String(item?.zh || '').trim();
             const py = String(item?.py || '').trim();
             const en = String(item?.en || '').trim();
             if (!zh || !py || !en) return;
             const outside = [...zh].filter(ch => /[\u4e00-\u9fff]/.test(ch) && !allowedChars.has(ch));
             if (outside.length === 0) {
-              if (!state.sentences.some(s => s.zh === zh)) {
+              if (!state.sentences.some(s => cleanZh(s.zh) === cleanZh(zh))) {
                 state.sentences.push({ id: Date.now() + Math.random(), zh, py, en, chunkStreak: 0 });
                 kept++;
               }
@@ -1842,9 +1981,10 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
 
         processItems(items);
 
-        if (kept < 5 && rejectedItems.length > 0) {
-          msgEl.textContent = `Refining sentences to remove unlearned characters (${[...blockedChars].slice(0, 6).join(', ')})…`;
-          const retryPrompt = `${basePrompt}\n\nYour previous attempt used these forbidden characters that are NOT in the allowed set: ${[...blockedChars].join(', ')}. Generate ${5 - kept} brand-new Traditional Chinese sentences using ZERO characters outside [${allowedCharList}].`;
+        if (kept < 10 && rejectedItems.length > 0) {
+          const needed = 10 - kept;
+          msgEl.textContent = `Refining ${needed} remaining sentence${needed === 1 ? '' : 's'} to stay strictly inside your active character set…`;
+          const retryPrompt = `${basePrompt}\n\nYour previous attempt used these forbidden characters that are NOT in the allowed set: ${[...blockedChars].join(', ')}. Generate ${needed} brand-new Traditional Chinese sentences using ZERO characters outside [${allowedCharList}].`;
           const retryItems = await callGeminiStrictSentences(key, retryPrompt);
           blockedChars.clear();
           rejectedItems = [];
@@ -1856,7 +1996,7 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
         const extraNote = blockedChars.size
           ? ` (${rejectedItems.length} skipped for extra chars: ${[...blockedChars].slice(0, 8).join(', ')})`
           : '';
-        msgEl.textContent = `Added ${kept} verified sentence${kept === 1 ? '' : 's'} locked to your ${activeWords.length} active words${extraNote}.`;
+        msgEl.textContent = `Added +${kept} new sentence${kept === 1 ? '' : 's'} · Repository now holds ${state.sentences.length} total (${tierInfo.label})${extraNote}.`;
       } catch (err) {
         msgEl.style.color = 'var(--bad)';
         msgEl.textContent = `Gemini error: ${err.message || 'Could not reach Gemini API.'}`;
@@ -1871,7 +2011,7 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
       a.download = `chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      document.getElementById('backupMsg').textContent = `Exported ${state.words.length} words.`;
+      document.getElementById('backupMsg').textContent = `Exported ${state.words.length} words & ${state.sentences.length} sentences.`;
     });
 
     document.getElementById('copyWordsTextBtn').addEventListener('click', async () => {
@@ -1919,7 +2059,7 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
           saveState();
           renderSavedWords();
           msgEl.style.color = 'var(--ok)';
-          msgEl.textContent = `Restored ${normalized.length} words from ${file.name}.`;
+          msgEl.textContent = `Restored ${normalized.length} words & ${state.sentences.length} sentences from ${file.name}.`;
         } catch (err) {
           msgEl.style.color = 'var(--bad)';
           msgEl.textContent = `Invalid JSON: ${err.message}`;
@@ -1983,12 +2123,16 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
       return s.replace(/[\s，。？！、；：""''（）()]/g, '');
     }
 
+    function cleanEnglishSentence(s) {
+      return s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
     function stripTones(s) {
       return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
 
     function normalizePy(s) {
-      return s.trim().toLowerCase().replace(/\s+/g, '');
+      return s.trim().toLowerCase().replace(/[\s.,?!。，？！]+/g, '');
     }
 
     function checkEnglishMatch(userStr, targetEn) {
@@ -2003,7 +2147,7 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
     }
 
     function segmentSentence(zh) {
-      const clean = zh.replace(/[。？！，]/g, '');
+      const clean = zh.replace(/[。？！，、]/g, '');
       const sortedWords = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
       const chunks = [];
       let i = 0;
@@ -2026,6 +2170,14 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
       return chunks;
     }
 
+    function segmentPinyin(py) {
+      return py.replace(/[.?!。？！,，]/g, '').trim().split(/\s+/).filter(Boolean);
+    }
+
+    function segmentEnglish(en) {
+      return en.replace(/[.?!]/g, '').trim().split(/\s+/).filter(Boolean);
+    }
+
     function shuffle(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
@@ -2043,7 +2195,7 @@ Return a JSON array of 5 objects, each with "zh" (Traditional Chinese), "py" (Pi
       return String(s).replace(/'/g, "\\'");
     }
 
-    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect'].forEach(id => {
+    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect', 'sentenceFormatSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
