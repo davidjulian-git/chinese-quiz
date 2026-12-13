@@ -26,6 +26,8 @@
       --en-soft: #eef5fc;
       --en-border: #a5d8ff;
 
+      --gold: #d99b00;
+      --gold-soft: #fff9db;
       --ok: #2b8a3e;
       --ok-soft: #ebfbee;
       --bad: #c92a2a;
@@ -141,6 +143,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px 2px;
+      gap: 8px;
     }
 
     .target-badge {
@@ -170,76 +173,42 @@
       border: 1px solid var(--en-border);
     }
 
-    .mastery-dots {
+    .card-level-status {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--muted);
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 600;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      border: 1.5px solid #ccc;
-      background: transparent;
-    }
-    .dot.char.done { background: var(--char-primary); border-color: var(--char-primary); }
-    .dot.py.done { background: var(--py-primary); border-color: var(--py-primary); }
-    .dot.en.done { background: var(--en-blue); border-color: var(--en-blue); }
-
-    /* Visible 6-Route Mastery Matrix on Card */
-    .route-matrix {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      width: 100%;
-      background: #faf9f7;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 7px;
-    }
-
-    .rm-cell {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 7px;
-      border-radius: 9px;
-      background: #ffffff;
-      border: 1px solid #ece9e2;
-      font-size: 11px;
       color: var(--muted);
     }
 
-    .rm-cell.active {
-      border-color: var(--text);
-      font-weight: 700;
+    .level-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f1ec;
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-
-    .rm-cell.grad {
-      background: #ebfbee;
-      border-color: #b2f2bb;
-      color: #2b8a3e;
+      font-size: 11px;
       font-weight: 700;
     }
 
-    .rm-state {
-      font-size: 10px;
-      font-weight: 700;
+    .gold-star {
+      font-size: 15px;
+      color: #d0cdc6;
+      line-height: 1;
+    }
+
+    .gold-star.earned {
+      color: var(--gold);
+      filter: drop-shadow(0 1px 2px rgba(217, 155, 0, 0.35));
     }
 
     .card-body {
-      padding: 16px 18px 22px;
+      padding: 18px 18px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 12px;
+      gap: 13px;
     }
 
     .route-meta {
@@ -398,6 +367,7 @@
       align-items: center;
       font-weight: 700;
       font-size: 15px;
+      gap: 8px;
     }
 
     .fb-header.correct { color: var(--ok); }
@@ -412,6 +382,7 @@
     .grad-pill.up { background: #d3f9d8; color: #2b8a3e; }
     .grad-pill.down { background: #ffe3e3; color: #c92a2a; }
     .grad-pill.prog { background: #f1f3f5; color: #495057; }
+    .grad-pill.star { background: var(--gold-soft); color: #8f6400; border: 1px solid #ffe066; }
 
     .reveal-card {
       background: rgba(255,255,255,0.92);
@@ -612,7 +583,7 @@
       <select id="filterSelect" aria-label="Filter deck">
         <option value="due">Due / Working</option>
         <option value="all">All Words</option>
-        <option value="graduated">Graduated</option>
+        <option value="graduated">Mastered ★</option>
       </select>
 
       <select id="modeSelect" aria-label="Study mode">
@@ -637,13 +608,13 @@
 
     <div class="status-strip">
       <span id="queueCounter">0 words</span>
-      <span id="gradCounter">0 / 0 Routes Graduated</span>
+      <span id="gradCounter">0 ★ Mastered</span>
     </div>
 
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.3 · Uploaded Dec 12, 2026 · 7:51 PM PST
+      Version v5.4 · Uploaded Dec 12, 2026 · 8:12 PM PST
     </footer>
   </div>
 
@@ -719,18 +690,25 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.3',
-      uploadedAt: 'Dec 12, 2026 · 7:51 PM PST'
+      version: 'v5.4',
+      uploadedAt: 'Dec 12, 2026 · 8:12 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
+    const LEVEL_LABELS = {
+      0: '0 · New',
+      1: '1 · Familiar',
+      2: '2 · Learning',
+      3: '3 · Knowledge'
+    };
+
     const ROUTES = [
-      { id: 'char_to_en', label: '字→EN', target: 'en', promptType: 'char' },
-      { id: 'char_to_py', label: '字→PY', target: 'py', promptType: 'char' },
-      { id: 'py_to_char', label: 'PY→字', target: 'char', promptType: 'py' },
-      { id: 'en_to_char', label: 'EN→字', target: 'char', promptType: 'en' },
-      { id: 'py_to_en',   label: 'PY→EN', target: 'en', promptType: 'py' },
-      { id: 'en_to_py',   label: 'EN→PY', target: 'py', promptType: 'en' }
+      { id: 'char_to_en', label: '字 → EN', target: 'en', promptType: 'char' },
+      { id: 'char_to_py', label: '字 → Pinyin', target: 'py', promptType: 'char' },
+      { id: 'py_to_char', label: 'Pinyin → 字', target: 'char', promptType: 'py' },
+      { id: 'en_to_char', label: 'EN → 字', target: 'char', promptType: 'en' },
+      { id: 'py_to_en',   label: 'Pinyin → EN', target: 'en', promptType: 'py' },
+      { id: 'en_to_py',   label: 'EN → Pinyin', target: 'py', promptType: 'en' }
     ];
 
     const INTERVAL_DAYS = [3, 10, 30, 90];
@@ -754,7 +732,6 @@
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
 
-    // Pinyin to Zhuyin (Bopomofo) converter for Taiwan Mandarin typing help
     const TONE_MARKS_MAP = {
       'ā': ['a', '1'], 'á': ['a', '2'], 'ǎ': ['a', '3'], 'à': ['a', '4'],
       'ē': ['e', '1'], 'é': ['e', '2'], 'ě': ['e', '3'], 'è': ['e', '4'],
@@ -835,18 +812,24 @@
         rest = 'v' + rest.slice(1);
       }
 
-      if (init && rest === 'i') rest = 'i';
-      if (init && rest === 'u') rest = 'u';
-      if (init && rest === 'v') rest = 'v';
-
       const rhyme = RHYME_BPMF[rest] || rest;
       return `${init}${rhyme}${BPMF_TONE_SYMBOL[tone]}`;
     }
 
     function pinyinToZhuyin(pyText) {
       const tokens = pyText.trim().split(/[\s']+/).filter(Boolean);
-      const out = tokens.map(tok => syllableToBpmf(tok)).filter(Boolean);
-      return out.join(' ');
+      return tokens.map(tok => syllableToBpmf(tok)).filter(Boolean).join(' ');
+    }
+
+    function getRouteLevel(st) {
+      if (!st) return 0;
+      if (typeof st.level === 'number') return Math.max(0, Math.min(3, st.level));
+      if (st.graduated) return 3;
+      return Math.max(0, Math.min(2, st.streak || 0));
+    }
+
+    function hasGoldStar(word) {
+      return ROUTES.every(rt => getRouteLevel(word.routes?.[rt.id]) >= 3);
     }
 
     let state = {
@@ -940,7 +923,7 @@
     function createEmptyRoutes() {
       const r = {};
       ROUTES.forEach(rt => {
-        r[rt.id] = { streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
+        r[rt.id] = { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
       });
       return r;
     }
@@ -952,7 +935,7 @@
       sel.innerHTML = `
         <option value="due">Due / Working</option>
         <option value="all">All Words</option>
-        <option value="graduated">Graduated</option>
+        <option value="graduated">Mastered ★</option>
         ${themes.map(t => `<option value="theme:${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
       `;
       if ([...sel.options].some(o => o.value === prev)) {
@@ -962,15 +945,9 @@
 
     function updateCounters() {
       const totalWords = state.words.length;
-      const totalRoutes = totalWords * ROUTES.length;
-      let gradRoutes = 0;
-      state.words.forEach(w => {
-        ROUTES.forEach(rt => {
-          if (w.routes?.[rt.id]?.graduated) gradRoutes++;
-        });
-      });
+      const starredCount = state.words.filter(hasGoldStar).length;
       document.getElementById('queueCounter').textContent = `${totalWords} word${totalWords === 1 ? '' : 's'}`;
-      document.getElementById('gradCounter').textContent = `${gradRoutes} / ${totalRoutes} Routes Graduated`;
+      document.getElementById('gradCounter').textContent = `${starredCount} / ${totalWords} ★ Mastered`;
       document.getElementById('drawerStats').textContent = `${totalWords} words · ${state.sentences.length} sentences`;
     }
 
@@ -979,7 +956,7 @@
       const now = Date.now();
       if (f === 'all') return state.words;
       if (f === 'graduated') {
-        return state.words.filter(w => ROUTES.every(rt => w.routes?.[rt.id]?.graduated));
+        return state.words.filter(hasGoldStar);
       }
       if (f.startsWith('theme:')) {
         const th = f.slice(6);
@@ -988,7 +965,8 @@
       return state.words.filter(w =>
         ROUTES.some(rt => {
           const st = w.routes?.[rt.id];
-          if (!st || !st.graduated) return true;
+          const lvl = getRouteLevel(st);
+          if (lvl < 3) return true;
           return st.nextReview && st.nextReview <= now;
         })
       );
@@ -1037,14 +1015,16 @@
         const now = Date.now();
         const dueRoutes = ROUTES.filter(rt => {
           const st = word.routes?.[rt.id];
-          return !st || !st.graduated || (st.nextReview && st.nextReview <= now);
+          const lvl = getRouteLevel(st);
+          return lvl < 3 || (st.nextReview && st.nextReview <= now);
         });
         const candidates = dueRoutes.length ? dueRoutes : ROUTES;
         routeObj = candidates[Math.floor(Math.random() * candidates.length)];
       }
 
-      const rState = word.routes[routeObj.id];
-      const isSpacedReview = rState.graduated && rState.nextReview && rState.nextReview <= Date.now();
+      const rState = word.routes[routeObj.id] || { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
+      const lvl = getRouteLevel(rState);
+      const isSpacedReview = lvl >= 3 && rState.nextReview && rState.nextReview <= Date.now();
 
       let options = [];
       if (mode === 'mc') {
@@ -1111,7 +1091,7 @@
               <div style="font-size:20px;font-weight:700;">${hasAny ? 'All Caught Up!' : 'Your Word List Is Empty'}</div>
               <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
                 ${hasAny
-                  ? 'Every route in this filter is graduated and waiting for its next spaced review.'
+                  ? 'Every route in this filter is at Level 3 (Knowledge) and waiting for its next spaced review.'
                   : 'Tap <strong>Words</strong> above to paste your vocabulary list and start practicing.'}
               </div>
               <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">
@@ -1153,26 +1133,9 @@
       const promptVal = route.promptType === 'char' ? word.zh :
                         route.promptType === 'py'   ? word.py : word.en;
 
-      const charDone = word.routes.py_to_char.graduated && word.routes.en_to_char.graduated;
-      const pyDone   = word.routes.char_to_py.graduated && word.routes.en_to_py.graduated;
-      const enDone   = word.routes.char_to_en.graduated && word.routes.py_to_en.graduated;
-      const st = word.routes[route.id];
-
-      const matrixHtml = `
-        <div class="route-matrix" aria-label="Per-route mastery">
-          ${ROUTES.map(rt => {
-            const rSt = word.routes?.[rt.id] || { streak: 0, graduated: false };
-            const isAct = rt.id === route.id;
-            const stateLabel = rSt.graduated ? '✓' : `${rSt.streak || 0}/2`;
-            return `
-              <div class="rm-cell ${rSt.graduated ? 'grad' : ''} ${isAct ? 'active' : ''}">
-                <span>${rt.label}</span>
-                <span class="rm-state">${stateLabel}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+      const st = word.routes[route.id] || { level: 0 };
+      const lvl = getRouteLevel(st);
+      const starred = hasGoldStar(word);
 
       const placeholder = route.target === 'char' ? 'Type Traditional 漢字 or 注音…' :
                           route.target === 'py'   ? 'Type Pinyin with tone marks…' :
@@ -1205,11 +1168,9 @@
           <div class="color-bar"></div>
           <div class="card-head">
             <span class="target-badge">${targetLabel}</span>
-            <div class="mastery-dots" title="Red: Characters · Purple: Pinyin · Blue: English">
-              <span class="dot char ${charDone ? 'done' : ''}"></span>
-              <span class="dot py ${pyDone ? 'done' : ''}"></span>
-              <span class="dot en ${enDone ? 'done' : ''}"></span>
-              <span style="margin-left:4px;">${st.streak}/2</span>
+            <div class="card-level-status">
+              <span class="level-chip">${LEVEL_LABELS[lvl]}</span>
+              <span class="gold-star ${starred ? 'earned' : ''}" title="${starred ? 'Mastered across all combinations ★' : 'Reach Level 3 across all combinations for ★'}">★</span>
             </div>
           </div>
           <div class="card-body">
@@ -1218,7 +1179,6 @@
               ${isSpacedReview ? `<span class="review-tag">SPACED REVIEW</span>` : ''}
             </div>
             <div class="prompt-text ${promptVal.length > 16 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
-            ${matrixHtml}
             ${inputHtml}
             <div id="feedbackSlot" style="width:100%;"></div>
           </div>
@@ -1344,38 +1304,50 @@
     function gradeWord(isCorrect, userVal) {
       answered = true;
       const { word, route, isSpacedReview } = currentCard;
-      const st = word.routes[route.id];
+      if (!word.routes) word.routes = createEmptyRoutes();
+      const st = word.routes[route.id] || { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
+      const prevLvl = getRouteLevel(st);
       let statusBadge = '';
+      let justEarnedStar = false;
 
       if (isCorrect) {
         if (isSpacedReview) {
-          st.intervalIdx = Math.min(st.intervalIdx + 1, INTERVAL_DAYS.length - 1);
+          st.level = 3;
+          st.graduated = true;
+          st.intervalIdx = Math.min((st.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1);
           st.nextReview = Date.now() + INTERVAL_DAYS[st.intervalIdx] * DAY_MS;
-          statusBadge = `<span class="grad-pill up">REVIEW PASSED · NEXT IN ${INTERVAL_DAYS[st.intervalIdx]}D</span>`;
+          statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT ${INTERVAL_DAYS[st.intervalIdx]}D)</span>`;
         } else {
-          st.streak = (st.streak || 0) + 1;
-          if (st.streak >= 2 && !st.graduated) {
+          const nextLvl = Math.min(3, prevLvl + 1);
+          st.level = nextLvl;
+          st.streak = nextLvl;
+          if (nextLvl === 3) {
             st.graduated = true;
             st.intervalIdx = 0;
             st.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
-            statusBadge = `<span class="grad-pill up">GRADUATED ✓ (NEXT IN 3D)</span>`;
-          } else if (st.graduated) {
-            statusBadge = `<span class="grad-pill up">GRADUATED ✓</span>`;
+            statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT 3D)</span>`;
           } else {
-            statusBadge = `<span class="grad-pill prog">STREAK ${st.streak}/2</span>`;
+            st.graduated = false;
+            statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextLvl])}</span>`;
           }
         }
+        if (hasGoldStar(word)) {
+          justEarnedStar = true;
+          statusBadge += ` <span class="grad-pill star">★ MASTERY</span>`;
+        }
       } else {
-        const wasGrad = st.graduated;
+        const wasKnowledge = prevLvl >= 3 || st.graduated;
+        st.level = 0;
         st.streak = 0;
         st.graduated = false;
         st.intervalIdx = 0;
         st.nextReview = 0;
-        statusBadge = wasGrad
-          ? `<span class="grad-pill down">DE-GRADUATED ↓</span>`
-          : `<span class="grad-pill prog">STREAK 0/2</span>`;
+        statusBadge = wasKnowledge
+          ? `<span class="grad-pill down">DROPPED TO 0 · NEW ↓</span>`
+          : `<span class="grad-pill prog">0 · NEW</span>`;
       }
 
+      word.routes[route.id] = st;
       saveState();
       renderCard();
 
@@ -1386,8 +1358,8 @@
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
           <div class="fb-header ${isCorrect ? 'correct' : 'wrong'}">
-            <span>${isCorrect ? 'Correct' : 'Not Quite'}</span>
-            ${statusBadge}
+            <span>${isCorrect ? (justEarnedStar ? '★ Mastered!' : 'Correct') : 'Not Quite'}</span>
+            <span>${statusBadge}</span>
           </div>
           <div class="reveal-card">
             <div>
@@ -1738,26 +1710,30 @@
         return;
       }
 
-      listEl.innerHTML = filtered.slice(0, 150).map(w => `
-        <div class="word-item">
-          <div class="word-top">
-            <div>
-              <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
-              <span style="color:var(--py-primary);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
-              <span style="color:var(--char-primary);font-size:12px;font-weight:700;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span>
-              <div style="font-size:13px;color:var(--text);">${escapeHtml(w.en)}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(w.theme || 'General')}</div>
+      listEl.innerHTML = filtered.slice(0, 150).map(w => {
+        const starred = hasGoldStar(w);
+        return `
+          <div class="word-item">
+            <div class="word-top">
+              <div>
+                <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
+                <span class="gold-star ${starred ? 'earned' : ''}" style="margin-left:4px;">★</span>
+                <span style="color:var(--py-primary);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
+                <span style="color:var(--char-primary);font-size:12px;font-weight:700;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span>
+                <div style="font-size:13px;color:var(--text);">${escapeHtml(w.en)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(w.theme || 'General')}</div>
+              </div>
+              <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
             </div>
-            <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
+            <div class="route-tags">
+              ${ROUTES.map(rt => {
+                const lvl = getRouteLevel(w.routes?.[rt.id]);
+                return `<span class="r-tag ${lvl >= 3 ? 'done' : ''}">${rt.label}: ${lvl}/3</span>`;
+              }).join('')}
+            </div>
           </div>
-          <div class="route-tags">
-            ${ROUTES.map(rt => {
-              const st = w.routes?.[rt.id] || { streak: 0, graduated: false };
-              return `<span class="r-tag ${st.graduated ? 'done' : ''}">${rt.label} (${st.streak}/2)</span>`;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     window.deleteWord = function(id) {
