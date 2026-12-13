@@ -620,7 +620,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.6 · Uploaded Dec 12, 2026 · 8:34 PM PST
+      Version v5.7 · Uploaded Dec 12, 2026 · 9:11 PM PST
     </footer>
   </div>
 
@@ -696,8 +696,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.6',
-      uploadedAt: 'Dec 12, 2026 · 8:34 PM PST'
+      version: 'v5.7',
+      uploadedAt: 'Dec 12, 2026 · 9:11 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -724,7 +724,7 @@
       { id: 'en_to_py',   label: 'EN → Pinyin', target: 'py', promptType: 'en' }
     ];
 
-    const TOTAL_BOXES = ROUTES.length * MODES_META.length; // 24 boxes
+    const TOTAL_BOXES = ROUTES.length * MODES_META.length;
     const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -784,7 +784,7 @@
     };
 
     function syllableToBpmf(rawSyl) {
-      let s = rawSyl.toLowerCase().replace(/ü/g, 'v').replace(/[^a-zv1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, '');
+      let s = String(rawSyl || '').toLowerCase().replace(/ü/g, 'v').replace(/[^a-zv1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, '');
       if (!s) return '';
 
       let tone = '5';
@@ -831,7 +831,7 @@
     }
 
     function pinyinToZhuyin(pyText) {
-      const tokens = pyText.trim().split(/[\s']+/).filter(Boolean);
+      const tokens = String(pyText || '').trim().split(/[\s']+/).filter(Boolean);
       return tokens.map(tok => syllableToBpmf(tok)).filter(Boolean).join(' ');
     }
 
@@ -910,7 +910,7 @@
           total += getBoxLevel(word, rt.id, m.id);
         });
       });
-      return total; // max 24 * 3 = 72
+      return total;
     }
 
     function hasGoldStar(word) {
