@@ -190,13 +190,56 @@
     .dot.py.done { background: var(--py-primary); border-color: var(--py-primary); }
     .dot.en.done { background: var(--en-blue); border-color: var(--en-blue); }
 
+    /* Visible 6-Route Mastery Matrix on Card */
+    .route-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      width: 100%;
+      background: #faf9f7;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px;
+    }
+
+    .rm-cell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 7px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #ece9e2;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .rm-cell.active {
+      border-color: var(--text);
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .rm-cell.grad {
+      background: #ebfbee;
+      border-color: #b2f2bb;
+      color: #2b8a3e;
+      font-weight: 700;
+    }
+
+    .rm-state {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
     .card-body {
-      padding: 18px 18px 22px;
+      padding: 16px 18px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 13px;
+      gap: 12px;
     }
 
     .route-meta {
@@ -371,7 +414,7 @@
     .grad-pill.prog { background: #f1f3f5; color: #495057; }
 
     .reveal-card {
-      background: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.92);
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
@@ -382,7 +425,8 @@
 
     .reveal-zh { font-size: 22px; font-weight: 700; }
     .reveal-py { font-size: 14px; color: var(--py-primary); font-weight: 600; }
-    .reveal-en { font-size: 14px; color: var(--text); }
+    .reveal-bpmf { font-size: 15px; color: var(--char-primary); font-weight: 700; margin-top: 2px; }
+    .reveal-en { font-size: 14px; color: var(--text); margin-top: 2px; }
 
     .audio-btn {
       background: #ffffff;
@@ -599,7 +643,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.2 · Uploaded Dec 12, 2026 · 7:45 PM PST
+      Version v5.3 · Uploaded Dec 12, 2026 · 7:51 PM PST
     </footer>
   </div>
 
@@ -675,18 +719,18 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.2',
-      uploadedAt: 'Dec 12, 2026 · 7:45 PM PST'
+      version: 'v5.3',
+      uploadedAt: 'Dec 12, 2026 · 7:51 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
     const ROUTES = [
-      { id: 'char_to_en', label: '字 → EN', target: 'en', promptType: 'char' },
-      { id: 'char_to_py', label: '字 → Pinyin', target: 'py', promptType: 'char' },
-      { id: 'py_to_char', label: 'Pinyin → 字', target: 'char', promptType: 'py' },
-      { id: 'en_to_char', label: 'EN → 字', target: 'char', promptType: 'en' },
-      { id: 'py_to_en',   label: 'Pinyin → EN', target: 'en', promptType: 'py' },
-      { id: 'en_to_py',   label: 'EN → Pinyin', target: 'py', promptType: 'en' }
+      { id: 'char_to_en', label: '字→EN', target: 'en', promptType: 'char' },
+      { id: 'char_to_py', label: '字→PY', target: 'py', promptType: 'char' },
+      { id: 'py_to_char', label: 'PY→字', target: 'char', promptType: 'py' },
+      { id: 'en_to_char', label: 'EN→字', target: 'char', promptType: 'en' },
+      { id: 'py_to_en',   label: 'PY→EN', target: 'en', promptType: 'py' },
+      { id: 'en_to_py',   label: 'EN→PY', target: 'py', promptType: 'en' }
     ];
 
     const INTERVAL_DAYS = [3, 10, 30, 90];
@@ -709,6 +753,101 @@
       '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
+
+    // Pinyin to Zhuyin (Bopomofo) converter for Taiwan Mandarin typing help
+    const TONE_MARKS_MAP = {
+      'ā': ['a', '1'], 'á': ['a', '2'], 'ǎ': ['a', '3'], 'à': ['a', '4'],
+      'ē': ['e', '1'], 'é': ['e', '2'], 'ě': ['e', '3'], 'è': ['e', '4'],
+      'ī': ['i', '1'], 'í': ['i', '2'], 'ǐ': ['i', '3'], 'ì': ['i', '4'],
+      'ō': ['o', '1'], 'ó': ['o', '2'], 'ǒ': ['o', '3'], 'ò': ['o', '4'],
+      'ū': ['u', '1'], 'ú': ['u', '2'], 'ǔ': ['u', '3'], 'ù': ['u', '4'],
+      'ǖ': ['v', '1'], 'ǘ': ['v', '2'], 'ǚ': ['v', '3'], 'ǜ': ['v', '4']
+    };
+
+    const INITIAL_BPMF = {
+      'zh': 'ㄓ', 'ch': 'ㄔ', 'sh': 'ㄕ', 'r': 'ㄖ',
+      'b': 'ㄅ', 'p': 'ㄆ', 'm': 'ㄇ', 'f': 'ㄈ',
+      'd': 'ㄉ', 't': 'ㄊ', 'n': 'ㄋ', 'l': 'ㄌ',
+      'g': 'ㄍ', 'k': 'ㄎ', 'h': 'ㄏ',
+      'j': 'ㄐ', 'q': 'ㄑ', 'x': 'ㄒ',
+      'z': 'ㄗ', 'c': 'ㄘ', 's': 'ㄙ'
+    };
+
+    const RHYME_BPMF = {
+      'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ',
+      'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
+      'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ', 'ong': 'ㄨㄥ',
+      'i': 'ㄧ', 'ia': 'ㄧㄚ', 'ie': 'ㄧㄝ', 'iao': 'ㄧㄠ', 'iu': 'ㄧㄡ',
+      'ian': 'ㄧㄢ', 'in': 'ㄧㄣ', 'iang': 'ㄧㄤ', 'ing': 'ㄧㄥ', 'iong': 'ㄩㄥ',
+      'u': 'ㄨ', 'ua': 'ㄨㄚ', 'uo': 'ㄨㄛ', 'uai': 'ㄨㄞ', 'ui': 'ㄨㄟ',
+      'uan': 'ㄨㄢ', 'un': 'ㄨㄣ', 'uang': 'ㄨㄤ', 'ueng': 'ㄨㄥ',
+      'v': 'ㄩ', 've': 'ㄩㄝ', 'van': 'ㄩㄢ', 'vn': 'ㄩㄣ'
+    };
+
+    const BPMF_TONE_SYMBOL = {
+      '1': '',
+      '2': 'ˊ',
+      '3': 'ˇ',
+      '4': 'ˋ',
+      '5': '˙'
+    };
+
+    function syllableToBpmf(rawSyl) {
+      let s = rawSyl.toLowerCase().replace(/ü/g, 'v').replace(/[^a-zv1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, '');
+      if (!s) return '';
+
+      let tone = '5';
+      let plain = '';
+      for (const ch of s) {
+        if (TONE_MARKS_MAP[ch]) {
+          plain += TONE_MARKS_MAP[ch][0];
+          tone = TONE_MARKS_MAP[ch][1];
+        } else if (/[1-5]/.test(ch)) {
+          tone = ch;
+        } else {
+          plain += ch;
+        }
+      }
+
+      if (plain === 'zhi') return 'ㄓ' + BPMF_TONE_SYMBOL[tone];
+      if (plain === 'chi') return 'ㄔ' + BPMF_TONE_SYMBOL[tone];
+      if (plain === 'shi') return 'ㄕ' + BPMF_TONE_SYMBOL[tone];
+      if (plain === 'ri')  return 'ㄖ' + BPMF_TONE_SYMBOL[tone];
+      if (plain === 'zi')  return 'ㄗ' + BPMF_TONE_SYMBOL[tone];
+      if (plain === 'ci')  return 'ㄘ' + BPMF_TONE_SYMBOL[tone];
+      if (plain === 'si')  return 'ㄙ' + BPMF_TONE_SYMBOL[tone];
+
+      let init = '';
+      let rest = plain;
+      for (const k of ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's']) {
+        if (plain.startsWith(k)) {
+          init = INITIAL_BPMF[k];
+          rest = plain.slice(k.length);
+          break;
+        }
+      }
+
+      if (!init) {
+        if (rest.startsWith('yu')) rest = 'v' + rest.slice(2);
+        else if (rest.startsWith('y')) rest = 'i' + rest.slice(1);
+        else if (rest.startsWith('w')) rest = 'u' + rest.slice(1);
+      } else if (['j', 'q', 'x'].includes(init) && rest.startsWith('u')) {
+        rest = 'v' + rest.slice(1);
+      }
+
+      if (init && rest === 'i') rest = 'i';
+      if (init && rest === 'u') rest = 'u';
+      if (init && rest === 'v') rest = 'v';
+
+      const rhyme = RHYME_BPMF[rest] || rest;
+      return `${init}${rhyme}${BPMF_TONE_SYMBOL[tone]}`;
+    }
+
+    function pinyinToZhuyin(pyText) {
+      const tokens = pyText.trim().split(/[\s']+/).filter(Boolean);
+      const out = tokens.map(tok => syllableToBpmf(tok)).filter(Boolean);
+      return out.join(' ');
+    }
 
     let state = {
       words: [],
@@ -1019,6 +1158,22 @@
       const enDone   = word.routes.char_to_en.graduated && word.routes.py_to_en.graduated;
       const st = word.routes[route.id];
 
+      const matrixHtml = `
+        <div class="route-matrix" aria-label="Per-route mastery">
+          ${ROUTES.map(rt => {
+            const rSt = word.routes?.[rt.id] || { streak: 0, graduated: false };
+            const isAct = rt.id === route.id;
+            const stateLabel = rSt.graduated ? '✓' : `${rSt.streak || 0}/2`;
+            return `
+              <div class="rm-cell ${rSt.graduated ? 'grad' : ''} ${isAct ? 'active' : ''}">
+                <span>${rt.label}</span>
+                <span class="rm-state">${stateLabel}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
       const placeholder = route.target === 'char' ? 'Type Traditional 漢字 or 注音…' :
                           route.target === 'py'   ? 'Type Pinyin with tone marks…' :
                                                     'Type English meaning…';
@@ -1063,6 +1218,7 @@
               ${isSpacedReview ? `<span class="review-tag">SPACED REVIEW</span>` : ''}
             </div>
             <div class="prompt-text ${promptVal.length > 16 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
+            ${matrixHtml}
             ${inputHtml}
             <div id="feedbackSlot" style="width:100%;"></div>
           </div>
@@ -1223,7 +1379,9 @@
       saveState();
       renderCard();
 
-      const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
+      const bpmf = pinyinToZhuyin(word.py);
+      const showZhuyinHelp = !isCorrect || route.target === 'char' || route.target === 'py';
+      const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route, bpmf);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
@@ -1235,36 +1393,39 @@
             <div>
               <div class="reveal-zh">${escapeHtml(word.zh)}</div>
               <div class="reveal-py">${escapeHtml(word.py)}</div>
+              ${showZhuyinHelp && bpmf ? `<div class="reveal-bpmf">注音: ${escapeHtml(bpmf)}</div>` : ''}
               <div class="reveal-en">${escapeHtml(word.en)}</div>
             </div>
             ${speechSupported ? `<button type="button" class="audio-btn" onclick="speakZh('${escapeAttr(word.zh)}')" title="Listen">🔊</button>` : ''}
           </div>
           <div id="audioStatus" class="audio-status"></div>
-          ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
+          ${whyText ? `<div class="why-box"><strong>Why &amp; How to Type:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next ➔</button>
         </div>
       `;
     }
 
-    function diagnoseWordError(userVal, word, route) {
+    function diagnoseWordError(userVal, word, route, bpmf) {
+      const bpmfTip = bpmf ? ` Type Zhuyin <strong>${escapeHtml(bpmf)}</strong> to bring up <strong>${escapeHtml(word.zh)}</strong>.` : '';
+
       if (!userVal || userVal === '(Revealed)') {
         if (route.target === 'char') {
           const hint = [...word.zh].map(ch => LOOKALIKES[ch] ? `Watch out: <strong>${ch}</strong> looks like ${LOOKALIKES[ch]}.` : '').filter(Boolean).join(' ');
-          return hint || `Focus on the radical structure of <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}).`;
+          return `${hint}${bpmfTip}`.trim() || `Focus on <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}).`;
         }
         if (route.target === 'py') {
-          return `Pay attention to the exact tone contour in <strong>${escapeHtml(word.py)}</strong>.`;
+          return `Check the tone contour in <strong>${escapeHtml(word.py)}</strong>${bpmf ? ` (<strong>${escapeHtml(bpmf)}</strong>)` : ''}.`;
         }
-        return `Connect <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) directly to “${escapeHtml(word.en)}”.`;
+        return `Connect <strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) to “${escapeHtml(word.en)}”.${bpmfTip}`;
       }
 
       if (route.target === 'py') {
         const uBase = stripTones(userVal).replace(/\s+/g, '').toLowerCase();
         const tBase = stripTones(word.py).replace(/\s+/g, '').toLowerCase();
         if (uBase === tBase) {
-          return `Your syllables (<strong>${escapeHtml(uBase)}</strong>) are right, but the tone marks differed—expected <strong>${escapeHtml(word.py)}</strong>.`;
+          return `Your syllables (<strong>${escapeHtml(uBase)}</strong>) match, but the tone marks differed—expected <strong>${escapeHtml(word.py)}</strong>${bpmf ? ` (<strong>${escapeHtml(bpmf)}</strong>)` : ''}.`;
         }
-        return `You picked/entered <strong>${escapeHtml(userVal)}</strong>; check both syllable spelling and tones for <strong>${escapeHtml(word.py)}</strong>.`;
+        return `You picked/entered <strong>${escapeHtml(userVal)}</strong>; expected <strong>${escapeHtml(word.py)}</strong>${bpmf ? ` (<strong>${escapeHtml(bpmf)}</strong>)` : ''}.`;
       }
 
       if (route.target === 'char') {
@@ -1272,11 +1433,13 @@
         for (const ch of userVal) {
           if (LOOKALIKES[ch]) notes.push(`<strong>${ch}</strong> is easily confused with ${LOOKALIKES[ch]}.`);
         }
-        if (notes.length) return notes.join(' ');
-        return `You picked/wrote <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
+        const baseMsg = notes.length
+          ? notes.join(' ')
+          : `You picked/wrote <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
+        return `${baseMsg}${bpmfTip}`;
       }
 
-      return `You picked/answered “${escapeHtml(userVal)}”; the core meaning here is <strong>${escapeHtml(word.en)}</strong>.`;
+      return `You picked/answered “${escapeHtml(userVal)}”; the core meaning here is <strong>${escapeHtml(word.en)}</strong>.${bpmfTip}`;
     }
 
     window.submitSentenceChunks = function() {
@@ -1315,6 +1478,7 @@
       saveState();
       renderCard();
 
+      const bpmf = pinyinToZhuyin(sentence.py);
       const whyText = isCorrect ? '' : (
         dir === 'en_to_zh'
           ? `Check Mandarin word order: <strong>Subject → Time → Place → Verb + Object</strong>. Expected: <strong>${escapeHtml(sentence.zh)}</strong>.`
@@ -1332,6 +1496,7 @@
             <div>
               <div class="reveal-zh" style="font-size:18px;">${escapeHtml(sentence.zh)}</div>
               <div class="reveal-py">${escapeHtml(sentence.py)}</div>
+              ${!isCorrect && bpmf ? `<div class="reveal-bpmf">注音: ${escapeHtml(bpmf)}</div>` : ''}
               <div class="reveal-en">${escapeHtml(sentence.en)}</div>
             </div>
             ${speechSupported ? `<button type="button" class="audio-btn" onclick="speakZh('${escapeAttr(sentence.zh)}')" title="Listen">🔊</button>` : ''}
@@ -1579,6 +1744,7 @@
             <div>
               <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
               <span style="color:var(--py-primary);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
+              <span style="color:var(--char-primary);font-size:12px;font-weight:700;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span>
               <div style="font-size:13px;color:var(--text);">${escapeHtml(w.en)}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(w.theme || 'General')}</div>
             </div>
