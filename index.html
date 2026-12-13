@@ -367,7 +367,7 @@
     .grad-pill.prog { background: #f1f3f5; color: #495057; }
 
     .reveal-card {
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.9);
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
@@ -381,17 +381,32 @@
     .reveal-en { font-size: 14px; color: var(--text); }
 
     .audio-btn {
-      background: #fff;
+      background: #ffffff;
       border: 1.5px solid var(--border);
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
+      border-radius: 999px;
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      min-height: 42px;
+      padding: 0;
       font-size: 18px;
+      line-height: 1;
       cursor: pointer;
       flex-shrink: 0;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      color: var(--text);
+    }
+
+    .audio-btn:active {
+      background: #f1efe9;
+      transform: scale(0.96);
+    }
+
+    .audio-status {
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .why-box {
@@ -654,7 +669,6 @@
     const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    // Lookalike Traditional character pairs for helpful error explanations
     const LOOKALIKES = {
       '買': '賣 (mài, to sell — has 士 on top)',
       '賣': '買 (mǎi, to buy — no 士 on top)',
@@ -685,6 +699,7 @@
     let selectedChunks = [];
     let poolChunks = [];
     let twVoice = null;
+    let speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
     function loadState() {
       try {
@@ -709,11 +724,10 @@
       updateCounters();
     }
 
-    // One-way zh-TW speech synthesis setup
     function initVoices() {
-      if (!('speechSynthesis' in window)) return;
+      if (!speechSupported) return;
       const pick = () => {
-        const voices = window.speechSynthesis.getVoices();
+        const voices = window.speechSynthesis.getVoices() || [];
         twVoice = voices.find(v => v.lang === 'zh-TW') ||
                   voices.find(v => v.lang && v.lang.toLowerCase().includes('tw')) ||
                   voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
@@ -723,15 +737,37 @@
       window.speechSynthesis.onvoiceschanged = pick;
     }
 
-    function speakZh(text) {
-      if (!('speechSynthesis' in window) || !twVoice) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.voice = twVoice;
-      u.lang = twVoice.lang || 'zh-TW';
-      u.rate = 0.92;
-      window.speechSynthesis.speak(u);
-    }
+    window.speakZh = function(text) {
+      const statusEl = document.getElementById('audioStatus');
+      if (!speechSupported) {
+        if (statusEl) statusEl.textContent = 'Audio not supported in this browser.';
+        return;
+      }
+      if (!twVoice) {
+        const voices = window.speechSynthesis.getVoices() || [];
+        twVoice = voices.find(v => v.lang === 'zh-TW') ||
+                  voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
+                  null;
+      }
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = twVoice?.lang || 'zh-TW';
+        if (twVoice) u.voice = twVoice;
+        u.rate = 0.9;
+        u.onstart = () => { if (statusEl) statusEl.textContent = 'Playing…'; };
+        u.onend = () => { if (statusEl) statusEl.textContent = ''; };
+        u.onerror = () => {
+          if (statusEl) statusEl.textContent = 'iOS could not play Chinese voice (check Silent mode or iOS Chinese voice settings).';
+        };
+        window.speechSynthesis.speak(u);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Audio playback error on this device.';
+      }
+    };
 
     function createEmptyRoutes() {
       const r = {};
@@ -781,7 +817,6 @@
         const th = f.slice(6);
         return state.words.filter(w => w.theme === th);
       }
-      // 'due': words with at least one ungraduated route OR a spaced review due now
       return state.words.filter(w =>
         ROUTES.some(rt => {
           const st = w.routes?.[rt.id];
@@ -1089,11 +1124,13 @@
 
     window.submitChoice = function(chosenId) {
       if (answered) return;
-      const { word, route, mode } = currentCard;
+      const { word, route, mode, options } = currentCard;
+      const pickedOpt = options.find(o => String(o.id) === String(chosenId));
+      const displayAnswer = pickedOpt ? pickedOpt.label : String(chosenId);
       const isCorrect = mode === 'tone'
         ? normalizePy(chosenId) === normalizePy(word.py)
         : String(chosenId) === String(word.id);
-      gradeWord(isCorrect, chosenId);
+      gradeWord(isCorrect, displayAnswer);
     };
 
     window.submitFreeAnswer = function() {
@@ -1155,7 +1192,7 @@
       }
 
       saveState();
-      renderCard(); // hides input buttons cleanly
+      renderCard();
 
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
       const slot = document.getElementById('feedbackSlot');
@@ -1171,8 +1208,9 @@
               <div class="reveal-py">${escapeHtml(word.py)}</div>
               <div class="reveal-en">${escapeHtml(word.en)}</div>
             </div>
-            ${twVoice ? `<button class="audio-btn" onclick="speakZh('${escapeAttr(word.zh)}')" title="Listen">🔊</button>` : ''}
+            ${speechSupported ? `<button type="button" class="audio-btn" onclick="speakZh('${escapeAttr(word.zh)}')" title="Listen">🔊</button>` : ''}
           </div>
+          <div id="audioStatus" class="audio-status"></div>
           ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next ➔</button>
         </div>
@@ -1197,7 +1235,7 @@
         if (uBase === tBase) {
           return `Your syllables (<strong>${escapeHtml(uBase)}</strong>) are right, but the tone marks differed—expected <strong>${escapeHtml(word.py)}</strong>.`;
         }
-        return `You entered <strong>${escapeHtml(userVal)}</strong>; check both syllable spelling and tones for <strong>${escapeHtml(word.py)}</strong>.`;
+        return `You picked/entered <strong>${escapeHtml(userVal)}</strong>; check both syllable spelling and tones for <strong>${escapeHtml(word.py)}</strong>.`;
       }
 
       if (route.target === 'char') {
@@ -1206,10 +1244,10 @@
           if (LOOKALIKES[ch]) notes.push(`<strong>${ch}</strong> is easily confused with ${LOOKALIKES[ch]}.`);
         }
         if (notes.length) return notes.join(' ');
-        return `You wrote <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
+        return `You picked/wrote <strong>${escapeHtml(userVal)}</strong>, whereas the Traditional form is <strong>${escapeHtml(word.zh)}</strong>.`;
       }
 
-      return `You answered “${escapeHtml(userVal)}”; the core meaning here is <strong>${escapeHtml(word.en)}</strong>.`;
+      return `You picked/answered “${escapeHtml(userVal)}”; the core meaning here is <strong>${escapeHtml(word.en)}</strong>.`;
     }
 
     window.submitSentenceChunks = function() {
@@ -1267,8 +1305,9 @@
               <div class="reveal-py">${escapeHtml(sentence.py)}</div>
               <div class="reveal-en">${escapeHtml(sentence.en)}</div>
             </div>
-            ${twVoice ? `<button class="audio-btn" onclick="speakZh('${escapeAttr(sentence.zh)}')" title="Listen">🔊</button>` : ''}
+            ${speechSupported ? `<button type="button" class="audio-btn" onclick="speakZh('${escapeAttr(sentence.zh)}')" title="Listen">🔊</button>` : ''}
           </div>
+          <div id="audioStatus" class="audio-status"></div>
           ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next Sentence ➔</button>
         </div>
@@ -1293,7 +1332,6 @@
       let added = 0;
 
       lines.forEach(line => {
-        // Ignore header lines like "custom vocabulary"
         if (!/[\u4e00-\u9fff]/.test(line)) return;
 
         let zh = '', py = '', en = '', theme = 'General';
@@ -1304,7 +1342,6 @@
           en = parts[2] || '';
           theme = parts[3] || 'General';
         } else {
-          // Split strictly on first two commas so commas inside English stay intact
           const firstComma = line.indexOf(',');
           const secondComma = firstComma !== -1 ? line.indexOf(',', firstComma + 1) : -1;
           if (firstComma !== -1 && secondComma !== -1) {
@@ -1374,7 +1411,6 @@
       }
     });
 
-    // Offline local sentence builder strictly using saved words
     document.getElementById('genLocalSentencesBtn').addEventListener('click', () => {
       if (state.words.length < 2) {
         document.getElementById('sentenceMsg').textContent = 'Add at least a few words first so sentences only use words you know.';
@@ -1409,7 +1445,6 @@
         : 'Add more core words (or use the Gemini generator below) to build new combinations.';
     });
 
-    // Gemini AI Sentence Generator with strict character allowlist verification
     document.getElementById('genAiSentencesBtn').addEventListener('click', async () => {
       const key = document.getElementById('geminiKeyInput').value.trim();
       if (!key) {
@@ -1466,7 +1501,6 @@
       }
     });
 
-    // Export / Import JSON Backup
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1537,7 +1571,6 @@
       renderSavedWords();
     };
 
-    // Helpers
     function cleanZh(s) {
       return s.replace(/[\s，。？！、；：""''（）()]/g, '');
     }
