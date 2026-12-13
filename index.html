@@ -48,7 +48,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px 12px 24px;
+      padding: 12px 14px 24px;
     }
 
     .app {
@@ -56,14 +56,14 @@
       max-width: 460px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       flex: 1;
     }
 
-    /* Compact Single-Row Top Bar */
+    /* Compact Single-Row Top Bar with Balanced Spacing */
     .topbar {
       display: flex;
-      gap: 5px;
+      gap: 7px;
       align-items: center;
       width: 100%;
     }
@@ -74,7 +74,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 9px;
+      padding: 7px 10px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text);
@@ -83,10 +83,10 @@
     }
 
     select {
-      padding-right: 20px;
+      padding-right: 22px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236f6c64' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 7px center;
+      background-position: right 8px center;
       flex: 1 1 0;
       min-width: 0;
       text-overflow: ellipsis;
@@ -95,7 +95,7 @@
     .pill-btn.right {
       flex: 0 0 auto;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 7px 12px;
     }
 
     .status-strip {
@@ -104,7 +104,7 @@
       align-items: center;
       font-size: 11.5px;
       color: var(--muted);
-      padding: 0 2px;
+      padding: 2px 4px 2px;
     }
 
     /* Main Study Card */
@@ -590,7 +590,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.11 · Uploaded Dec 13, 2026 · 9:29 AM PST
+      Version v5.12 · Uploaded Dec 13, 2026 · 9:34 AM PST
     </footer>
   </div>
 
@@ -666,8 +666,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.11',
-      uploadedAt: 'Dec 13, 2026 · 9:29 AM PST'
+      version: 'v5.12',
+      uploadedAt: 'Dec 13, 2026 · 9:34 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
