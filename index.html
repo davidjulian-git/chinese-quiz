@@ -614,7 +614,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.4 · Uploaded Dec 12, 2026 · 8:12 PM PST
+      Version v5.5 · Uploaded Dec 12, 2026 · 8:26 PM PST
     </footer>
   </div>
 
@@ -690,8 +690,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.4',
-      uploadedAt: 'Dec 12, 2026 · 8:12 PM PST'
+      version: 'v5.5',
+      uploadedAt: 'Dec 12, 2026 · 8:26 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -701,6 +701,13 @@
       2: '2 · Learning',
       3: '3 · Knowledge'
     };
+
+    const MODES_META = [
+      { id: 'mc', label: 'Match' },
+      { id: 'free', label: 'Free' },
+      { id: 'tone', label: 'Tone' },
+      { id: 'sentence', label: 'Sentence' }
+    ];
 
     const ROUTES = [
       { id: 'char_to_en', label: '字 → EN', target: 'en', promptType: 'char' },
@@ -821,15 +828,27 @@
       return tokens.map(tok => syllableToBpmf(tok)).filter(Boolean).join(' ');
     }
 
-    function getRouteLevel(st) {
+    function ensureWordTracking(word) {
+      if (!word.routes) word.routes = createEmptyRoutes();
+      if (!word.modeLevels) {
+        word.modeLevels = { mc: 0, free: 0, tone: 0, sentence: 0 };
+      }
+      return word;
+    }
+
+    function getLevelFromEntry(st) {
       if (!st) return 0;
+      if (typeof st === 'number') return Math.max(0, Math.min(3, st));
       if (typeof st.level === 'number') return Math.max(0, Math.min(3, st.level));
       if (st.graduated) return 3;
       return Math.max(0, Math.min(2, st.streak || 0));
     }
 
     function hasGoldStar(word) {
-      return ROUTES.every(rt => getRouteLevel(word.routes?.[rt.id]) >= 3);
+      ensureWordTracking(word);
+      const routesOk = ROUTES.every(rt => getLevelFromEntry(word.routes?.[rt.id]) >= 3);
+      const modesOk = MODES_META.every(m => getLevelFromEntry(word.modeLevels?.[m.id]) >= 3);
+      return routesOk && modesOk;
     }
 
     let state = {
@@ -857,7 +876,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state.words = Array.isArray(parsed.words) ? parsed.words : [];
+          state.words = (Array.isArray(parsed.words) ? parsed.words : []).map(ensureWordTracking);
           state.sentences = Array.isArray(parsed.sentences) ? parsed.sentences : [];
           state.apiKey = parsed.apiKey || '';
         }
@@ -962,14 +981,17 @@
         const th = f.slice(6);
         return state.words.filter(w => w.theme === th);
       }
-      return state.words.filter(w =>
-        ROUTES.some(rt => {
+      return state.words.filter(w => {
+        ensureWordTracking(w);
+        const anyModeBelow3 = MODES_META.some(m => getLevelFromEntry(w.modeLevels?.[m.id]) < 3);
+        const anyRouteDue = ROUTES.some(rt => {
           const st = w.routes?.[rt.id];
-          const lvl = getRouteLevel(st);
+          const lvl = getLevelFromEntry(st);
           if (lvl < 3) return true;
           return st.nextReview && st.nextReview <= now;
-        })
-      );
+        });
+        return anyModeBelow3 || anyRouteDue;
+      });
     }
 
     function pickNextCard() {
@@ -1004,7 +1026,7 @@
         return;
       }
 
-      const word = pool[Math.floor(Math.random() * pool.length)];
+      const word = ensureWordTracking(pool[Math.floor(Math.random() * pool.length)]);
       let routeObj;
 
       if (mode === 'tone') {
@@ -1015,7 +1037,7 @@
         const now = Date.now();
         const dueRoutes = ROUTES.filter(rt => {
           const st = word.routes?.[rt.id];
-          const lvl = getRouteLevel(st);
+          const lvl = getLevelFromEntry(st);
           return lvl < 3 || (st.nextReview && st.nextReview <= now);
         });
         const candidates = dueRoutes.length ? dueRoutes : ROUTES;
@@ -1023,8 +1045,10 @@
       }
 
       const rState = word.routes[routeObj.id] || { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
-      const lvl = getRouteLevel(rState);
-      const isSpacedReview = lvl >= 3 && rState.nextReview && rState.nextReview <= Date.now();
+      const rLvl = getLevelFromEntry(rState);
+      const mLvl = getLevelFromEntry(word.modeLevels?.[mode]);
+      const combinedLvl = Math.min(rLvl, mLvl);
+      const isSpacedReview = rLvl >= 3 && rState.nextReview && rState.nextReview <= Date.now();
 
       let options = [];
       if (mode === 'mc') {
@@ -1038,6 +1062,7 @@
         mode,
         word,
         route: routeObj,
+        combinedLvl,
         isSpacedReview,
         options
       };
@@ -1091,7 +1116,7 @@
               <div style="font-size:20px;font-weight:700;">${hasAny ? 'All Caught Up!' : 'Your Word List Is Empty'}</div>
               <div style="font-size:14px;color:var(--muted);max-width:300px;line-height:1.45;">
                 ${hasAny
-                  ? 'Every route in this filter is at Level 3 (Knowledge) and waiting for its next spaced review.'
+                  ? 'Every route and mode in this filter is at Level 3 (Knowledge).'
                   : 'Tap <strong>Words</strong> above to paste your vocabulary list and start practicing.'}
               </div>
               <button class="pill-btn" onclick="openDrawer()" style="background:var(--text);color:#fff;">
@@ -1124,7 +1149,7 @@
         return;
       }
 
-      const { word, route, mode, isSpacedReview, options } = currentCard;
+      const { word, route, mode, combinedLvl, isSpacedReview, options } = currentCard;
       const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
       const targetLabel = route.target === 'char' ? 'TARGET: CHARACTERS' :
                           route.target === 'py'   ? 'TARGET: PINYIN (TONES)' :
@@ -1133,9 +1158,8 @@
       const promptVal = route.promptType === 'char' ? word.zh :
                         route.promptType === 'py'   ? word.py : word.en;
 
-      const st = word.routes[route.id] || { level: 0 };
-      const lvl = getRouteLevel(st);
       const starred = hasGoldStar(word);
+      const modeShort = MODES_META.find(m => m.id === mode)?.label || mode;
 
       const placeholder = route.target === 'char' ? 'Type Traditional 漢字 or 注音…' :
                           route.target === 'py'   ? 'Type Pinyin with tone marks…' :
@@ -1169,13 +1193,13 @@
           <div class="card-head">
             <span class="target-badge">${targetLabel}</span>
             <div class="card-level-status">
-              <span class="level-chip">${LEVEL_LABELS[lvl]}</span>
-              <span class="gold-star ${starred ? 'earned' : ''}" title="${starred ? 'Mastered across all combinations ★' : 'Reach Level 3 across all combinations for ★'}">★</span>
+              <span class="level-chip" title="${escapeAttr(modeShort)} & ${escapeAttr(route.label)}">${LEVEL_LABELS[combinedLvl]}</span>
+              <span class="gold-star ${starred ? 'earned' : ''}" title="${starred ? 'Mastered across all routes & modes ★' : 'Reach Level 3 across all routes & modes for ★'}">★</span>
             </div>
           </div>
           <div class="card-body">
             <div class="route-meta">
-              Route: <strong>${route.label}</strong>${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
+              <strong>${escapeHtml(modeShort)}</strong> · ${route.label}${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
               ${isSpacedReview ? `<span class="review-tag">SPACED REVIEW</span>` : ''}
             </div>
             <div class="prompt-text ${promptVal.length > 16 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
@@ -1303,14 +1327,18 @@
 
     function gradeWord(isCorrect, userVal) {
       answered = true;
-      const { word, route, isSpacedReview } = currentCard;
-      if (!word.routes) word.routes = createEmptyRoutes();
+      const { word, route, mode, isSpacedReview } = currentCard;
+      ensureWordTracking(word);
       const st = word.routes[route.id] || { level: 0, streak: 0, graduated: false, intervalIdx: 0, nextReview: 0 };
-      const prevLvl = getRouteLevel(st);
+      const prevRLvl = getLevelFromEntry(st);
+      const prevMLvl = getLevelFromEntry(word.modeLevels[mode]);
       let statusBadge = '';
       let justEarnedStar = false;
 
       if (isCorrect) {
+        const nextMLvl = Math.min(3, prevMLvl + 1);
+        word.modeLevels[mode] = nextMLvl;
+
         if (isSpacedReview) {
           st.level = 3;
           st.graduated = true;
@@ -1318,17 +1346,17 @@
           st.nextReview = Date.now() + INTERVAL_DAYS[st.intervalIdx] * DAY_MS;
           statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT ${INTERVAL_DAYS[st.intervalIdx]}D)</span>`;
         } else {
-          const nextLvl = Math.min(3, prevLvl + 1);
-          st.level = nextLvl;
-          st.streak = nextLvl;
-          if (nextLvl === 3) {
+          const nextRLvl = Math.min(3, prevRLvl + 1);
+          st.level = nextRLvl;
+          st.streak = nextRLvl;
+          if (nextRLvl === 3) {
             st.graduated = true;
             st.intervalIdx = 0;
             st.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
             statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (NEXT 3D)</span>`;
           } else {
             st.graduated = false;
-            statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextLvl])}</span>`;
+            statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextRLvl])}</span>`;
           }
         }
         if (hasGoldStar(word)) {
@@ -1336,7 +1364,8 @@
           statusBadge += ` <span class="grad-pill star">★ MASTERY</span>`;
         }
       } else {
-        const wasKnowledge = prevLvl >= 3 || st.graduated;
+        word.modeLevels[mode] = 0;
+        const wasKnowledge = prevRLvl >= 3 || st.graduated;
         st.level = 0;
         st.streak = 0;
         st.graduated = false;
@@ -1439,6 +1468,16 @@
       gradeSentence(false, '(Revealed)');
     };
 
+    function advanceSentenceWordModeLevels(sentenceZh, passed) {
+      state.words.forEach(w => {
+        if (w.zh && sentenceZh.includes(w.zh)) {
+          ensureWordTracking(w);
+          const prev = getLevelFromEntry(w.modeLevels.sentence);
+          w.modeLevels.sentence = passed ? Math.min(3, prev + 1) : 0;
+        }
+      });
+    }
+
     function gradeSentence(isCorrect, userVal) {
       answered = true;
       const { sentence, dir } = currentCard;
@@ -1447,6 +1486,7 @@
       } else {
         sentence.chunkStreak = 0;
       }
+      advanceSentenceWordModeLevels(sentence.zh, isCorrect);
       saveState();
       renderCard();
 
@@ -1520,11 +1560,12 @@
         if (zh && py && en) {
           const exists = state.words.some(w => w.zh === zh && w.py === py);
           if (!exists) {
-            state.words.push({
+            state.words.push(ensureWordTracking({
               id: Date.now() + Math.random(),
               zh, py, en, theme,
-              routes: createEmptyRoutes()
-            });
+              routes: createEmptyRoutes(),
+              modeLevels: { mc: 0, free: 0, tone: 0, sentence: 0 }
+            }));
             added++;
           }
         }
@@ -1684,7 +1725,7 @@
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.words)) state.words = parsed.words;
+          if (Array.isArray(parsed.words)) state.words = parsed.words.map(ensureWordTracking);
           if (Array.isArray(parsed.sentences)) state.sentences = parsed.sentences;
           saveState();
           renderSavedWords();
@@ -1711,6 +1752,7 @@
       }
 
       listEl.innerHTML = filtered.slice(0, 150).map(w => {
+        ensureWordTracking(w);
         const starred = hasGoldStar(w);
         return `
           <div class="word-item">
@@ -1727,8 +1769,12 @@
             </div>
             <div class="route-tags">
               ${ROUTES.map(rt => {
-                const lvl = getRouteLevel(w.routes?.[rt.id]);
-                return `<span class="r-tag ${lvl >= 3 ? 'done' : ''}">${rt.label}: ${lvl}/3</span>`;
+                const lvl = getLevelFromEntry(w.routes?.[rt.id]);
+                return `<span class="r-tag ${lvl >= 3 ? 'done' : ''}">${rt.label}: ${lvl}</span>`;
+              }).join('')}
+              ${MODES_META.map(m => {
+                const lvl = getLevelFromEntry(w.modeLevels?.[m.id]);
+                return `<span class="r-tag ${lvl >= 3 ? 'done' : ''}">${m.label}: ${lvl}</span>`;
               }).join('')}
             </div>
           </div>
