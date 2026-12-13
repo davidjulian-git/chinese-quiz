@@ -48,7 +48,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px 14px 24px;
+      padding: 14px 16px 28px;
     }
 
     .app {
@@ -56,16 +56,17 @@
       max-width: 460px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       flex: 1;
     }
 
-    /* Compact Single-Row Top Bar with Balanced Spacing */
+    /* Top Bar with Generous Spacing */
     .topbar {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       align-items: center;
       width: 100%;
+      scroll-margin-top: 12px;
     }
 
     select, .pill-btn {
@@ -74,7 +75,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 10px;
+      padding: 8px 11px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text);
@@ -95,16 +96,16 @@
     .pill-btn.right {
       flex: 0 0 auto;
       font-weight: 600;
-      padding: 7px 12px;
+      padding: 8px 13px;
     }
 
     .status-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
-      padding: 2px 4px 2px;
+      padding: 2px 6px 4px;
     }
 
     /* Main Study Card */
@@ -142,8 +143,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px 2px;
-      gap: 8px;
+      padding: 14px 18px 4px;
+      gap: 10px;
     }
 
     .target-badge {
@@ -176,14 +177,14 @@
     .card-level-status {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
     }
 
     .level-chip {
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: #f3f1ec;
       color: var(--text);
@@ -209,17 +210,18 @@
     }
 
     .card-body {
-      padding: 18px 18px 22px;
+      padding: 16px 20px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 13px;
+      gap: 15px;
     }
 
     .route-meta {
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .review-tag {
@@ -235,9 +237,9 @@
     }
 
     .prompt-text {
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.35;
       margin: 4px 0;
       word-break: break-word;
     }
@@ -249,7 +251,7 @@
     /* Inputs & Buttons */
     .answer-input {
       width: 100%;
-      padding: 13px 15px;
+      padding: 14px 16px;
       font-size: 18px;
       border-radius: 14px;
       border: 2px solid var(--border);
@@ -257,6 +259,7 @@
       text-align: center;
       color: var(--text);
       outline: none;
+      scroll-margin-top: 90px;
     }
 
     .target-char .answer-input:focus { border-color: var(--char-primary); background: #fff; }
@@ -265,8 +268,9 @@
 
     .btn-row {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       width: 100%;
+      margin-top: 2px;
     }
 
     button.action {
@@ -298,7 +302,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .opt-btn {
@@ -353,7 +357,7 @@
       text-align: left;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       font-size: 14px;
     }
 
@@ -393,10 +397,10 @@
     .reveal-card {
       background: rgba(255,255,255,0.92);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .reveal-zh { font-size: 22px; font-weight: 700; }
@@ -407,10 +411,10 @@
     .why-box {
       background: #fff;
       border-left: 3px solid var(--bad);
-      padding: 8px 10px;
+      padding: 9px 12px;
       border-radius: 8px;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
       color: var(--text);
     }
 
@@ -427,7 +431,7 @@
     /* Version Footnote */
     .version-footnote {
       margin-top: auto;
-      padding-top: 12px;
+      padding-top: 14px;
       text-align: center;
       font-size: 11px;
       color: var(--muted);
@@ -557,16 +561,16 @@
   <div class="app">
     <div class="topbar">
       <select id="filterSelect" aria-label="Filter deck">
-        <option value="due">Due / Working</option>
-        <option value="all">All Words</option>
+        <option value="due">Due</option>
+        <option value="all">All</option>
         <option value="graduated">Mastered ★</option>
       </select>
 
       <select id="modeSelect" aria-label="Study mode">
-        <option value="free">Free Answer</option>
-        <option value="mc">Match / Choice</option>
-        <option value="tone">Tone Practice</option>
-        <option value="sentence">Translation</option>
+        <option value="free">Free</option>
+        <option value="mc">Match</option>
+        <option value="tone">Tone</option>
+        <option value="sentence">Sentence</option>
       </select>
 
       <select id="routeSelect" aria-label="Direction route">
@@ -590,7 +594,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.12 · Uploaded Dec 13, 2026 · 9:34 AM PST
+      Version v5.13 · Uploaded Dec 13, 2026 · 9:41 AM PST
     </footer>
   </div>
 
@@ -666,8 +670,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.12',
-      uploadedAt: 'Dec 13, 2026 · 9:34 AM PST'
+      version: 'v5.13',
+      uploadedAt: 'Dec 13, 2026 · 9:41 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -756,7 +760,8 @@
       'wa': 'ㄨㄚ', 'wai': 'ㄨㄞ', 'wan': 'ㄨㄢ', 'wang': 'ㄨㄤ', 'wei': 'ㄨㄟ', 'wen': 'ㄨㄣ', 'weng': 'ㄨㄥ', 'wo': 'ㄨㄛ', 'wu': 'ㄨ',
       'xi': 'ㄒㄧ', 'xia': 'ㄒㄧㄚ', 'xian': 'ㄒㄧㄢ', 'xiang': 'ㄒㄧㄤ', 'xiao': 'ㄒㄧㄠ', 'xie': 'ㄒㄧㄝ', 'xin': 'ㄒㄧㄣ', 'xing': 'ㄒㄧㄥ', 'xiong': 'ㄒㄩㄥ', 'xiu': 'ㄒㄧㄡ', 'xu': 'ㄒㄩ', 'xuan': 'ㄒㄩㄢ', 'xue': 'ㄒㄩㄝ', 'xun': 'ㄒㄩㄣ',
       'ya': 'ㄧㄚ', 'yan': 'ㄧㄢ', 'yang': 'ㄧㄤ', 'yao': 'ㄧㄠ', 'ye': 'ㄧㄝ', 'yi': 'ㄧ', 'yin': 'ㄧㄣ', 'ying': 'ㄧㄥ', 'yo': 'ㄧㄛ', 'yong': 'ㄩㄥ', 'you': 'ㄧㄡ', 'yu': 'ㄩ', 'yuan': 'ㄩㄢ', 'yue': 'ㄩㄝ', 'yun': 'ㄩㄣ',
-      'za': 'ㄗㄚ', 'zai': 'ㄗㄞ', 'zan': 'ㄗㄢ', 'zang': 'ㄗㄤ', 'zao': 'ㄗㄠ', 'ze': 'ㄗㄜ', 'zei': 'ㄗㄟ', 'zen': 'ㄗㄣ', 'zeng': 'ㄗㄥ', 'zha': 'ㄓㄚ', 'zhai': 'ㄓㄞ', 'zhan': 'ㄓㄢ', 'zhang': 'ㄓㄤ', 'zhao': 'ㄓㄠ', 'zhe': 'ㄓㄜ', 'zhei': 'ㄓㄟ', 'zhen': 'ㄓㄣ', 'zheng': 'ㄓㄥ', 'zhi': 'ㄓ', 'zhong': 'ㄓㄨㄥ', 'zhou': 'ㄓㄡ', 'zhu': 'ㄓㄨ', 'zhua': 'ㄓㄨㄚ', 'zhuai': 'ㄓㄨㄞ', 'zhuan': 'ㄓㄨㄢ', 'zhuang': 'ㄓㄨㄤ', 'zhui': 'ㄓㄨㄟ', 'zhun': 'ㄓㄨㄣ', 'zhuo': 'ㄓㄨㄛ', 'zi': 'ㄗ', 'zong': 'ㄗㄨㄥ', 'zou': 'ㄗㄡ', 'zu': 'ㄗㄨ', 'zuan': 'ㄗㄨㄢ', 'zui': 'ㄗㄨㄟ', 'zun': 'ㄗㄨㄣ', 'zuo': 'ㄗㄨㄛ'
+      'za': 'ㄗㄚ', 'zai': 'ㄗㄞ', 'zan': 'ㄗㄢ', 'zang': 'ㄗㄤ', 'zao': 'ㄗㄠ', 'ze': 'ㄗㄜ', 'zei': 'ㄗㄟ', 'zen': 'ㄗㄣ', 'zeng': 'ㄗㄥ', 'zha': 'ㄓㄚ', 'zhai': 'ㄓㄞ', 'zhan': 'ㄓㄢ', 'zhang': 'ㄓㄤ', 'zhao': 'ㄓㄠ', 'zhe': 'ㄓㄜ', 'zhei': 'ㄓㄟ', 'zhen': 'ㄓㄣ', 'zheng': 'ㄓㄥ', 'zhi': 'ㄓ', 'zhong': 'ㄓㄨㄥ', 'zhou': 'ㄓㄡ', 'zhu': 'ㄓㄨ', 'zhua': 'ㄓㄨㄚ', 'zhuai': 'ㄓㄨㄞ', 'zhuan': 'ㄓㄨㄢ', 'zhuang': 'ㄓㄨㄤ', 'zhui': 'ㄓㄨㄟ', 'zhun': 'ㄓㄨㄣ', 'zhuo': 'ㄓㄨㄛ',
+      'zi': 'ㄗ', 'zong': 'ㄗㄨㄥ', 'zou': 'ㄗㄡ', 'zu': 'ㄗㄨ', 'zuan': 'ㄗㄨㄢ', 'zui': 'ㄗㄨㄟ', 'zun': 'ㄗㄨㄣ', 'zuo': 'ㄗㄨㄛ'
     };
 
     function splitSyllableTone(rawSyl) {
@@ -966,8 +971,8 @@
       const prev = sel.value;
       const themes = [...new Set(state.words.map(w => w.theme).filter(Boolean))].sort();
       sel.innerHTML = `
-        <option value="due">Due / Working</option>
-        <option value="all">All Words</option>
+        <option value="due">Due</option>
+        <option value="all">All</option>
         <option value="graduated">Mastered ★</option>
         ${themes.map(t => `<option value="theme:${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
       `;
