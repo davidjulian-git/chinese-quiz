@@ -395,44 +395,14 @@
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .reveal-zh { font-size: 22px; font-weight: 700; }
     .reveal-py { font-size: 14px; color: var(--py-primary); font-weight: 600; }
     .reveal-bpmf { font-size: 15px; color: var(--char-primary); font-weight: 700; margin-top: 2px; }
     .reveal-en { font-size: 14px; color: var(--text); margin-top: 2px; }
-
-    .audio-btn {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      width: 42px;
-      height: 42px;
-      min-width: 42px;
-      min-height: 42px;
-      padding: 0;
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
-    }
-
-    .audio-btn:active {
-      background: #f1efe9;
-      transform: scale(0.96);
-    }
-
-    .audio-status {
-      font-size: 12px;
-      color: var(--muted);
-    }
 
     .why-box {
       background: #fff;
@@ -620,7 +590,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v5.7 · Uploaded Dec 12, 2026 · 9:11 PM PST
+      Version v5.9 · Uploaded Dec 12, 2026 · 9:18 PM PST
     </footer>
   </div>
 
@@ -696,8 +666,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v5.7',
-      uploadedAt: 'Dec 12, 2026 · 9:11 PM PST'
+      version: 'v5.9',
+      uploadedAt: 'Dec 12, 2026 · 9:18 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -768,11 +738,18 @@
       'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ',
       'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
       'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ', 'ong': 'ㄨㄥ',
-      'i': 'ㄧ', 'ia': 'ㄧㄚ', 'ie': 'ㄧㄝ', 'iao': 'ㄧㄠ', 'iu': 'ㄧㄡ',
+      'i': 'ㄧ', 'ia': 'ㄧㄚ', 'ie': 'ㄧㄝ', 'iao': 'ㄧㄠ',
+      'iu': 'ㄧㄡ', 'iou': 'ㄧㄡ',
       'ian': 'ㄧㄢ', 'in': 'ㄧㄣ', 'iang': 'ㄧㄤ', 'ing': 'ㄧㄥ', 'iong': 'ㄩㄥ',
-      'u': 'ㄨ', 'ua': 'ㄨㄚ', 'uo': 'ㄨㄛ', 'uai': 'ㄨㄞ', 'ui': 'ㄨㄟ',
-      'uan': 'ㄨㄢ', 'un': 'ㄨㄣ', 'uang': 'ㄨㄤ', 'ueng': 'ㄨㄥ',
-      'v': 'ㄩ', 've': 'ㄩㄝ', 'van': 'ㄩㄢ', 'vn': 'ㄩㄣ'
+      'u': 'ㄨ', 'ua': 'ㄨㄚ', 'uo': 'ㄨㄛ', 'uai': 'ㄨㄞ',
+      'ui': 'ㄨㄟ', 'uei': 'ㄨㄟ',
+      'uan': 'ㄨㄢ',
+      'un': 'ㄨㄣ', 'uen': 'ㄨㄣ',
+      'uang': 'ㄨㄤ', 'ueng': 'ㄨㄥ',
+      'v': 'ㄩ', 'iv': 'ㄩ',
+      've': 'ㄩㄝ', 'ive': 'ㄩㄝ',
+      'van': 'ㄩㄢ', 'ivan': 'ㄩㄢ',
+      'vn': 'ㄩㄣ', 'ivn': 'ㄩㄣ'
     };
 
     const BPMF_TONE_SYMBOL = {
@@ -826,7 +803,15 @@
         rest = 'v' + rest.slice(1);
       }
 
-      const rhyme = RHYME_BPMF[rest] || rest;
+      let rhyme = RHYME_BPMF[rest];
+      if (!rhyme && rest.startsWith('i') && RHYME_BPMF[rest.slice(1)]) {
+        rhyme = 'ㄧ' + RHYME_BPMF[rest.slice(1)];
+      }
+      if (!rhyme && rest.startsWith('u') && RHYME_BPMF[rest.slice(1)]) {
+        rhyme = 'ㄨ' + RHYME_BPMF[rest.slice(1)];
+      }
+      if (!rhyme) rhyme = rest;
+
       return `${init}${rhyme}${BPMF_TONE_SYMBOL[tone]}`;
     }
 
@@ -927,8 +912,6 @@
     let answered = false;
     let selectedChunks = [];
     let poolChunks = [];
-    let twVoice = null;
-    let speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
     function renderVersionFootnote() {
       const el = document.getElementById('versionFootnote');
@@ -959,51 +942,6 @@
       updateFilterThemes();
       updateCounters();
     }
-
-    function initVoices() {
-      if (!speechSupported) return;
-      const pick = () => {
-        const voices = window.speechSynthesis.getVoices() || [];
-        twVoice = voices.find(v => v.lang === 'zh-TW') ||
-                  voices.find(v => v.lang && v.lang.toLowerCase().includes('tw')) ||
-                  voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
-                  null;
-      };
-      pick();
-      window.speechSynthesis.onvoiceschanged = pick;
-    }
-
-    window.speakZh = function(text) {
-      const statusEl = document.getElementById('audioStatus');
-      if (!speechSupported) {
-        if (statusEl) statusEl.textContent = 'Audio not supported in this browser.';
-        return;
-      }
-      if (!twVoice) {
-        const voices = window.speechSynthesis.getVoices() || [];
-        twVoice = voices.find(v => v.lang === 'zh-TW') ||
-                  voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
-                  null;
-      }
-      try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = twVoice?.lang || 'zh-TW';
-        if (twVoice) u.voice = twVoice;
-        u.rate = 0.9;
-        u.onstart = () => { if (statusEl) statusEl.textContent = 'Playing…'; };
-        u.onend = () => { if (statusEl) statusEl.textContent = ''; };
-        u.onerror = () => {
-          if (statusEl) statusEl.textContent = 'iOS could not play Chinese voice (check Silent mode or iOS Chinese voice settings).';
-        };
-        window.speechSynthesis.speak(u);
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Audio playback error on this device.';
-      }
-    };
 
     function updateFilterThemes() {
       const sel = document.getElementById('filterSelect');
@@ -1432,15 +1370,11 @@
             <span>${statusBadge}</span>
           </div>
           <div class="reveal-card">
-            <div>
-              <div class="reveal-zh">${escapeHtml(word.zh)}</div>
-              <div class="reveal-py">${escapeHtml(word.py)}</div>
-              ${showZhuyinHelp && bpmf ? `<div class="reveal-bpmf">注音: ${escapeHtml(bpmf)}</div>` : ''}
-              <div class="reveal-en">${escapeHtml(word.en)}</div>
-            </div>
-            ${speechSupported ? `<button type="button" class="audio-btn" onclick="speakZh('${escapeAttr(word.zh)}')" title="Listen">🔊</button>` : ''}
+            <div class="reveal-zh">${escapeHtml(word.zh)}</div>
+            <div class="reveal-py">${escapeHtml(word.py)}</div>
+            ${showZhuyinHelp && bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
+            <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
-          <div id="audioStatus" class="audio-status"></div>
           ${whyText ? `<div class="why-box"><strong>Why &amp; How to Type:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next ➔</button>
         </div>
@@ -1448,7 +1382,7 @@
     }
 
     function diagnoseWordError(userVal, word, route, bpmf) {
-      const bpmfTip = bpmf ? ` Type Zhuyin <strong>${escapeHtml(bpmf)}</strong> to bring up <strong>${escapeHtml(word.zh)}</strong>.` : '';
+      const bpmfTip = bpmf ? ` Type <strong>${escapeHtml(bpmf)}</strong> to bring up <strong>${escapeHtml(word.zh)}</strong>.` : '';
 
       if (!userVal || userVal === '(Revealed)') {
         if (route.target === 'char') {
@@ -1548,15 +1482,11 @@
             <span class="grad-pill ${isCorrect ? 'up' : 'prog'}">STREAK ${sentence.chunkStreak}/2</span>
           </div>
           <div class="reveal-card">
-            <div>
-              <div class="reveal-zh" style="font-size:18px;">${escapeHtml(sentence.zh)}</div>
-              <div class="reveal-py">${escapeHtml(sentence.py)}</div>
-              ${!isCorrect && bpmf ? `<div class="reveal-bpmf">注音: ${escapeHtml(bpmf)}</div>` : ''}
-              <div class="reveal-en">${escapeHtml(sentence.en)}</div>
-            </div>
-            ${speechSupported ? `<button type="button" class="audio-btn" onclick="speakZh('${escapeAttr(sentence.zh)}')" title="Listen">🔊</button>` : ''}
+            <div class="reveal-zh" style="font-size:18px;">${escapeHtml(sentence.zh)}</div>
+            <div class="reveal-py">${escapeHtml(sentence.py)}</div>
+            ${!isCorrect && bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
+            <div class="reveal-en">${escapeHtml(sentence.en)}</div>
           </div>
-          <div id="audioStatus" class="audio-status"></div>
           ${whyText ? `<div class="why-box"><strong>Why:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;margin-top:4px;" onclick="pickNextCard()">Next Sentence ➔</button>
         </div>
@@ -1899,7 +1829,6 @@
 
     renderVersionFootnote();
     loadState();
-    initVoices();
     updateFilterThemes();
     updateCounters();
     pickNextCard();
