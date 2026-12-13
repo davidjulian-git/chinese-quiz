@@ -61,7 +61,7 @@
     /* Museum Catalog Top Controls */
     .topbar {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       width: 100%;
       scroll-margin-top: 12px;
@@ -73,20 +73,20 @@
       background: var(--placard);
       border: 1px solid var(--rule);
       border-radius: 0;
-      padding: 8px 10px;
-      font-size: 11.5px;
+      padding: 8px 9px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: var(--ink);
       cursor: pointer;
       white-space: nowrap;
     }
 
     select {
-      padding-right: 22px;
+      padding-right: 20px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.4' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 7px center;
+      background-position: right 6px center;
       flex: 1 1 0;
       min-width: 0;
       text-overflow: ellipsis;
@@ -96,9 +96,9 @@
       flex: 0 0 auto;
       background: var(--ink);
       color: #ffffff;
-      padding: 8px 13px;
+      padding: 8px 11px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
     .status-strip {
@@ -108,9 +108,43 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       color: var(--muted);
-      padding: 2px 2px 4px;
-      letter-spacing: 0.04em;
+      padding: 2px 2px 0;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
+      gap: 8px;
+    }
+
+    /* Deck Progress Bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0 2px 2px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e5e1d8;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      transition: width 0.25s ease;
     }
 
     /* Museum Placard Card */
@@ -591,14 +625,11 @@
         <option value="sentence">Sentence</option>
       </select>
 
-      <select id="routeSelect" aria-label="Direction route">
-        <option value="mixed">All Routes</option>
-        <option value="char_to_en">字 → EN</option>
-        <option value="char_to_py">字 → Pinyin</option>
-        <option value="py_to_char">Pinyin → 字</option>
-        <option value="en_to_char">EN → 字</option>
-        <option value="py_to_en">Pinyin → EN</option>
-        <option value="en_to_py">EN → Pinyin</option>
+      <select id="orderSelect" aria-label="Queue priority order">
+        <option value="smart">Smart Queue</option>
+        <option value="unseen">Unseen First</option>
+        <option value="weakest">Weakest First</option>
+        <option value="random">Random</option>
       </select>
 
       <button class="pill-btn right" id="openDrawerBtn">Words</button>
@@ -609,10 +640,20 @@
       <span id="gradCounter">0 ★ Mastered</span>
     </div>
 
+    <div class="progress-wrap" aria-label="Deck exploration progress">
+      <div class="progress-meta">
+        <span id="progressLabel">0 / 0 touched (0%)</span>
+        <span id="unseenLabel">0 unseen</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.0 · Museum Label · Uploaded Dec 13, 2026 · 9:52 AM PST
+      Version v6.1 · Museum Label · Uploaded Dec 13, 2026 · 10:07 AM PST
     </footer>
   </div>
 
@@ -688,8 +729,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.0 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 9:52 AM PST'
+      version: 'v6.1 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 10:07 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -786,6 +827,9 @@
           word.matrix[rt.id].level = clampLevel(word.matrix[rt.id].level);
         });
       }
+      if (typeof word.attempts !== 'number') {
+        word.attempts = countCorrectEngagements(word) > 0 ? 1 : 0;
+      }
       return word;
     }
 
@@ -814,6 +858,11 @@
         });
       });
       return total;
+    }
+
+    function isWordTouched(word) {
+      ensureWordTracking(word);
+      return (word.attempts || 0) > 0 || countCorrectEngagements(word) > 0;
     }
 
     function hasGoldStar(word) {
@@ -859,6 +908,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateFilterThemes();
       updateCounters();
+      updateProgressBar();
     }
 
     function updateFilterThemes() {
@@ -884,6 +934,18 @@
       document.getElementById('drawerStats').textContent = `${totalWords} words · ${state.sentences.length} sentences`;
     }
 
+    function updateProgressBar() {
+      const viewPool = getFilteredWords();
+      const total = viewPool.length;
+      const touched = viewPool.filter(isWordTouched).length;
+      const unseen = Math.max(0, total - touched);
+      const pct = total > 0 ? Math.round((touched / total) * 100) : 0;
+
+      document.getElementById('progressLabel').textContent = `${touched} / ${total} touched (${pct}%)`;
+      document.getElementById('unseenLabel').textContent = `${unseen} unseen`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
     function getFilteredWords() {
       const f = document.getElementById('filterSelect').value;
       const now = Date.now();
@@ -905,8 +967,40 @@
       });
     }
 
+    function selectWordFromPool(pool) {
+      const orderMode = document.getElementById('orderSelect').value;
+      if (orderMode === 'random') {
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      const scored = pool.map(w => {
+        ensureWordTracking(w);
+        const touched = isWordTouched(w);
+        const eng = countCorrectEngagements(w);
+        const boxes = countCompletedBoxes(w);
+        let priorityScore = eng * 10 + boxes * 3;
+        if (orderMode === 'unseen') {
+          priorityScore = (touched ? 10000 : 0) + eng;
+        } else if (orderMode === 'weakest') {
+          priorityScore = eng * 10 + (touched ? 0 : -50);
+        } else {
+          // 'smart': untouched words come first (0), then lowest engagement score
+          priorityScore = (touched ? 1000 : 0) + eng;
+        }
+        return { word: w, priorityScore, jitter: Math.random() };
+      });
+
+      scored.sort((a, b) => {
+        if (a.priorityScore !== b.priorityScore) return a.priorityScore - b.priorityScore;
+        return a.jitter - b.jitter;
+      });
+
+      return scored[0].word;
+    }
+
     function pickNextCard() {
       answered = false;
+      updateProgressBar();
       const mode = document.getElementById('modeSelect').value;
       const routeChoice = document.getElementById('routeSelect').value;
 
@@ -937,8 +1031,7 @@
         return;
       }
 
-      const idxInAll = Math.floor(Math.random() * pool.length);
-      const word = ensureWordTracking(pool[idxInAll]);
+      const word = ensureWordTracking(selectWordFromPool(pool));
       const catalogIndex = Math.max(1, state.words.indexOf(word) + 1);
       let routeObj;
 
@@ -1071,6 +1164,7 @@
       const starred = hasGoldStar(word);
       const modeShort = MODES_META.find(m => m.id === mode)?.label || mode;
       const catNo = String(catalogIndex).padStart(3, '0');
+      const isNewWord = !isWordTouched(word);
 
       const placeholder = route.target === 'char' ? 'Type Traditional 漢字…' :
                           route.target === 'py'   ? 'Type Pinyin with tone marks…' :
@@ -1112,6 +1206,7 @@
           <div class="placard-body">
             <div class="route-caption">
               NO. ${catNo} · <strong>${route.label} · ${escapeHtml(modeShort)}</strong>${word.theme ? ` · ${escapeHtml(word.theme)}` : ''}
+              ${isNewWord ? `<span class="review-tag">UNSEEN</span>` : ''}
               ${isSpacedReview ? `<span class="review-tag">REVIEW</span>` : ''}
             </div>
             <div class="exhibit-prompt ${promptVal.length > 14 ? 'medium' : ''}">${escapeHtml(promptVal)}</div>
@@ -1245,6 +1340,8 @@
       answered = true;
       const { word, route, mode, isSpacedReview } = currentCard;
       ensureWordTracking(word);
+      word.attempts = (word.attempts || 0) + 1;
+
       const rEntry = word.matrix[route.id];
       const prevBoxLvl = getBoxLevel(word, route.id, mode);
       let statusBadge = '';
@@ -1454,6 +1551,7 @@
             state.words.push(ensureWordTracking({
               id: Date.now() + Math.random(),
               zh, py, en, theme,
+              attempts: 0,
               matrix: createEmptyMatrix()
             }));
             added++;
@@ -1740,7 +1838,7 @@
       return String(s).replace(/'/g, "\\'");
     }
 
-    ['filterSelect', 'modeSelect', 'routeSelect'].forEach(id => {
+    ['filterSelect', 'modeSelect', 'orderSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
@@ -1748,6 +1846,7 @@
     loadState();
     updateFilterThemes();
     updateCounters();
+    updateProgressBar();
     pickNextCard();
   </script>
 </body>
