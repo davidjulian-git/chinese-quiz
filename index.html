@@ -656,7 +656,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.2 · Museum Label · Uploaded Dec 13, 2026 · 10:10 AM PST
+      Version v6.3 · Museum Label · Uploaded Dec 13, 2026 · 10:14 AM PST
     </footer>
   </div>
 
@@ -714,7 +714,7 @@
           <button class="small-btn" id="exportJsonBtn">Export Backup (.json)</button>
           <label class="small-btn" style="cursor:pointer;">
             Restore Backup
-            <input type="file" id="importJsonFile" accept=".json,application/json,text/plain,*/*" style="display:none;" />
+            <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
           </label>
           <button class="small-btn" id="copyWordsTextBtn">Copy Formatted List</button>
         </div>
@@ -734,8 +734,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.2 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 10:10 AM PST'
+      version: 'v6.3 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 10:14 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -1748,14 +1748,15 @@
       const reader = new FileReader();
       reader.onload = ev => {
         try {
-          const parsed = JSON.parse(ev.target.result);
+          const text = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+          const parsed = JSON.parse(text);
           const rawList = Array.isArray(parsed)
             ? parsed
             : (Array.isArray(parsed.words) ? parsed.words : (Array.isArray(parsed.vocab) ? parsed.vocab : null));
 
           if (!rawList) {
             msgEl.style.color = 'var(--bad)';
-            msgEl.textContent = 'Could not find a word list inside that JSON file.';
+            msgEl.textContent = 'No word list found inside JSON.';
             return;
           }
 
@@ -1767,10 +1768,10 @@
           saveState();
           renderSavedWords();
           msgEl.style.color = 'var(--ok)';
-          msgEl.textContent = `Restored ${normalized.length} words from ${file.name}!`;
+          msgEl.textContent = `Restored ${normalized.length} words from ${file.name}.`;
         } catch (err) {
           msgEl.style.color = 'var(--bad)';
-          msgEl.textContent = 'Invalid JSON file format.';
+          msgEl.textContent = `Invalid JSON: ${err.message}`;
         } finally {
           e.target.value = '';
         }
