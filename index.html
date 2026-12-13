@@ -558,6 +558,9 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .small-btn.primary {
@@ -653,7 +656,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v6.1 · Museum Label · Uploaded Dec 13, 2026 · 10:07 AM PST
+      Version v6.2 · Museum Label · Uploaded Dec 13, 2026 · 10:10 AM PST
     </footer>
   </div>
 
@@ -711,9 +714,11 @@
           <button class="small-btn" id="exportJsonBtn">Export Backup (.json)</button>
           <label class="small-btn" style="cursor:pointer;">
             Restore Backup
-            <input type="file" id="importJsonFile" accept=".json" style="display:none;" />
+            <input type="file" id="importJsonFile" accept=".json,application/json,text/plain,*/*" style="display:none;" />
           </label>
+          <button class="small-btn" id="copyWordsTextBtn">Copy Formatted List</button>
         </div>
+        <div id="backupMsg" style="font-size:12px;color:var(--ok);"></div>
       </div>
 
       <!-- Saved Word List -->
@@ -729,8 +734,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v6.1 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 10:07 AM PST'
+      version: 'v6.2 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 10:10 AM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -795,6 +800,24 @@
         };
       });
       return m;
+    }
+
+    function normalizeImportedWord(rawWord) {
+      if (!rawWord || typeof rawWord !== 'object') return null;
+      const zh = String(rawWord.zh || rawWord.traditional || rawWord.hanzi || rawWord.word || '').trim();
+      const py = String(rawWord.py || rawWord.pinyin || '').trim();
+      const en = String(rawWord.en || rawWord.english || rawWord.meaning || '').trim();
+      const theme = String(rawWord.theme || rawWord.category || 'General').trim() || 'General';
+      if (!zh || !py || !en) return null;
+
+      return ensureWordTracking({
+        ...rawWord,
+        id: rawWord.id || (Date.now() + Math.random()),
+        zh,
+        py,
+        en,
+        theme
+      });
     }
 
     function ensureWordTracking(word) {
@@ -892,7 +915,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state.words = (Array.isArray(parsed.words) ? parsed.words : []).map(ensureWordTracking);
+          state.words = (Array.isArray(parsed.words) ? parsed.words : []).map(normalizeImportedWord).filter(Boolean);
           state.sentences = Array.isArray(parsed.sentences) ? parsed.sentences : [];
           state.apiKey = parsed.apiKey || '';
         }
@@ -977,14 +1000,12 @@
         ensureWordTracking(w);
         const touched = isWordTouched(w);
         const eng = countCorrectEngagements(w);
-        const boxes = countCompletedBoxes(w);
-        let priorityScore = eng * 10 + boxes * 3;
+        let priorityScore;
         if (orderMode === 'unseen') {
           priorityScore = (touched ? 10000 : 0) + eng;
         } else if (orderMode === 'weakest') {
           priorityScore = eng * 10 + (touched ? 0 : -50);
         } else {
-          // 'smart': untouched words come first (0), then lowest engagement score
           priorityScore = (touched ? 1000 : 0) + eng;
         }
         return { word: w, priorityScore, jitter: Math.random() };
@@ -1002,7 +1023,6 @@
       answered = false;
       updateProgressBar();
       const mode = document.getElementById('modeSelect').value;
-      const routeChoice = document.getElementById('routeSelect').value;
 
       if (mode === 'sentence') {
         if (!state.sentences.length) {
@@ -1011,9 +1031,7 @@
           return;
         }
         const s = state.sentences[Math.floor(Math.random() * state.sentences.length)];
-        const dir = (routeChoice === 'char_to_en' || routeChoice === 'py_to_en') ? 'zh_to_en' :
-                    (routeChoice === 'en_to_char' || routeChoice === 'en_to_py') ? 'en_to_zh' :
-                    (Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh');
+        const dir = Math.random() < 0.5 ? 'zh_to_en' : 'en_to_zh';
         const stage = (s.chunkStreak || 0) >= 2 ? 2 : 1;
         currentCard = { type: 'sentence', sentence: s, dir, stage };
         if (dir === 'en_to_zh' && stage === 1) {
@@ -1037,8 +1055,6 @@
 
       if (mode === 'tone') {
         routeObj = ROUTES.find(r => r.id === 'char_to_py');
-      } else if (routeChoice !== 'mixed') {
-        routeObj = ROUTES.find(r => r.id === routeChoice) || ROUTES[0];
       } else {
         const unmasteredRoutes = ROUTES.filter(rt =>
           MODES_META.some(m => getBoxLevel(word, rt.id, m.id) < 3)
@@ -1119,10 +1135,10 @@
               <div style="font-size:13.5px;color:var(--muted);max-width:300px;line-height:1.5;">
                 ${hasAny
                   ? 'Every entry in this view has reached Level 3 across all 24 route-and-mode combinations.'
-                  : 'Tap <strong>Words</strong> above to import your Traditional Mandarin vocabulary list.'}
+                  : 'Tap <strong>Words</strong> above to import or restore your Traditional Mandarin vocabulary list.'}
               </div>
               <button class="pill-btn right" onclick="openDrawer()">
-                ${hasAny ? 'Manage Archive' : 'Import Words'}
+                ${hasAny ? 'Manage Archive' : 'Import / Restore Words'}
               </button>
             </div>
           </div>
@@ -1704,22 +1720,59 @@
       a.download = `chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      document.getElementById('backupMsg').textContent = `Exported ${state.words.length} words.`;
+    });
+
+    document.getElementById('copyWordsTextBtn').addEventListener('click', async () => {
+      const msgEl = document.getElementById('backupMsg');
+      if (!state.words.length) {
+        msgEl.textContent = 'No words saved to copy yet.';
+        return;
+      }
+      const formatted = state.words
+        .map(w => `${w.zh} | ${w.py} | ${w.en} | ${w.theme || 'General'}`)
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(formatted);
+        msgEl.textContent = `Copied ${state.words.length} formatted words to clipboard!`;
+      } catch {
+        document.getElementById('bulkWordInput').value = formatted;
+        msgEl.textContent = `Loaded ${state.words.length} formatted words into the Import box above so you can Select All & Copy.`;
+      }
     });
 
     document.getElementById('importJsonFile').addEventListener('change', e => {
       const file = e.target.files[0];
+      const msgEl = document.getElementById('backupMsg');
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.words)) state.words = parsed.words.map(ensureWordTracking);
-          if (Array.isArray(parsed.sentences)) state.sentences = parsed.sentences;
+          const rawList = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed.words) ? parsed.words : (Array.isArray(parsed.vocab) ? parsed.vocab : null));
+
+          if (!rawList) {
+            msgEl.style.color = 'var(--bad)';
+            msgEl.textContent = 'Could not find a word list inside that JSON file.';
+            return;
+          }
+
+          const normalized = rawList.map(normalizeImportedWord).filter(Boolean);
+          state.words = normalized;
+          if (!Array.isArray(parsed) && Array.isArray(parsed.sentences)) {
+            state.sentences = parsed.sentences;
+          }
           saveState();
           renderSavedWords();
-          document.getElementById('importMsg').textContent = 'Backup restored!';
-        } catch {
-          alert('Invalid backup file.');
+          msgEl.style.color = 'var(--ok)';
+          msgEl.textContent = `Restored ${normalized.length} words from ${file.name}!`;
+        } catch (err) {
+          msgEl.style.color = 'var(--bad)';
+          msgEl.textContent = 'Invalid JSON file format.';
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
