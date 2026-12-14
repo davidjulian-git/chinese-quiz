@@ -478,10 +478,44 @@
       background: #faf9f6;
       border: 1px solid var(--subtle-rule);
       border-left: 3px solid var(--py-accent);
-      padding: 8px 10px;
-      font-size: 12.2px;
-      line-height: 1.45;
+      padding: 9px 10px;
+      font-size: 12.4px;
+      line-height: 1.48;
       color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .etym-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--subtle-rule);
+    }
+
+    .etym-row:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .etym-char-head {
+      font-weight: 700;
+      color: var(--char-accent);
+      font-size: 13px;
+    }
+
+    .etym-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border: 1px solid var(--subtle-rule);
+      background: #ffffff;
+      color: var(--ink);
+      margin-right: 4px;
     }
 
     .why-box {
@@ -728,7 +762,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.5 · Museum Label · Match-to-Free Bridge
+      Version v7.6 · Museum Label · Component Etymology + Free Bridge
     </footer>
   </div>
 
@@ -757,6 +791,10 @@
             <option value="untouched">Untouched Only</option>
           </select>
         </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="small-btn" id="batchEtymBtn" style="flex:1;">Enrich Etymologies (+20 Words via Gemini)</button>
+        </div>
+        <div id="etymBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
         <div style="font-size:11px;color:var(--muted);">
           Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning (Unlocks Free) · <strong>3</strong> Mastered
         </div>
@@ -773,7 +811,7 @@
           Each press appends <strong>+10 new sentences</strong> to your permanent repository, locked strictly to your reviewed words and growing in complexity as your mastery climbs.
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally)" />
+          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally — powers Etymology & Sentences)" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="small-btn primary" id="genAiSentencesBtn" style="flex:1;">+ Add 10 Mastery-Scaled Sentences</button>
             <button class="small-btn" id="genLocalSentencesBtn">+ Starter Pack</button>
@@ -825,8 +863,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.5 · Museum Label',
-      uploadedAt: 'Match-to-Free Bridge (15-Word Active Pool)'
+      version: 'v7.6 · Museum Label',
+      uploadedAt: 'Component Etymology + 15-Word Free Bridge'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -878,33 +916,84 @@
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
 
+    /* Rich Traditional Character Component & Etymology Dictionary */
+    const CHAR_BREAKDOWNS = {
+      '進': { type: 'Phono-semantic', meaning: '辶 (chuò, walking/movement radical)', sound: '隹 (zhuī, short-tailed bird → phonetic link to jìn)', origin: 'A bird moving forward on a road: originally meant advancing or entering.' },
+      '開': { type: 'Ideographic compound', meaning: '門 (mén, double doors) + 开 (two hands pulling a latch)', sound: '开 (kāi, phonetic/action core)', origin: 'Two hands unbolting a double-leaf gate to open it.' },
+      '地': { type: 'Phono-semantic', meaning: '土 (tǔ, earth/soil)', sound: '也 (yě → historical sound link to dì)', origin: 'Soil/ground under foot; combined with 點 (spot) it means a specific place/location.' },
+      '點': { type: 'Phono-semantic', meaning: '黑 (hēi, black soot/ink)', sound: '占 (zhān → phonetic link to diǎn)', origin: 'A small black ink dot made with a brush; extended to a point, spot, or hour.' },
+      '方': { type: 'Pictograph', meaning: '方 (tied boats / square directional frame)', sound: '方 (fāng, base phonetic)', origin: 'Originally two boats lashed side by side, extended to direction, side, or region.' },
+      '愛': { type: 'Phono-semantic', meaning: '心 (xīn, heart in the center) + 夊 (graceful walking)', sound: '㤅 (ài, phonetic)', origin: 'A heart held inside a gentle, lingering embrace.' },
+      '咖': { type: 'Phono-semantic (loan)', meaning: '口 (kǒu, mouth — marks foreign transliteration)', sound: '加 (jiā → adapted to kā)', origin: 'Transliteration character created for the first syllable of "coffee".' },
+      '啡': { type: 'Phono-semantic (loan)', meaning: '口 (kǒu, mouth — marks foreign transliteration)', sound: '非 (fēi → adapted to fēi)', origin: 'Transliteration character paired with 咖 to spell "coffee" (咖啡).' },
+      '喝': { type: 'Phono-semantic', meaning: '口 (kǒu, mouth)', sound: '曷 (hé → phonetic link to hē)', origin: 'Using the mouth to take in liquid (contrast with 渴 kě, which uses 氵 water for thirst).' },
+      '茶': { type: 'Phono-semantic', meaning: '艸 / 艹 (grass/plant radical on top)', sound: '余 (yú → ancient sound shifted to chá)', origin: 'A bitter medicinal leaf brewed into tea; evolved from 荼.' },
+      '請': { type: 'Phono-semantic', meaning: '言 (yán, speech/words)', sound: '青 (qīng → phonetic link to qǐng)', origin: 'Polite words spoken to invite or request someone.' },
+      '謝': { type: 'Phono-semantic', meaning: '言 (yán, speech/words)', sound: '射 (shè → phonetic link to xiè)', origin: 'Words of gratitude or apology offered in response.' },
+      '說': { type: 'Phono-semantic', meaning: '言 (yán, speech/words)', sound: '兌 (duì → phonetic link to shuō)', origin: 'Expressing thoughts aloud through words.' },
+      '話': { type: 'Phono-semantic', meaning: '言 (yán, speech/words)', sound: '舌 (shé, tongue → phonetic link to huà)', origin: 'Speech produced by the tongue; spoken language or words.' },
+      '語': { type: 'Phono-semantic', meaning: '言 (yán, speech/words)', sound: '吾 (wú → phonetic link to yǔ)', origin: 'Discussing or conversing using structured language.' },
+      '讀': { type: 'Phono-semantic', meaning: '言 (yán, speech/words)', sound: '賣 (mài/dú → phonetic component)', origin: 'Chanting or reading written text aloud.' },
+      '寫': { type: 'Phono-semantic', meaning: '宀 (mián, roof)', sound: '舄 (xì → phonetic link to xiě)', origin: 'Originally placing something safely under a roof; extended to setting words down in writing.' },
+      '學': { type: 'Ideographic compound', meaning: '爻 (counting rods/knowledge) + 冖 (roof) + 子 (child)', sound: '學 (xué, base character)', origin: 'Two hands passing knowledge over a roof to a child studying below.' },
+      '習': { type: 'Ideographic compound', meaning: '羽 (yǔ, wings/feathers) + 白 (nose/self)', sound: '習 (xí, base character)', origin: 'A fledgling bird flapping its wings repeatedly to practice flying.' },
+      '吃': { type: 'Phono-semantic', meaning: '口 (kǒu, mouth)', sound: '乞 (qǐ → phonetic link to chī)', origin: 'Putting food into the mouth to eat.' },
+      '飯': { type: 'Phono-semantic', meaning: '食 / 飠 (food/grain radical)', sound: '反 (fǎn → phonetic link to fàn)', origin: 'Cooked grain/rice served as a meal.' },
+      '水': { type: 'Pictograph', meaning: '水 (flowing river stream with ripples)', sound: '水 (shuǐ, base character)', origin: 'Depicts a winding current flanked by splashes of water.' },
+      '火': { type: 'Pictograph', meaning: '火 (rising flames and sparks)', sound: '火 (huǒ, base character)', origin: 'Depicts flames leaping upward from burning wood.' },
+      '山': { type: 'Pictograph', meaning: '山 (three mountain peaks)', sound: '山 (shān, base character)', origin: 'Sketch of a three-peaked mountain range.' },
+      '人': { type: 'Pictograph', meaning: '人 (person standing in side profile)', sound: '人 (rén, base character)', origin: 'A human figure standing upright on two legs.' },
+      '好': { type: 'Ideographic compound', meaning: '女 (nǚ, woman/mother) + 子 (zǐ, child)', sound: '好 (hǎo, base character)', origin: 'A mother holding her child—symbolizing goodness, warmth, and well-being.' },
+      '家': { type: 'Ideographic compound', meaning: '宀 (mián, roof) + 豕 (shǐ, pig/livestock)', sound: '家 (jiā, base character)', origin: 'A roof sheltering livestock underneath—representing a settled household and family.' },
+      '看': { type: 'Ideographic compound', meaning: '手 (shǒu, hand shading) + 目 (mù, eye)', sound: '看 (kàn, base character)', origin: 'A hand held above the eyes to shade from the sun and look into the distance.' },
+      '聽': { type: 'Phono-semantic', meaning: '耳 (ěr, ear) + 心 (xīn, heart/mind)', sound: '壬 / 𡈼 (tǐng → phonetic link to tīng)', origin: 'Listening attentively with both ear and heart.' },
+      '買': { type: 'Ideographic compound', meaning: '网 (net/wrapping) + 貝 (bèi, cowrie shell money)', sound: '買 (mǎi, base character)', origin: 'Gathering cowrie-shell currency in a net to purchase goods.' },
+      '賣': { type: 'Phono-semantic', meaning: '出 / 士 (going out) + 買 (buying/goods)', sound: '賣 (mài, phonetic shift from mǎi)', origin: 'Sending goods out in exchange for shell money (sell).' },
+      '錢': { type: 'Phono-semantic', meaning: '金 (jīn, metal/bronze)', sound: '戔 (jiān → phonetic link to qián)', origin: 'Metal coin currency cast from bronze or copper.' },
+      '時': { type: 'Phono-semantic', meaning: '日 (rì, sun)', sound: '寺 (sì → phonetic link to shí)', origin: 'Tracking time by the movement of the sun across the sky.' },
+      '間': { type: 'Ideographic compound', meaning: '門 (mén, double doors) + 日 (rì, sun/moon)', sound: '間 (jiān, base character)', origin: 'Sunlight peeking through the crack between closed doors—an interval of space or time.' },
+      '明': { type: 'Ideographic compound', meaning: '日 (rì, sun) + 月 (yuè, moon)', sound: '明 (míng, base character)', origin: 'Sun and moon shining together—bright, clear, and tomorrow.' },
+      '天': { type: 'Ideographic / Pictograph', meaning: '大 (dà, person) + 一 (line above head)', sound: '天 (tiān, base character)', origin: 'The vast sky arching above a human head; extended to day and heaven.' },
+      '氣': { type: 'Pictograph / Phono-semantic', meaning: '气 (rising vapor/clouds) + 米 (mǐ, rice/grain)', sound: '气 (qì, phonetic)', origin: 'Steam rising from cooking rice—vital breath, air, and energy.' },
+      '車': { type: 'Pictograph', meaning: '車 (top-down view of a chariot with axle and wheels)', sound: '車 (chē, base character)', origin: 'A wheeled cart seen from above, showing the central compartment and two wheels.' },
+      '電': { type: 'Phono-semantic', meaning: '雨 (yǔ, rain/weather)', sound: '申 (shēn, lightning bolt → phonetic link to diàn)', origin: 'A bolt of lightning flashing beneath rain clouds—electricity.' },
+      '腦': { type: 'Phono-semantic', meaning: '月 (ròu, flesh/body organ)', sound: '惱 (nǎo → phonetic link to nǎo)', origin: 'The organ inside the skull (brain); paired with 電 to form 電腦 (computer).' },
+      '書': { type: 'Ideographic compound', meaning: '聿 (yù, writing brush) + 曰 (yuē, speech/ink slab)', sound: '書 (shū, base character)', origin: 'A hand holding a brush recording spoken words onto a page—a book or writing.' },
+      '朋友': { type: 'Compound word', meaning: '朋 (two strings of jade/shells) + 友 (two right hands)', sound: 'péngyǒu', origin: '朋 shows paired strings of cowrie shells of equal value; 友 shows two hands reaching out in friendship.' }
+    };
+
     const RADICAL_HOOKS = {
       '氵': { visual: 'three water droplets (氵)', hook: 'liquid/flow' },
-      '口': { visual: 'a square mouth (口)', hook: 'voice/eating/opening' },
-      '言': { visual: 'words/speech (言)', hook: 'talking/asking/saying' },
-      '心': { visual: 'a heart (心)', hook: 'feelings/mind' },
-      '忄': { visual: 'standing heart (忄)', hook: 'mood/emotion' },
-      '手': { visual: 'a hand (手)', hook: 'handling/action' },
-      '扌': { visual: 'hand on the left (扌)', hook: 'pushing/grabbing/doing' },
-      '木': { visual: 'a tree (木)', hook: 'wood/plants/structure' },
-      '日': { visual: 'the sun (日)', hook: 'daylight/time/sun' },
-      '月': { visual: 'moon/flesh (月)', hook: 'month/body/night' },
-      '走': { visual: 'striding legs (走)', hook: 'going/walking/moving' },
-      '食': { visual: 'food/meal (食)', hook: 'eating/meals' },
-      '饣': { visual: 'food radical on the left (饣)', hook: 'snacks/drinks/eating' },
-      '女': { visual: 'a kneeling figure (女)', hook: 'woman/person/role' },
-      '人': { visual: 'walking legs (人)', hook: 'people/someone' },
-      '亻': { visual: 'person on the left (亻)', hook: 'who is doing it' },
-      '目': { visual: 'a sideways eye (目)', hook: 'looking/seeing' },
-      '耳': { visual: 'an ear (耳)', hook: 'hearing/listening' },
-      '門': { visual: 'double doors (門)', hook: 'entry/passage/opening' },
-      '車': { visual: 'a wheeled cart (車)', hook: 'vehicles/riding/travel' },
-      '衣': { visual: 'a robe/garment (衣)', hook: 'clothes/wearing' },
+      '口': { visual: 'square mouth radical (口)', hook: 'voice/eating/transliteration' },
+      '言': { visual: 'speech radical (言)', hook: 'talking/asking/language' },
+      '心': { visual: 'heart radical (心)', hook: 'feelings/mind' },
+      '忄': { visual: 'standing heart radical (忄)', hook: 'mood/emotion' },
+      '手': { visual: 'hand radical (手)', hook: 'handling/action' },
+      '扌': { visual: 'hand radical on the left (扌)', hook: 'pushing/grabbing/doing' },
+      '木': { visual: 'tree/wood radical (木)', hook: 'wood/plants/structure' },
+      '日': { visual: 'sun radical (日)', hook: 'daylight/time/sun' },
+      '月': { visual: 'moon/flesh radical (月)', hook: 'month/body organ/night' },
+      '走': { visual: 'striding legs radical (走)', hook: 'going/walking/moving' },
+      '辶': { visual: 'road/movement radical (辶)', hook: 'motion/travel/advancing' },
+      '食': { visual: 'food radical (食)', hook: 'eating/meals' },
+      '飠': { visual: 'food radical on the left (飠)', hook: 'food/grain/meals' },
+      '女': { visual: 'woman radical (女)', hook: 'woman/person/family' },
+      '人': { visual: 'person radical (人)', hook: 'people/human' },
+      '亻': { visual: 'person radical on the left (亻)', hook: 'person/role' },
+      '目': { visual: 'eye radical (目)', hook: 'looking/seeing' },
+      '耳': { visual: 'ear radical (耳)', hook: 'hearing/listening' },
+      '門': { visual: 'double-door radical (門)', hook: 'entry/passage/opening' },
+      '車': { visual: 'cart/vehicle radical (車)', hook: 'vehicles/riding/travel' },
+      '衣': { visual: 'garment radical (衣)', hook: 'clothes/wearing' },
       '衤': { visual: 'garment radical on the left (衤)', hook: 'fabric/clothing' },
-      '金': { visual: 'gleaming metal (金)', hook: 'gold/coins/value' },
-      '雨': { visual: 'rain under clouds (雨)', hook: 'weather/sky/rain' },
-      '火': { visual: 'flames (火)', hook: 'heat/fire/energy' },
-      '灬': { visual: 'four flame dots below (灬)', hook: 'cooking/heat/spark' }
+      '金': { visual: 'metal/gold radical (金)', hook: 'metal/coins/value' },
+      '雨': { visual: 'rain radical (雨)', hook: 'weather/sky/electricity' },
+      '火': { visual: 'fire radical (火)', hook: 'heat/fire/energy' },
+      '灬': { visual: 'four flame dots below (灬)', hook: 'cooking/heat/spark' },
+      '土': { visual: 'earth/soil radical (土)', hook: 'ground/land/place' },
+      '艹': { visual: 'grass/plant radical (艹)', hook: 'plants/herbs/flowers' },
+      '宀': { visual: 'roof radical (宀)', hook: 'house/shelter/indoors' },
+      '貝': { visual: 'cowrie shell radical (貝)', hook: 'money/value/trade' }
     };
 
     const BASE_GLUE_CHARS = new Set([
@@ -913,6 +1002,7 @@
     ]);
 
     let sortedVocabCache = [];
+    const etymInFlight = new Set();
 
     function rebuildVocabSegmentCache() {
       sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
@@ -950,6 +1040,7 @@
         py,
         en,
         theme,
+        etymology: Array.isArray(rawWord.etymology) ? rawWord.etymology : null,
         attempts: typeof rawWord.attempts === 'number' ? rawWord.attempts : 0,
         matrix: rawWord.matrix
       });
@@ -1074,7 +1165,6 @@
       const ready = pool.filter(w => isWordFreeReady(w, routeChoice));
       if (!ready.length) return [];
 
-      // Prioritize words currently in progress in Free (Level 0 or 1) before already-graduated (Level 2+)
       const inTraining = ready.filter(w => {
         if (routeChoice && routeChoice !== 'mixed') {
           return getBoxLevel(w, routeChoice, 'free') < 2;
@@ -1083,7 +1173,6 @@
       });
 
       const candidates = inTraining.length ? inTraining : ready;
-      // Sort deterministically by strongest Match familiarity first so your most solid words enter the 15-word batch first
       const sorted = [...candidates].sort((a, b) => {
         const diff = getTotalMatchPoints(b) - getTotalMatchPoints(a);
         if (diff !== 0) return diff;
@@ -1468,38 +1557,133 @@
       return shuffle([...variants]).map(py => ({ id: py, label: py }));
     }
 
-    function detectToneCue(syllable) {
-      const s = String(syllable || '');
-      if (/[āēīōūǖ]/.test(s)) return '1st tone (high & flat — hold steady)';
-      if (/[áéíóúǘ]/.test(s)) return '2nd tone (rising pitch — like "huh?")';
-      if (/[ǎěǐǒǔǚ]/.test(s)) return '3rd tone (low & dipping — low rumble)';
-      if (/[àèìòùǜ]/.test(s)) return '4th tone (sharp drop — firm cut-off)';
-      return 'neutral/light tone (quick & relaxed)';
+    /* Character Construction, Radicals, Phonetics & Etymology Builder */
+    function renderEtymologyHtml(word, compact = false) {
+      const chars = [...String(word.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
+
+      // 1. If cached Gemini structural etymology exists on the word, render it directly
+      if (Array.isArray(word.etymology) && word.etymology.length > 0) {
+        return word.etymology.map(item => `
+          <div class="etym-row">
+            <div class="etym-char-head">${escapeHtml(item.char || '')} · <span style="color:var(--muted);font-weight:600;font-size:11.5px;">${escapeHtml(item.type || 'Component Breakdown')}</span></div>
+            <div><span class="etym-tag">MEANING</span>${escapeHtml(item.meaning || '')}</div>
+            ${item.sound ? `<div><span class="etym-tag">SOUND</span>${escapeHtml(item.sound)}</div>` : ''}
+            ${item.origin ? `<div style="color:var(--muted);font-size:11.8px;">${escapeHtml(item.origin)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // 2. Otherwise check our rich built-in character construction dictionary
+      const knownRows = chars.map(ch => {
+        if (CHAR_BREAKDOWNS[ch]) {
+          const info = CHAR_BREAKDOWNS[ch];
+          return `
+            <div class="etym-row">
+              <div class="etym-char-head">${escapeHtml(ch)} · <span style="color:var(--muted);font-weight:600;font-size:11.5px;">${escapeHtml(info.type)}</span></div>
+              <div><span class="etym-tag">MEANING</span>${escapeHtml(info.meaning)}</div>
+              <div><span class="etym-tag">SOUND</span>${escapeHtml(info.sound)}</div>
+              ${!compact ? `<div style="color:var(--muted);font-size:11.8px;">${escapeHtml(info.origin)}</div>` : ''}
+            </div>
+          `;
+        }
+        if (RADICAL_HOOKS[ch]) {
+          const r = RADICAL_HOOKS[ch];
+          return `
+            <div class="etym-row">
+              <div class="etym-char-head">${escapeHtml(ch)} · <span style="color:var(--muted);font-weight:600;font-size:11.5px;">Radical / Base Component</span></div>
+              <div><span class="etym-tag">MEANING</span>Contains <strong>${escapeHtml(r.visual)}</strong> → ${escapeHtml(r.hook)}</div>
+            </div>
+          `;
+        }
+        return null;
+      }).filter(Boolean);
+
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim());
+      const fetchAction = (!compact && hasKey)
+        ? `<div id="etymFetchStatus-${word.id}" style="font-size:11px;color:var(--py-accent);margin-top:4px;">Fetching full radical & phonetic etymology from Gemini…</div>`
+        : (!compact && !hasKey)
+          ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">Add your Gemini API key in <strong>Words</strong> to auto-fetch full component & phonetic etymologies for every character.</div>`
+          : '';
+
+      if (knownRows.length > 0) {
+        return knownRows.join('') + fetchAction;
+      }
+
+      // 3. Compound word fallback before Gemini returns
+      const compoundNote = chars.length > 1
+        ? `<strong>${escapeHtml(word.zh)}</strong> is a ${chars.length}-character compound (${chars.join(' + ')}) pronounced <strong>${escapeHtml(word.py)}</strong> meaning “${escapeHtml(word.en)}”.`
+        : `<strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) means “${escapeHtml(word.en)}”.`;
+
+      const lookalike = chars.map(ch => LOOKALIKES[ch] ? `Watch out: <strong>${ch}</strong> vs ${LOOKALIKES[ch]}.` : '').filter(Boolean)[0];
+      return `<div>${compoundNote} ${lookalike || ''}</div>${fetchAction}`;
     }
 
-    function buildMnemonicHook(word) {
-      const zh = String(word.zh || '');
-      const py = String(word.py || '');
-      const meaning = String(word.en || '').split(';')[0].trim();
+    async function fetchAndCacheWordEtymology(word, rerenderSlot = true) {
+      if (!word || !state.apiKey || !state.apiKey.trim()) return false;
+      if (Array.isArray(word.etymology) && word.etymology.length > 0) return true;
+      if (etymInFlight.has(word.id)) return false;
 
-      let radicalPart = '';
-      for (const ch of zh) {
-        if (RADICAL_HOOKS[ch]) {
-          const info = RADICAL_HOOKS[ch];
-          radicalPart = `Picture <strong>${info.visual}</strong> (${info.hook}) on <strong>${ch}</strong>`;
-          break;
+      etymInFlight.add(word.id);
+      try {
+        const prompt = `Break down the Traditional Chinese word "${word.zh}" (${word.py}, meaning: "${word.en}") character-by-character for an adult Mandarin learner.
+For each Traditional character in "${word.zh}", provide:
+1. "char": the single Traditional character
+2. "type": classification (e.g., "Phono-semantic compound", "Ideographic compound", "Pictograph", "Loan/Transliteration")
+3. "meaning": the semantic radical or meaning-bearing component and what it contributes
+4. "sound": the phonetic component and how its sound relates to the pronunciation "${word.py}" (or note if purely ideographic)
+5. "origin": one concise, accurate sentence explaining the character's historical construction or etymology.
+Return a JSON array of objects in character order.`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    char: { type: 'STRING' },
+                    type: { type: 'STRING' },
+                    meaning: { type: 'STRING' },
+                    sound: { type: 'STRING' },
+                    origin: { type: 'STRING' }
+                  },
+                  required: ['char', 'type', 'meaning', 'sound', 'origin']
+                }
+              }
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (data?.error) throw new Error(data.error.message || 'API error');
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(rawText);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          word.etymology = parsed;
+          saveState();
+          if (rerenderSlot && currentCard?.word?.id === word.id) {
+            const box = document.getElementById('activeEtymologyContainer');
+            if (box) {
+              box.innerHTML = renderEtymologyHtml(word, false);
+            }
+          }
+          return true;
         }
+      } catch (err) {
+        const statusEl = document.getElementById(`etymFetchStatus-${word.id}`);
+        if (statusEl) {
+          statusEl.style.color = 'var(--bad)';
+          statusEl.textContent = `Could not fetch etymology: ${err.message}`;
+        }
+      } finally {
+        etymInFlight.delete(word.id);
       }
-      if (!radicalPart) {
-        radicalPart = `Picture the shape of <strong>${escapeHtml(zh)}</strong>`;
-      }
-
-      const firstSyl = py.trim().split(/\s+/)[0] || py;
-      const toneCue = detectToneCue(firstSyl);
-      const soundHook = `Say <strong>${escapeHtml(py)}</strong> — <em>${escapeHtml(toneCue)}</em> — locking it to “<strong>${escapeHtml(meaning)}</strong>”.`;
-
-      const lookalike = [...zh].map(ch => LOOKALIKES[ch] ? `Don't mix <strong>${ch}</strong> with ${LOOKALIKES[ch]}.` : '').filter(Boolean)[0];
-      return lookalike ? `${radicalPart}; ${soundHook} ${lookalike}` : `${radicalPart}; ${soundHook}`;
+      return false;
     }
 
     window.switchToMatchWarmup = function() {
@@ -1812,7 +1996,6 @@
         rEntry.level = 0;
         rEntry.intervalIdx = 0;
         rEntry.nextReview = 0;
-        // If missed in Free, also step Match down to 1 so it warms back up in Match first
         if (mode === 'free' && rEntry.modes.mc >= MATCH_UNLOCK_LEVEL) {
           rEntry.modes.mc = 1;
         }
@@ -1825,7 +2008,7 @@
       renderCard();
 
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
-      const mnemonicHook = buildMnemonicHook(word);
+      const etymologyHtml = renderEtymologyHtml(word, false);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
@@ -1838,11 +2021,19 @@
             <div class="reveal-py">${escapeHtml(word.py)}</div>
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
-          <div class="memory-box"><strong>Mnemonic:</strong> ${mnemonicHook}</div>
+          <div class="memory-box">
+            <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:0.05em;color:var(--py-accent);text-transform:uppercase;">Character Construction &amp; Etymology</div>
+            <div id="activeEtymologyContainer">${etymologyHtml}</div>
+          </div>
           ${whyText ? `<div class="why-box"><strong>Note:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;" onclick="pickNextCard()">Next ➔</button>
         </div>
       `;
+
+      // Automatically enrich and cache full component + phonetic etymology if API key is present
+      if (!Array.isArray(word.etymology) || word.etymology.length === 0) {
+        fetchAndCacheWordEtymology(word, true);
+      }
     }
 
     function diagnoseWordError(userVal, word, route) {
@@ -1996,6 +2187,42 @@
       pickNextCard();
     });
 
+    document.getElementById('geminiKeyInput').addEventListener('change', e => {
+      state.apiKey = e.target.value.trim();
+      saveState();
+    });
+
+    document.getElementById('batchEtymBtn').addEventListener('click', async () => {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      const msgEl = document.getElementById('etymBatchMsg');
+      if (!key) {
+        msgEl.style.color = 'var(--bad)';
+        msgEl.textContent = 'Paste your Gemini API key below first.';
+        return;
+      }
+      state.apiKey = key;
+      saveState();
+
+      const missing = state.words.filter(w => !Array.isArray(w.etymology) || w.etymology.length === 0).slice(0, 20);
+      if (!missing.length) {
+        msgEl.style.color = 'var(--ok)';
+        msgEl.textContent = 'All saved words already have cached character etymologies.';
+        return;
+      }
+
+      msgEl.style.color = 'var(--muted)';
+      msgEl.textContent = `Fetching radical & phonetic breakdowns for ${missing.length} words…`;
+      let done = 0;
+      for (const w of missing) {
+        const ok = await fetchAndCacheWordEtymology(w, false);
+        if (ok) done++;
+        msgEl.textContent = `Enriched ${done}/${missing.length} words…`;
+      }
+      msgEl.style.color = 'var(--ok)';
+      msgEl.textContent = `Cached radical & phonetic etymologies for ${done} words.`;
+      renderSavedWords();
+    });
+
     document.getElementById('importWordsBtn').addEventListener('click', () => {
       const raw = document.getElementById('bulkWordInput').value;
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -2027,6 +2254,7 @@
             state.words.push(ensureWordTracking({
               id: Date.now() + Math.random(),
               zh, py, en, theme,
+              etymology: null,
               attempts: 0,
               matrix: createEmptyMatrix()
             }));
@@ -2046,7 +2274,7 @@
 
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       if (!state.words.length) return;
-      if (confirm(`Reset all box levels and touched progress back to 0 across your ${state.words.length} words? (Your word list stays intact.)`)) {
+      if (confirm(`Reset all box levels and touched progress back to 0 across your ${state.words.length} words? (Your word list & etymologies stay intact.)`)) {
         state.words.forEach(w => {
           w.attempts = 0;
           w.matrix = createEmptyMatrix();
@@ -2372,7 +2600,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
                 <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} mastered · ${engagements}/72 pts</span>
                 <span style="color:var(--py-accent);font-size:13.5px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${buildMnemonicHook(w)}</div>
+                <div style="font-size:11.5px;color:var(--ink);margin-top:4px;background:#faf9f6;padding:6px 8px;border-left:2px solid var(--py-accent);">${renderEtymologyHtml(w, true)}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
             </div>
