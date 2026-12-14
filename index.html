@@ -619,7 +619,6 @@
       gap: 8px;
     }
 
-    /* Direction x Exercise Matrix Table inside Saved Word Lookup */
     .matrix-table {
       width: 100%;
       border-collapse: collapse;
@@ -726,7 +725,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.3 · Museum Label · Uploaded Dec 13, 2026 · 4:40 PM PST
+      Version v7.4 · Museum Label · Uploaded Dec 13, 2026 · 5:00 PM PST
     </footer>
   </div>
 
@@ -741,7 +740,7 @@
         <button class="pill-btn" id="closeDrawerBtn">Done</button>
       </div>
 
-      <!-- Saved Word Lookup & Stage Breakdown (Moved to Top for Fast Lookup) -->
+      <!-- Saved Word Lookup & Stage Breakdown -->
       <div class="section-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <h3>Word Lookup &amp; Stages</h3>
@@ -822,8 +821,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.3 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 4:40 PM PST'
+      version: 'v7.4 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 5:00 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -872,33 +871,33 @@
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
 
-    const RADICAL_CLUES = {
-      '氵': 'water/liquid radical (three dots on the left)',
-      '口': 'mouth/speech/action radical',
-      '言': 'speech/words radical',
-      '心': 'heart/emotion/mind radical',
-      '忄': 'heart/feeling radical (standing form)',
-      '手': 'hand/action radical',
-      '扌': 'hand/action radical (on the left)',
-      '木': 'tree/wood radical',
-      '日': 'sun/day/time radical',
-      '月': 'moon/month/body-part radical',
-      '走': 'walk/go radical',
-      '食': 'food/eat radical',
-      '饣': 'food/eat radical (on the left)',
-      '女': 'female/person radical',
-      '人': 'person/human radical',
-      '亻': 'person radical (on the left)',
-      '目': 'eye/look radical',
-      '耳': 'ear/listen radical',
-      '門': 'door/gate radical',
-      '車': 'vehicle/car radical',
-      '衣': 'clothing radical',
-      '衤': 'clothing radical (on the left)',
-      '金': 'metal/money/mineral radical',
-      '雨': 'weather/rain radical',
-      '火': 'fire/heat radical',
-      '灬': 'fire/heat dots at the bottom'
+    const RADICAL_HOOKS = {
+      '氵': { visual: 'three water droplets (氵)', hook: 'liquid/flow' },
+      '口': { visual: 'a square mouth (口)', hook: 'voice/eating/opening' },
+      '言': { visual: 'words/speech (言)', hook: 'talking/asking/saying' },
+      '心': { visual: 'a heart (心)', hook: 'feelings/mind' },
+      '忄': { visual: 'standing heart (忄)', hook: 'mood/emotion' },
+      '手': { visual: 'a hand (手)', hook: 'handling/action' },
+      '扌': { visual: 'hand on the left (扌)', hook: 'pushing/grabbing/doing' },
+      '木': { visual: 'a tree (木)', hook: 'wood/plants/structure' },
+      '日': { visual: 'the sun (日)', hook: 'daylight/time/sun' },
+      '月': { visual: 'moon/flesh (月)', hook: 'month/body/night' },
+      '走': { visual: 'striding legs (走)', hook: 'going/walking/moving' },
+      '食': { visual: 'food/meal (食)', hook: 'eating/meals' },
+      '饣': { visual: 'food radical on the left (饣)', hook: 'snacks/drinks/eating' },
+      '女': { visual: 'a kneeling figure (女)', hook: 'woman/person/role' },
+      '人': { visual: 'walking legs (人)', hook: 'people/someone' },
+      '亻': { visual: 'person on the left (亻)', hook: 'who is doing it' },
+      '目': { visual: 'a sideways eye (目)', hook: 'looking/seeing' },
+      '耳': { visual: 'an ear (耳)', hook: 'hearing/listening' },
+      '門': { visual: 'double doors (門)', hook: 'entry/passage/opening' },
+      '車': { visual: 'a wheeled cart (車)', hook: 'vehicles/riding/travel' },
+      '衣': { visual: 'a robe/garment (衣)', hook: 'clothes/wearing' },
+      '衤': { visual: 'garment radical on the left (衤)', hook: 'fabric/clothing' },
+      '金': { visual: 'gleaming metal (金)', hook: 'gold/coins/value' },
+      '雨': { visual: 'rain under clouds (雨)', hook: 'weather/sky/rain' },
+      '火': { visual: 'flames (火)', hook: 'heat/fire/energy' },
+      '灬': { visual: 'four flame dots below (灬)', hook: 'cooking/heat/spark' }
     };
 
     const BASE_GLUE_CHARS = new Set([
@@ -1374,36 +1373,38 @@
       return shuffle([...variants]).map(py => ({ id: py, label: py }));
     }
 
-    function buildMemoryClue(word) {
-      const notes = [];
+    function detectToneCue(syllable) {
+      const s = String(syllable || '');
+      if (/[āēīōūǖ]/.test(s)) return '1st tone (high & flat — hold steady)';
+      if (/[áéíóúǘ]/.test(s)) return '2nd tone (rising pitch — like "huh?")';
+      if (/[ǎěǐǒǔǚ]/.test(s)) return '3rd tone (low & dipping — low rumble)';
+      if (/[àèìòùǜ]/.test(s)) return '4th tone (sharp drop — firm cut-off)';
+      return 'neutral/light tone (quick & relaxed)';
+    }
+
+    function buildMnemonicHook(word) {
       const zh = String(word.zh || '');
       const py = String(word.py || '');
+      const meaning = String(word.en || '').split(';')[0].trim();
 
-      if (zh.includes('兒')) {
-        notes.push('Contains <strong>兒</strong>: full syllable <em>ér/ěr</em> in words like 兒子/女兒, or a book/northern form where Taiwan often prefers 這裡/那裡/玩.');
-      }
-
+      let radicalPart = '';
       for (const ch of zh) {
-        if (LOOKALIKES[ch]) {
-          notes.push(`Watch lookalike <strong>${ch}</strong> vs. ${LOOKALIKES[ch]}.`);
+        if (RADICAL_HOOKS[ch]) {
+          const info = RADICAL_HOOKS[ch];
+          radicalPart = `Picture <strong>${info.visual}</strong> (${info.hook}) on <strong>${ch}</strong>`;
           break;
         }
       }
-
-      if (!notes.length) {
-        for (const ch of zh) {
-          if (RADICAL_CLUES[ch]) {
-            notes.push(`Character clue <strong>${ch}</strong>: ${RADICAL_CLUES[ch]}.`);
-            break;
-          }
-        }
+      if (!radicalPart) {
+        radicalPart = `Picture the shape of <strong>${escapeHtml(zh)}</strong>`;
       }
 
-      if (!notes.length) {
-        notes.push(`Pronounced <strong>${escapeHtml(py)}</strong> — tie the sound to “${escapeHtml(word.en.split(';')[0])}” as you say it out loud.`);
-      }
+      const firstSyl = py.trim().split(/\s+/)[0] || py;
+      const toneCue = detectToneCue(firstSyl);
+      const soundHook = `Say <strong>${escapeHtml(py)}</strong> — <em>${escapeHtml(toneCue)}</em> — locking it to “<strong>${escapeHtml(meaning)}</strong>”.`;
 
-      return notes.join(' ');
+      const lookalike = [...zh].map(ch => LOOKALIKES[ch] ? `Don't mix <strong>${ch}</strong> with ${LOOKALIKES[ch]}.` : '').filter(Boolean)[0];
+      return lookalike ? `${radicalPart}; ${soundHook} ${lookalike}` : `${radicalPart}; ${soundHook}`;
     }
 
     function renderCard() {
@@ -1698,7 +1699,7 @@
       renderCard();
 
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
-      const memoryClue = buildMemoryClue(word);
+      const mnemonicHook = buildMnemonicHook(word);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
@@ -1711,7 +1712,7 @@
             <div class="reveal-py">${escapeHtml(word.py)}</div>
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
-          <div class="memory-box"><strong>Memory Aid:</strong> ${memoryClue}</div>
+          <div class="memory-box"><strong>Mnemonic:</strong> ${mnemonicHook}</div>
           ${whyText ? `<div class="why-box"><strong>Note:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;" onclick="pickNextCard()">Next ➔</button>
         </div>
@@ -1842,7 +1843,6 @@
       `;
     }
 
-    // Drawer & Importers
     function refreshDrawerStats() {
       const totalWords = state.words.length;
       const unlockedSentences = getUnlockedSentences().length;
@@ -2243,7 +2243,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
                 <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} mastered · ${engagements}/72 pts</span>
                 <span style="color:var(--py-accent);font-size:13.5px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${buildMemoryClue(w)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${buildMnemonicHook(w)}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
             </div>
