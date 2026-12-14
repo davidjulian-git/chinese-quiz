@@ -161,7 +161,7 @@
       height: 100%;
       width: 0%;
       background: var(--ink);
-      transition: width 0.25s ease;
+      transition: width 0.2s ease;
     }
 
     /* Museum Placard Card */
@@ -477,6 +477,16 @@
     .reveal-py { font-size: 14.5px; color: var(--py-accent); font-weight: 600; }
     .reveal-en { font-size: 14px; color: var(--ink); margin-top: 2px; }
 
+    .memory-box {
+      background: #faf9f6;
+      border: 1px solid var(--subtle-rule);
+      border-left: 3px solid var(--py-accent);
+      padding: 10px 12px;
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
     .why-box {
       background: #ffffff;
       border-left: 3px solid var(--bad);
@@ -681,6 +691,11 @@
         <option value="en_to_py">EN → Pinyin</option>
       </select>
 
+      <select id="freeRampSelect" aria-label="Free write-in ramp" style="max-width:126px;">
+        <option value="warm_first">Warm First</option>
+        <option value="any_word">Any Word</option>
+      </select>
+
       <select id="sentenceFormatSelect" aria-label="Sentence practice style" style="display:none;max-width:118px;">
         <option value="blocks">Blocks</option>
         <option value="type">Type</option>
@@ -706,7 +721,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.0 · Museum Label · Uploaded Dec 13, 2026 · 1:29 PM PST
+      Version v7.1 · Museum Label · Uploaded Dec 13, 2026 · 4:27 PM PST
     </footer>
   </div>
 
@@ -783,7 +798,14 @@
       <div class="section-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <h3>Saved Vocabulary</h3>
-          <input type="text" id="searchWordInput" placeholder="Search…" style="max-width:160px;padding:6px 10px;font-size:13px;" />
+          <input type="text" id="searchWordInput" placeholder="Search…" style="max-width:140px;padding:6px 10px;font-size:13px;" />
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="vocabFilterSelect" aria-label="Filter saved words" style="max-width:100%;">
+            <option value="all">All Words</option>
+            <option value="unfamiliar">Unfamiliar / Low Score</option>
+            <option value="untouched">Untouched Only</option>
+          </select>
         </div>
         <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -792,8 +814,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.0 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 1:29 PM PST'
+      version: 'v7.1 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 4:27 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -842,10 +864,45 @@
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
 
+    const RADICAL_CLUES = {
+      '氵': 'water/liquid radical (three dots on the left)',
+      '口': 'mouth/speech/action radical',
+      '言': 'speech/words radical',
+      '心': 'heart/emotion/mind radical',
+      '忄': 'heart/feeling radical (standing form)',
+      '手': 'hand/action radical',
+      '扌': 'hand/action radical (on the left)',
+      '木': 'tree/wood radical',
+      '日': 'sun/day/time radical',
+      '月': 'moon/month/body-part radical',
+      '走': 'walk/go radical',
+      '食': 'food/eat radical',
+      '饣': 'food/eat radical (on the left)',
+      '女': 'female/person radical',
+      '人': 'person/human radical',
+      '亻': 'person radical (on the left)',
+      '目': 'eye/look radical',
+      '耳': 'ear/listen radical',
+      '門': 'door/gate radical',
+      '車': 'vehicle/car radical',
+      '衣': 'clothing radical',
+      '衤': 'clothing radical (on the left)',
+      '金': 'metal/money/mineral radical',
+      '雨': 'weather/rain radical',
+      '火': 'fire/heat radical',
+      '灬': 'fire/heat dots at the bottom'
+    };
+
     const BASE_GLUE_CHARS = new Set([
       '我','你','他','她','們','的','了','嗎','呢','不','沒','在','是','有','很','也','都',
       '去','來','想','要','會','能','可以','這','那','裡','上','下','和','跟','。','，','？','！','、',' '
     ]);
+
+    let sortedVocabCache = [];
+
+    function rebuildVocabSegmentCache() {
+      sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
+    }
 
     function clampLevel(val) {
       if (typeof val !== 'number' || Number.isNaN(val)) return 0;
@@ -1045,6 +1102,7 @@
       } catch (e) {
         console.error(e);
       }
+      rebuildVocabSegmentCache();
       if (state.apiKey) {
         document.getElementById('geminiKeyInput').value = state.apiKey;
       }
@@ -1125,8 +1183,17 @@
       });
     }
 
-    function selectWordFromPool(pool) {
+    function selectWordFromPool(pool, mode) {
       const orderMode = document.getElementById('orderSelect').value;
+      const rampMode = document.getElementById('freeRampSelect').value;
+
+      if (mode === 'free' && rampMode === 'warm_first') {
+        const warmPool = pool.filter(w => isWordTouched(w));
+        if (warmPool.length > 0) {
+          pool = warmPool;
+        }
+      }
+
       if (orderMode === 'random') {
         return pool[Math.floor(Math.random() * pool.length)];
       }
@@ -1156,17 +1223,21 @@
       return scored[0].word;
     }
 
-    function syncSentenceFormatVisibility() {
+    function syncModeControlsVisibility() {
       const mode = document.getElementById('modeSelect').value;
       const fmtSel = document.getElementById('sentenceFormatSelect');
+      const freeSel = document.getElementById('freeRampSelect');
       if (fmtSel) {
         fmtSel.style.display = mode === 'sentence' ? 'inline-block' : 'none';
+      }
+      if (freeSel) {
+        freeSel.style.display = mode === 'free' ? 'inline-block' : 'none';
       }
     }
 
     function pickNextCard() {
       answered = false;
-      syncSentenceFormatVisibility();
+      syncModeControlsVisibility();
       updateProgressBar();
       const mode = document.getElementById('modeSelect').value;
       const routeChoice = document.getElementById('routeSelect').value;
@@ -1226,7 +1297,7 @@
         return;
       }
 
-      const word = ensureWordTracking(selectWordFromPool(pool));
+      const word = ensureWordTracking(selectWordFromPool(pool, mode));
       const catalogIndex = Math.max(1, state.words.indexOf(word) + 1);
       let routeObj;
 
@@ -1299,6 +1370,48 @@
         variants.add(rand);
       }
       return shuffle([...variants]).map(py => ({ id: py, label: py }));
+    }
+
+    function buildMemoryClue(word) {
+      const notes = [];
+      const zh = String(word.zh || '');
+      const py = String(word.py || '');
+
+      if (zh.includes('兒')) {
+        notes.push('Contains <strong>兒</strong>: full syllable <em>ér/ěr</em> in words like 兒子/女兒, or a book/northern form where Taiwan often prefers 這裡/那裡/玩.');
+      }
+
+      for (const ch of zh) {
+        if (LOOKALIKES[ch]) {
+          notes.push(`Watch lookalike <strong>${ch}</strong> vs. ${LOOKALIKES[ch]}.`);
+          break;
+        }
+      }
+
+      if (!notes.length) {
+        for (const ch of zh) {
+          if (RADICAL_CLUES[ch]) {
+            notes.push(`Character clue <strong>${ch}</strong>: ${RADICAL_CLUES[ch]}.`);
+            break;
+          }
+        }
+      }
+
+      if (zh.length >= 2) {
+        const parts = [...zh].map(c => {
+          const match = state.words.find(other => other.id !== word.id && other.zh === c);
+          return match ? `${c} (${match.en.split(';')[0]})` : c;
+        });
+        if (parts.some(p => p.includes('('))) {
+          notes.push(`Parts: ${parts.join(' + ')}.`);
+        }
+      }
+
+      if (!notes.length) {
+        notes.push(`Pronounced <strong>${escapeHtml(py)}</strong> — tie the sound to “${escapeHtml(word.en.split(';')[0])}” as you say it out loud.`);
+      }
+
+      return notes.join(' ');
     }
 
     function renderCard() {
@@ -1592,6 +1705,7 @@
       renderCard();
 
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
+      const memoryClue = buildMemoryClue(word);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
         <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
@@ -1604,6 +1718,7 @@
             <div class="reveal-py">${escapeHtml(word.py)}</div>
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
+          <div class="memory-box"><strong>Memory Aid:</strong> ${memoryClue}</div>
           ${whyText ? `<div class="why-box"><strong>Note:</strong> ${whyText}</div>` : ''}
           <button class="action primary" style="width:100%;" onclick="pickNextCard()">Next ➔</button>
         </div>
@@ -1783,6 +1898,7 @@
         }
       });
 
+      rebuildVocabSegmentCache();
       document.getElementById('bulkWordInput').value = '';
       document.getElementById('importMsg').textContent = `Added ${added} new word${added === 1 ? '' : 's'}.`;
       saveState();
@@ -1809,6 +1925,7 @@
       if (!state.words.length) return;
       if (confirm(`Delete all ${state.words.length} saved words and reset progress?`)) {
         state.words = [];
+        rebuildVocabSegmentCache();
         saveState();
         renderSavedWords();
         document.getElementById('importMsg').textContent = 'All words cleared.';
@@ -1947,7 +2064,7 @@
         ? `\nDo NOT repeat or closely duplicate any of these existing repository sentences: ${existingSamples}`
         : '';
 
-      const basePrompt = `You are expanding a Taiwan Mandarin sentence repository. Create 10 distinct, natural Taiwan Mandarin sentences (${tierInfo.lengthGuide}) in TRADITIONAL CHINESE (繁體字) ONLY—NEVER use Simplified Chinese characters.
+      const basePrompt = `You are expanding a Mandarin sentence repository. Create 10 distinct, natural sentences (${tierInfo.lengthGuide}) in TRADITIONAL CHINESE (繁體字) ONLY—NEVER use Simplified Chinese characters.
 CRITICAL CONSTRAINT: Every single Chinese character in "zh" MUST come exclusively from this allowed character set: [${allowedCharList}]. Do NOT use ANY Chinese character outside that bracketed set, even common ones.
 Favor combining higher-mastery words (higher [lvl] numbers) with other active vocabulary from this list: ${vocabSummary}.${avoidNote}
 Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (Pinyin with tone marks), and "en" (natural English translation).`;
@@ -2055,6 +2172,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
           if (!Array.isArray(parsed) && Array.isArray(parsed.sentences)) {
             state.sentences = parsed.sentences;
           }
+          rebuildVocabSegmentCache();
           saveState();
           renderSavedWords();
           msgEl.style.color = 'var(--ok)';
@@ -2070,13 +2188,20 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
     });
 
     document.getElementById('searchWordInput').addEventListener('input', renderSavedWords);
+    document.getElementById('vocabFilterSelect').addEventListener('change', renderSavedWords);
 
     function renderSavedWords() {
       const q = document.getElementById('searchWordInput').value.trim().toLowerCase();
+      const vFilter = document.getElementById('vocabFilterSelect').value;
       const listEl = document.getElementById('savedWordList');
-      const filtered = state.words.filter(w =>
-        !q || w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) || (w.theme || '').toLowerCase().includes(q)
-      );
+
+      const filtered = state.words.filter(w => {
+        ensureWordTracking(w);
+        if (vFilter === 'untouched' && isWordTouched(w)) return false;
+        if (vFilter === 'unfamiliar' && (hasGoldStar(w) || countCorrectEngagements(w) >= 6)) return false;
+        if (!q) return true;
+        return w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) || (w.theme || '').toLowerCase().includes(q);
+      });
 
       if (!filtered.length) {
         listEl.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px;">No words match.</div>`;
@@ -2084,7 +2209,6 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       }
 
       listEl.innerHTML = filtered.slice(0, 150).map(w => {
-        ensureWordTracking(w);
         const starred = hasGoldStar(w);
         const doneBoxes = countCompletedBoxes(w);
         const engagements = countCorrectEngagements(w);
@@ -2097,7 +2221,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
                 <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} boxes · ${engagements}/72</span>
                 <span style="color:var(--py-accent);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(w.theme || 'General')}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${buildMemoryClue(w)}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
             </div>
@@ -2114,6 +2238,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
 
     window.deleteWord = function(id) {
       state.words = state.words.filter(w => w.id !== id);
+      rebuildVocabSegmentCache();
       saveState();
       renderSavedWords();
     };
@@ -2147,12 +2272,11 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
 
     function segmentSentence(zh) {
       const clean = zh.replace(/[。？！，、]/g, '');
-      const sortedWords = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
       const chunks = [];
       let i = 0;
       while (i < clean.length) {
         let matched = '';
-        for (const w of sortedWords) {
+        for (const w of sortedVocabCache) {
           if (clean.startsWith(w, i)) {
             matched = w;
             break;
@@ -2194,7 +2318,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       return String(s).replace(/'/g, "\\'");
     }
 
-    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect', 'sentenceFormatSelect'].forEach(id => {
+    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect', 'freeRampSelect', 'sentenceFormatSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
