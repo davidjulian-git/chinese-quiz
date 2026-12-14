@@ -667,6 +667,8 @@
     <div class="topbar">
       <select id="filterSelect" aria-label="Filter deck">
         <option value="due">Due</option>
+        <option value="free_batch">Free Batch (15)</option>
+        <option value="weekly_free">Weekly Free Sweep</option>
         <option value="all">All</option>
         <option value="graduated">Mastered ★</option>
       </select>
@@ -709,6 +711,7 @@
 
     <div class="status-strip">
       <span id="queueCounter">0 words</span>
+      <span id="freeReadyCounter">0 Free-ready</span>
       <span id="gradCounter">0 ★ Mastered</span>
     </div>
 
@@ -725,7 +728,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.4 · Museum Label · Uploaded Dec 13, 2026 · 5:00 PM PST
+      Version v7.5 · Museum Label · Match-to-Free Bridge
     </footer>
   </div>
 
@@ -749,12 +752,13 @@
         <div style="display:flex;gap:6px;align-items:center;">
           <select id="vocabFilterSelect" aria-label="Filter saved words" style="max-width:100%;">
             <option value="all">All Words</option>
+            <option value="free_ready">Free-Ready (Match Lv 2+)</option>
             <option value="unfamiliar">Unfamiliar / Low Score</option>
             <option value="untouched">Untouched Only</option>
           </select>
         </div>
         <div style="font-size:11px;color:var(--muted);">
-          Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning · <strong>3</strong> Mastered
+          Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning (Unlocks Free) · <strong>3</strong> Mastered
         </div>
         <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -821,11 +825,14 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.4 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 5:00 PM PST'
+      version: 'v7.5 · Museum Label',
+      uploadedAt: 'Match-to-Free Bridge (15-Word Active Pool)'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
+    const FREE_BATCH_CAP = 15;
+    const MATCH_UNLOCK_LEVEL = 2;
+
     const LEVEL_LABELS = {
       0: '0 · New',
       1: '1 · Familiar',
@@ -1024,6 +1031,68 @@
       return countCompletedBoxes(word) >= TOTAL_BOXES;
     }
 
+    /* Match-to-Free Gating Helpers */
+    function getMaxMatchLevel(word) {
+      let maxLvl = 0;
+      const m = word.matrix || {};
+      for (let i = 0; i < ROUTES.length; i++) {
+        const mc = clampLevel(m[ROUTES[i].id]?.modes?.mc);
+        if (mc > maxLvl) maxLvl = mc;
+      }
+      return maxLvl;
+    }
+
+    function getTotalMatchPoints(word) {
+      let pts = 0;
+      const m = word.matrix || {};
+      for (let i = 0; i < ROUTES.length; i++) {
+        pts += clampLevel(m[ROUTES[i].id]?.modes?.mc);
+      }
+      return pts;
+    }
+
+    function getMaxFreeLevel(word) {
+      let maxLvl = 0;
+      const m = word.matrix || {};
+      for (let i = 0; i < ROUTES.length; i++) {
+        const fr = clampLevel(m[ROUTES[i].id]?.modes?.free);
+        if (fr > maxLvl) maxLvl = fr;
+      }
+      return maxLvl;
+    }
+
+    function isWordFreeReady(word, routeChoice = 'mixed') {
+      if (routeChoice && routeChoice !== 'mixed') {
+        const routeMatch = getBoxLevel(word, routeChoice, 'mc');
+        const routeFree = getBoxLevel(word, routeChoice, 'free');
+        return routeMatch >= MATCH_UNLOCK_LEVEL || routeFree > 0 || getTotalMatchPoints(word) >= 3;
+      }
+      return getMaxMatchLevel(word) >= MATCH_UNLOCK_LEVEL || getTotalMatchPoints(word) >= 3 || getMaxFreeLevel(word) > 0;
+    }
+
+    function getActiveFreeBatch(pool, routeChoice = 'mixed') {
+      const ready = pool.filter(w => isWordFreeReady(w, routeChoice));
+      if (!ready.length) return [];
+
+      // Prioritize words currently in progress in Free (Level 0 or 1) before already-graduated (Level 2+)
+      const inTraining = ready.filter(w => {
+        if (routeChoice && routeChoice !== 'mixed') {
+          return getBoxLevel(w, routeChoice, 'free') < 2;
+        }
+        return getMaxFreeLevel(w) < 2;
+      });
+
+      const candidates = inTraining.length ? inTraining : ready;
+      // Sort deterministically by strongest Match familiarity first so your most solid words enter the 15-word batch first
+      const sorted = [...candidates].sort((a, b) => {
+        const diff = getTotalMatchPoints(b) - getTotalMatchPoints(a);
+        if (diff !== 0) return diff;
+        return state.words.indexOf(a) - state.words.indexOf(b);
+      });
+
+      return sorted.slice(0, FREE_BATCH_CAP);
+    }
+
     function getActiveSentenceWords() {
       return state.words
         .filter(isWordTouched)
@@ -1097,7 +1166,7 @@
     function renderVersionFootnote() {
       const el = document.getElementById('versionFootnote');
       if (el) {
-        el.textContent = `Version ${BUILD_INFO.version} · Uploaded ${BUILD_INFO.uploadedAt}`;
+        el.textContent = `Version ${BUILD_INFO.version} · ${BUILD_INFO.uploadedAt}`;
       }
     }
 
@@ -1135,6 +1204,8 @@
       const themes = [...new Set(state.words.map(w => w.theme).filter(Boolean))].sort();
       sel.innerHTML = `
         <option value="due">Due</option>
+        <option value="free_batch">Free Batch (15)</option>
+        <option value="weekly_free">Weekly Free Sweep</option>
         <option value="all">All</option>
         <option value="graduated">Mastered ★</option>
         ${themes.map(t => `<option value="theme:${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
@@ -1147,11 +1218,17 @@
     function updateCounters() {
       const totalWords = state.words.length;
       let starredCount = 0;
+      let freeReadyCount = 0;
       for (let i = 0; i < totalWords; i++) {
         if (hasGoldStar(state.words[i])) starredCount++;
+        if (isWordFreeReady(state.words[i], 'mixed')) freeReadyCount++;
       }
       document.getElementById('queueCounter').textContent = `${totalWords} word${totalWords === 1 ? '' : 's'}`;
-      document.getElementById('gradCounter').textContent = `${starredCount} / ${totalWords} ★ Mastered`;
+      const freeEl = document.getElementById('freeReadyCounter');
+      if (freeEl) {
+        freeEl.textContent = `${freeReadyCount} Free-ready`;
+      }
+      document.getElementById('gradCounter').textContent = `${starredCount} ★ Mastered`;
     }
 
     function updateProgressBar() {
@@ -1171,8 +1248,16 @@
 
     function getFilteredWords() {
       const f = document.getElementById('filterSelect').value;
+      const routeChoice = document.getElementById('routeSelect').value;
       const now = Date.now();
+
       if (f === 'all') return state.words;
+      if (f === 'free_batch') {
+        return getActiveFreeBatch(state.words, routeChoice);
+      }
+      if (f === 'weekly_free') {
+        return state.words.filter(w => isWordFreeReady(w, routeChoice));
+      }
       if (f === 'graduated') {
         return state.words.filter(hasGoldStar);
       }
@@ -1192,11 +1277,15 @@
 
     function selectWordFromPool(pool, mode) {
       const orderMode = document.getElementById('orderSelect').value;
+      const filterMode = document.getElementById('filterSelect').value;
+      const routeChoice = document.getElementById('routeSelect').value;
 
-      if (mode === 'free') {
-        const warmPool = pool.filter(isWordTouched);
-        if (warmPool.length > 0) {
-          pool = warmPool;
+      if (mode === 'free' && filterMode !== 'all' && filterMode !== 'weekly_free') {
+        const batch = getActiveFreeBatch(pool, routeChoice);
+        if (batch.length > 0) {
+          pool = batch;
+        } else {
+          return null;
         }
       }
 
@@ -1293,12 +1382,18 @@
 
       const pool = getFilteredWords();
       if (!pool.length) {
-        currentCard = { type: 'empty_words' };
+        currentCard = { type: 'empty_words', mode };
         renderCard();
         return;
       }
 
       const word = selectWordFromPool(pool, mode);
+      if (!word) {
+        currentCard = { type: 'need_match_warmup' };
+        renderCard();
+        return;
+      }
+
       const catalogIndex = Math.max(1, state.words.indexOf(word) + 1);
       let routeObj;
 
@@ -1407,23 +1502,48 @@
       return lookalike ? `${radicalPart}; ${soundHook} ${lookalike}` : `${radicalPart}; ${soundHook}`;
     }
 
+    window.switchToMatchWarmup = function() {
+      document.getElementById('modeSelect').value = 'mc';
+      document.getElementById('filterSelect').value = 'due';
+      pickNextCard();
+    };
+
     function renderCard() {
       const stage = document.getElementById('mainStage');
 
-      if (!currentCard || currentCard.type === 'empty_words') {
-        const hasAny = state.words.length > 0;
+      if (currentCard && currentCard.type === 'need_match_warmup') {
         stage.innerHTML = `
           <div class="placard">
             <div class="placard-stripe"></div>
             <div class="empty-state">
-              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">${hasAny ? 'All Caught Up' : 'Collection Empty'}</div>
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Warm Up in Match First</div>
+              <div style="font-size:13.5px;color:var(--muted);max-width:310px;line-height:1.5;">
+                No words have reached <strong>Level 2 (Learning)</strong> in <strong>Match</strong> yet for this route. Get 2 right in <strong>Match</strong> on a few words and they will automatically unlock into your 15-word <strong>Free</strong> batch.
+              </div>
+              <button class="pill-btn right" onclick="switchToMatchWarmup()">Start Match Warm-Up</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!currentCard || currentCard.type === 'empty_words') {
+        const hasAny = state.words.length > 0;
+        const isFreeBatchView = document.getElementById('filterSelect').value === 'free_batch';
+        stage.innerHTML = `
+          <div class="placard">
+            <div class="placard-stripe"></div>
+            <div class="empty-state">
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">${hasAny ? (isFreeBatchView ? 'Warm Up in Match First' : 'All Caught Up') : 'Collection Empty'}</div>
               <div style="font-size:13.5px;color:var(--muted);max-width:300px;line-height:1.5;">
                 ${hasAny
-                  ? 'Every entry in this view has reached Level 3 across all 24 route-and-mode combinations.'
+                  ? (isFreeBatchView
+                    ? 'Get 2 right in <strong>Match</strong> on a few words first—they will automatically enter your 15-word <strong>Free</strong> pool.'
+                    : 'Every entry in this view has reached Level 3 across all 24 route-and-mode combinations.')
                   : 'Tap <strong>Words</strong> above to import or restore your Traditional Mandarin vocabulary list.'}
               </div>
-              <button class="pill-btn right" onclick="openDrawer()">
-                ${hasAny ? 'Manage Archive' : 'Import / Restore Words'}
+              <button class="pill-btn right" onclick="${hasAny && isFreeBatchView ? 'switchToMatchWarmup()' : 'openDrawer()'}">
+                ${hasAny ? (isFreeBatchView ? 'Go to Match' : 'Manage Archive') : 'Import / Restore Words'}
               </button>
             </div>
           </div>
@@ -1676,6 +1796,8 @@
           rEntry.intervalIdx = 0;
           rEntry.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
           statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (3D)</span>`;
+        } else if (mode === 'mc' && nextBoxLvl === MATCH_UNLOCK_LEVEL) {
+          statusBadge = `<span class="grad-pill up">2 · FREE UNLOCKED</span>`;
         } else {
           statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextBoxLvl])}</span>`;
         }
@@ -1690,6 +1812,10 @@
         rEntry.level = 0;
         rEntry.intervalIdx = 0;
         rEntry.nextReview = 0;
+        // If missed in Free, also step Match down to 1 so it warms back up in Match first
+        if (mode === 'free' && rEntry.modes.mc >= MATCH_UNLOCK_LEVEL) {
+          rEntry.modes.mc = 1;
+        }
         statusBadge = wasKnowledge
           ? `<span class="grad-pill down">RESET · 0 · NEW</span>`
           : `<span class="grad-pill prog">0 · NEW</span>`;
@@ -2220,6 +2346,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       const filtered = state.words.filter(w => {
         ensureWordTracking(w);
         if (vFilter === 'untouched' && isWordTouched(w)) return false;
+        if (vFilter === 'free_ready' && !isWordFreeReady(w, 'mixed')) return false;
         if (vFilter === 'unfamiliar' && (hasGoldStar(w) || countCorrectEngagements(w) >= 6)) return false;
         if (!q) return true;
         return w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) || (w.theme || '').toLowerCase().includes(q);
@@ -2234,12 +2361,14 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
         const starred = hasGoldStar(w);
         const doneBoxes = countCompletedBoxes(w);
         const engagements = countCorrectEngagements(w);
+        const freeUnlocked = isWordFreeReady(w, 'mixed');
         return `
           <div class="word-item">
             <div class="word-top">
               <div>
                 <strong style="font-size:19px;">${escapeHtml(w.zh)}</strong>
                 <span class="gold-star ${starred ? 'earned' : ''}" style="margin-left:4px;">★</span>
+                ${freeUnlocked ? `<span class="review-tag" style="background:var(--ok-soft);color:var(--ok);border-color:var(--ok);">FREE READY</span>` : ''}
                 <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} mastered · ${engagements}/72 pts</span>
                 <span style="color:var(--py-accent);font-size:13.5px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
