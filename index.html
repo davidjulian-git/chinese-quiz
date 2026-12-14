@@ -609,7 +609,7 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .word-top {
@@ -619,26 +619,39 @@
       gap: 8px;
     }
 
-    .route-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .r-tag {
+    /* Direction x Exercise Matrix Table inside Saved Word Lookup */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
-      padding: 2px 6px;
-      border: 1px solid var(--subtle-rule);
-      background: #faf9f6;
-      color: var(--muted);
+      text-align: center;
     }
-    .r-tag.done {
-      background: var(--ok-soft);
-      border-color: var(--ok);
-      color: var(--ok);
+
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--subtle-rule);
+      padding: 4px 3px;
+    }
+
+    .matrix-table th {
+      background: #f4f2ed;
+      color: var(--muted);
       font-weight: 700;
     }
+
+    .matrix-table td.dir-cell {
+      text-align: left;
+      padding-left: 6px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #faf9f6;
+      white-space: nowrap;
+    }
+
+    .lvl-0 { color: var(--muted); background: #ffffff; }
+    .lvl-1 { color: #8f6400; background: #fff9db; font-weight: 700; }
+    .lvl-2 { color: var(--en-blue); background: #f2f7fc; font-weight: 700; }
+    .lvl-3 { color: var(--ok); background: var(--ok-soft); font-weight: 700; }
 
     .tier-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -688,11 +701,6 @@
         <option value="en_to_py">EN → Pinyin</option>
       </select>
 
-      <select id="freeRampSelect" aria-label="Free write-in ramp" style="max-width:126px;">
-        <option value="warm_first">Warm First</option>
-        <option value="any_word">Any Word</option>
-      </select>
-
       <select id="sentenceFormatSelect" aria-label="Sentence practice style" style="display:none;max-width:118px;">
         <option value="blocks">Blocks</option>
         <option value="type">Type</option>
@@ -718,7 +726,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.2 · Museum Label · Uploaded Dec 13, 2026 · 4:33 PM PST
+      Version v7.3 · Museum Label · Uploaded Dec 13, 2026 · 4:40 PM PST
     </footer>
   </div>
 
@@ -733,19 +741,23 @@
         <button class="pill-btn" id="closeDrawerBtn">Done</button>
       </div>
 
-      <!-- Bulk Import Words -->
+      <!-- Saved Word Lookup & Stage Breakdown (Moved to Top for Fast Lookup) -->
       <div class="section-box">
-        <h3>Import Words</h3>
-        <div style="font-size:12px;color:var(--muted);">
-          Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>Word Lookup &amp; Stages</h3>
+          <input type="text" id="searchWordInput" placeholder="Search 字 / pinyin / EN…" style="max-width:170px;padding:6px 10px;font-size:13px;" />
         </div>
-        <textarea id="bulkWordInput" rows="4" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
-          <button class="small-btn" id="resetProgressBtn">Reset Progress</button>
-          <button class="small-btn danger" id="clearAllWordsBtn">Clear All Words</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="vocabFilterSelect" aria-label="Filter saved words" style="max-width:100%;">
+            <option value="all">All Words</option>
+            <option value="unfamiliar">Unfamiliar / Low Score</option>
+            <option value="untouched">Untouched Only</option>
+          </select>
         </div>
-        <div id="importMsg" style="font-size:12px;color:var(--ok);"></div>
+        <div style="font-size:11px;color:var(--muted);">
+          Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning · <strong>3</strong> Mastered
+        </div>
+        <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
       <!-- Sentences & Cumulative Mastery-Scaled Repository -->
@@ -777,6 +789,21 @@
         <div id="sentenceMsg" style="font-size:12px;color:var(--ok);line-height:1.45;"></div>
       </div>
 
+      <!-- Bulk Import Words -->
+      <div class="section-box">
+        <h3>Import Words</h3>
+        <div style="font-size:12px;color:var(--muted);">
+          Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
+        </div>
+        <textarea id="bulkWordInput" rows="4" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
+          <button class="small-btn" id="resetProgressBtn">Reset Progress</button>
+          <button class="small-btn danger" id="clearAllWordsBtn">Clear All Words</button>
+        </div>
+        <div id="importMsg" style="font-size:12px;color:var(--ok);"></div>
+      </div>
+
       <!-- Backup / Restore -->
       <div class="section-box">
         <h3>Backup &amp; Restore</h3>
@@ -790,29 +817,13 @@
         </div>
         <div id="backupMsg" style="font-size:12px;color:var(--ok);"></div>
       </div>
-
-      <!-- Saved Word List -->
-      <div class="section-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <h3>Saved Vocabulary</h3>
-          <input type="text" id="searchWordInput" placeholder="Search…" style="max-width:140px;padding:6px 10px;font-size:13px;" />
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <select id="vocabFilterSelect" aria-label="Filter saved words" style="max-width:100%;">
-            <option value="all">All Words</option>
-            <option value="unfamiliar">Unfamiliar / Low Score</option>
-            <option value="untouched">Untouched Only</option>
-          </select>
-        </div>
-        <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
     </div>
   </div>
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.2 · Museum Label',
-      uploadedAt: 'Dec 13, 2026 · 4:33 PM PST'
+      version: 'v7.3 · Museum Label',
+      uploadedAt: 'Dec 13, 2026 · 4:40 PM PST'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
@@ -1182,9 +1193,8 @@
 
     function selectWordFromPool(pool, mode) {
       const orderMode = document.getElementById('orderSelect').value;
-      const rampMode = document.getElementById('freeRampSelect').value;
 
-      if (mode === 'free' && rampMode === 'warm_first') {
+      if (mode === 'free') {
         const warmPool = pool.filter(isWordTouched);
         if (warmPool.length > 0) {
           pool = warmPool;
@@ -1222,12 +1232,8 @@
     function syncModeControlsVisibility() {
       const mode = document.getElementById('modeSelect').value;
       const fmtSel = document.getElementById('sentenceFormatSelect');
-      const freeSel = document.getElementById('freeRampSelect');
       if (fmtSel) {
         fmtSel.style.display = mode === 'sentence' ? 'inline-block' : 'none';
-      }
-      if (freeSel) {
-        freeSel.style.display = mode === 'free' ? 'inline-block' : 'none';
       }
     }
 
@@ -2224,7 +2230,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
         return;
       }
 
-      listEl.innerHTML = filtered.slice(0, 150).map(w => {
+      listEl.innerHTML = filtered.slice(0, 120).map(w => {
         const starred = hasGoldStar(w);
         const doneBoxes = countCompletedBoxes(w);
         const engagements = countCorrectEngagements(w);
@@ -2232,21 +2238,43 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
           <div class="word-item">
             <div class="word-top">
               <div>
-                <strong style="font-size:18px;">${escapeHtml(w.zh)}</strong>
+                <strong style="font-size:19px;">${escapeHtml(w.zh)}</strong>
                 <span class="gold-star ${starred ? 'earned' : ''}" style="margin-left:4px;">★</span>
-                <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} boxes · ${engagements}/72</span>
-                <span style="color:var(--py-accent);font-size:13px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
+                <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} mastered · ${engagements}/72 pts</span>
+                <span style="color:var(--py-accent);font-size:13.5px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
                 <div style="font-size:11px;color:var(--muted);margin-top:2px;">${buildMemoryClue(w)}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
             </div>
-            <div class="route-tags">
-              ${ROUTES.map(rt => {
-                const rDone = MODES_META.filter(m => getBoxLevel(w, rt.id, m.id) >= 3).length;
-                return `<span class="r-tag ${rDone === MODES_META.length ? 'done' : ''}">${rt.label}: ${rDone}/4</span>`;
-              }).join('')}
-            </div>
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;padding-left:6px;">Direction</th>
+                  <th>Match</th>
+                  <th>Free</th>
+                  <th>Tone</th>
+                  <th>Sent</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ROUTES.map(rt => {
+                  const mcLvl = getBoxLevel(w, rt.id, 'mc');
+                  const frLvl = getBoxLevel(w, rt.id, 'free');
+                  const tnLvl = getBoxLevel(w, rt.id, 'tone');
+                  const snLvl = getBoxLevel(w, rt.id, 'sentence');
+                  return `
+                    <tr>
+                      <td class="dir-cell">${rt.label}</td>
+                      <td class="lvl-${mcLvl}">${mcLvl}/3</td>
+                      <td class="lvl-${frLvl}">${frLvl}/3</td>
+                      <td class="lvl-${tnLvl}">${tnLvl}/3</td>
+                      <td class="lvl-${snLvl}">${snLvl}/3</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
           </div>
         `;
       }).join('');
@@ -2336,7 +2364,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       return String(s).replace(/'/g, "\\'");
     }
 
-    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect', 'freeRampSelect', 'sentenceFormatSelect'].forEach(id => {
+    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect', 'sentenceFormatSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
