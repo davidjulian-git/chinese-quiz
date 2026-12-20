@@ -8,10 +8,13 @@
     :root {
       --bg: #f4f2ed;
       --placard: #ffffff;
+      --surface-alt: #faf9f6;
       --ink: #141413;
       --muted: #6e6b63;
       --rule: #141413;
       --subtle-rule: #dedad0;
+      --shadow: rgba(20, 20, 19, 0.08);
+      --backdrop: rgba(20, 20, 19, 0.45);
 
       /* Target Color Coding */
       --char-accent: #b82929;
@@ -26,10 +29,43 @@
 
       --gold: #c98a00;
       --gold-soft: #fff9db;
+      --gold-ink: #8f6400;
+      --gold-border: #e6c200;
       --ok: #237032;
       --ok-soft: #eef9f0;
       --bad: #b82929;
       --bad-soft: #fdf4f4;
+    }
+
+    body.dark {
+      --bg: #121211;
+      --placard: #1b1b19;
+      --surface-alt: #242421;
+      --ink: #f1efe9;
+      --muted: #a6a196;
+      --rule: #d9d4c7;
+      --subtle-rule: #34332f;
+      --shadow: rgba(0, 0, 0, 0.45);
+      --backdrop: rgba(0, 0, 0, 0.72);
+
+      --char-accent: #ff6b6b;
+      --char-tint: #2d1818;
+
+      --py-accent: #b49cff;
+      --py-tint: #231d38;
+
+      --en-red: #ff6b6b;
+      --en-blue: #6fb2ff;
+      --en-tint: #172638;
+
+      --gold: #f0b429;
+      --gold-soft: #33290e;
+      --gold-ink: #ffd454;
+      --gold-border: #7a5c09;
+      --ok: #57c26b;
+      --ok-soft: #152b19;
+      --bad: #ff6b6b;
+      --bad-soft: #2d1818;
     }
 
     * {
@@ -100,7 +136,7 @@
 
     select {
       padding-right: 18px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.4' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236e6b63' stroke-width='2.4' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 5px center;
       flex: 1 1 0;
@@ -108,10 +144,19 @@
       text-overflow: ellipsis;
     }
 
+    .pill-btn.theme-btn {
+      flex: 0 0 auto;
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 7px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     .pill-btn.right {
       flex: 0 0 auto;
       background: var(--ink);
-      color: #ffffff;
+      color: var(--placard);
       padding: 7px 10px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -151,7 +196,7 @@
     .progress-track {
       width: 100%;
       height: 5px;
-      background: #e5e1d8;
+      background: var(--surface-alt);
       border: 1px solid var(--rule);
       overflow: hidden;
     }
@@ -166,7 +211,7 @@
     .placard {
       background: var(--placard);
       border: 1.5px solid var(--rule);
-      box-shadow: 3px 3px 0 rgba(20, 20, 19, 0.08);
+      box-shadow: 3px 3px 0 var(--shadow);
       display: flex;
       flex-direction: column;
     }
@@ -180,7 +225,7 @@
     .placard.target-char .placard-stripe { background: var(--char-accent); }
     .placard.target-py .placard-stripe { background: var(--py-accent); }
     .placard.target-en .placard-stripe {
-      background: linear-gradient(90deg, var(--en-red) 0%, var(--en-red) 33.3%, #ffffff 33.3%, #ffffff 66.6%, var(--en-blue) 66.6%, var(--en-blue) 100%);
+      background: linear-gradient(90deg, var(--en-red) 0%, var(--en-red) 33.3%, var(--placard) 33.3%, var(--placard) 66.6%, var(--en-blue) 66.6%, var(--en-blue) 100%);
       border-bottom: 1px solid var(--subtle-rule);
     }
 
@@ -237,7 +282,7 @@
 
     .gold-star {
       font-size: 14px;
-      color: #d4d0c7;
+      color: var(--subtle-rule);
       line-height: 1;
     }
 
@@ -265,8 +310,8 @@
     .review-tag {
       display: inline-block;
       background: var(--gold-soft);
-      color: #8f6400;
-      border: 1px solid #e6c200;
+      color: var(--gold-ink);
+      border: 1px solid var(--gold-border);
       font-size: 9px;
       font-weight: 700;
       padding: 1px 5px;
@@ -300,15 +345,15 @@
       font-size: 17px;
       border-radius: 0;
       border: 1.5px solid var(--rule);
-      background: #faf9f6;
+      background: var(--surface-alt);
       text-align: center;
       color: var(--ink);
       outline: none;
     }
 
-    .target-char .answer-input:focus { border-color: var(--char-accent); background: #ffffff; }
-    .target-py .answer-input:focus { border-color: var(--py-accent); background: #ffffff; }
-    .target-en .answer-input:focus { border-color: var(--en-blue); background: #ffffff; }
+    .target-char .answer-input:focus { border-color: var(--char-accent); background: var(--placard); }
+    .target-py .answer-input:focus { border-color: var(--py-accent); background: var(--placard); }
+    .target-en .answer-input:focus { border-color: var(--en-blue); background: var(--placard); }
 
     .btn-row {
       display: flex;
@@ -329,9 +374,9 @@
     }
 
     button.secondary {
-      background: #f4f2ed;
+      background: var(--surface-alt);
       color: var(--muted);
-      border-color: #bcb7ab;
+      border-color: var(--subtle-rule);
       flex: 0.72;
     }
 
@@ -367,7 +412,7 @@
       padding: 11px 12px;
       border-radius: 0;
       border: 1px solid var(--rule);
-      background: #faf9f6;
+      background: var(--surface-alt);
       font-size: 15.5px;
       font-weight: 600;
       color: var(--ink);
@@ -377,7 +422,7 @@
 
     .opt-btn:active {
       background: var(--ink);
-      color: #ffffff;
+      color: var(--placard);
     }
 
     /* Sentence Chunks */
@@ -390,7 +435,7 @@
       min-height: 42px;
       padding: 8px;
       border: 1px dashed var(--rule);
-      background: #faf9f6;
+      background: var(--surface-alt);
     }
 
     .chunk-pool {
@@ -402,7 +447,8 @@
     .chunk-chip {
       padding: 7px 11px;
       border: 1px solid var(--rule);
-      background: #ffffff;
+      background: var(--placard);
+      color: var(--ink);
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
@@ -456,13 +502,13 @@
       border: 1px solid currentColor;
       font-weight: 700;
     }
-    .grad-pill.up { color: var(--ok); background: #ffffff; }
-    .grad-pill.down { color: var(--bad); background: #ffffff; }
-    .grad-pill.prog { color: var(--ink); background: #ffffff; }
-    .grad-pill.star { color: #8f6400; background: var(--gold-soft); border-color: #c98a00; }
+    .grad-pill.up { color: var(--ok); background: var(--placard); }
+    .grad-pill.down { color: var(--bad); background: var(--placard); }
+    .grad-pill.prog { color: var(--ink); background: var(--placard); }
+    .grad-pill.star { color: var(--gold-ink); background: var(--gold-soft); border-color: var(--gold); }
 
     .reveal-card {
-      background: #ffffff;
+      background: var(--placard);
       border: 1px solid var(--subtle-rule);
       padding: 10px 12px;
       display: flex;
@@ -472,10 +518,24 @@
 
     .reveal-zh { font-size: 22px; font-weight: 700; }
     .reveal-py { font-size: 14px; color: var(--py-accent); font-weight: 600; }
+    .reveal-bpmf { font-size: 13.5px; color: var(--gold-ink); font-weight: 600; letter-spacing: 0.04em; }
     .reveal-en { font-size: 13.5px; color: var(--ink); margin-top: 2px; }
 
+    .example-box {
+      background: var(--placard);
+      border: 1px solid var(--subtle-rule);
+      border-left: 3px solid var(--ok);
+      padding: 9px 10px;
+      font-size: 12.4px;
+      line-height: 1.48;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .memory-box {
-      background: #faf9f6;
+      background: var(--surface-alt);
       border: 1px solid var(--subtle-rule);
       border-left: 3px solid var(--py-accent);
       padding: 9px 10px;
@@ -513,13 +573,13 @@
       font-weight: 700;
       padding: 1px 5px;
       border: 1px solid var(--subtle-rule);
-      background: #ffffff;
+      background: var(--placard);
       color: var(--ink);
       margin-right: 4px;
     }
 
     .why-box {
-      background: #ffffff;
+      background: var(--placard);
       border-left: 3px solid var(--bad);
       padding: 8px 10px;
       font-size: 12.5px;
@@ -552,7 +612,7 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(20, 20, 19, 0.45);
+      background: var(--backdrop);
       display: none;
       justify-content: center;
       align-items: flex-end;
@@ -608,14 +668,16 @@
       padding: 10px 12px;
       font-size: 14px;
       font-family: inherit;
-      background: #faf9f6;
+      background: var(--surface-alt);
+      color: var(--ink);
     }
 
     .small-btn {
       padding: 9px 12px;
       border-radius: 0;
       border: 1px solid var(--rule);
-      background: #faf9f6;
+      background: var(--surface-alt);
+      color: var(--ink);
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
@@ -628,7 +690,7 @@
 
     .small-btn.primary {
       background: var(--ink);
-      color: #ffffff;
+      color: var(--placard);
     }
 
     .small-btn.danger {
@@ -667,7 +729,7 @@
     }
 
     .matrix-table th {
-      background: #f4f2ed;
+      background: var(--surface-alt);
       color: var(--muted);
       font-weight: 700;
     }
@@ -677,20 +739,20 @@
       padding-left: 6px;
       font-weight: 600;
       color: var(--ink);
-      background: #faf9f6;
+      background: var(--surface-alt);
       white-space: nowrap;
     }
 
-    .lvl-0 { color: var(--muted); background: #ffffff; }
-    .lvl-1 { color: #8f6400; background: #fff9db; font-weight: 700; }
-    .lvl-2 { color: var(--en-blue); background: #f2f7fc; font-weight: 700; }
+    .lvl-0 { color: var(--muted); background: var(--placard); }
+    .lvl-1 { color: var(--gold-ink); background: var(--gold-soft); font-weight: 700; }
+    .lvl-2 { color: var(--en-blue); background: var(--en-tint); font-weight: 700; }
     .lvl-3 { color: var(--ok); background: var(--ok-soft); font-weight: 700; }
 
     .tier-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10.5px;
       padding: 4px 8px;
-      background: #faf9f6;
+      background: var(--surface-alt);
       border: 1px solid var(--subtle-rule);
       color: var(--ink);
     }
@@ -721,6 +783,7 @@
         <option value="random">Random</option>
       </select>
 
+      <button class="pill-btn theme-btn" id="themeToggleBtn" aria-label="Toggle dark mode">Dark</button>
       <button class="pill-btn right" id="openDrawerBtn">Words</button>
     </div>
 
@@ -762,7 +825,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.6 · Museum Label · Component Etymology + Free Bridge
+      Version v7.8 · Museum Label · Example Sentences + Zhuyin + Dark Mode
     </footer>
   </div>
 
@@ -863,11 +926,12 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.6 · Museum Label',
-      uploadedAt: 'Component Etymology + 15-Word Free Bridge'
+      version: 'v7.8 · Museum Label',
+      uploadedAt: 'Example Sentences + Zhuyin + Dark Mode'
     };
 
     const STORAGE_KEY = 'zh_study_v5_clean';
+    const THEME_KEY = 'zh_study_dark_mode';
     const FREE_BATCH_CAP = 15;
     const MATCH_UNLOCK_LEVEL = 2;
 
@@ -916,7 +980,6 @@
       '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
     };
 
-    /* Rich Traditional Character Component & Etymology Dictionary */
     const CHAR_BREAKDOWNS = {
       '進': { type: 'Phono-semantic', meaning: '辶 (chuò, walking/movement radical)', sound: '隹 (zhuī, short-tailed bird → phonetic link to jìn)', origin: 'A bird moving forward on a road: originally meant advancing or entering.' },
       '開': { type: 'Ideographic compound', meaning: '門 (mén, double doors) + 开 (two hands pulling a latch)', sound: '开 (kāi, phonetic/action core)', origin: 'Two hands unbolting a double-leaf gate to open it.' },
@@ -1001,8 +1064,195 @@
       '去','來','想','要','會','能','可以','這','那','裡','上','下','和','跟','。','，','？','！','、',' '
     ]);
 
+    /* Zhuyin (ㄅㄆㄇㄈ) Converter */
+    const TONE_MAP_PINYIN = {
+      'ā': ['a', ''], 'á': ['a', 'ˊ'], 'ǎ': ['a', 'ˇ'], 'à': ['a', 'ˋ'],
+      'ē': ['e', ''], 'é': ['e', 'ˊ'], 'ě': ['e', 'ˇ'], 'è': ['e', 'ˋ'],
+      'ī': ['i', ''], 'í': ['i', 'ˊ'], 'ǐ': ['i', 'ˇ'], 'ì': ['i', 'ˋ'],
+      'ō': ['o', ''], 'ó': ['o', 'ˊ'], 'ǒ': ['o', 'ˇ'], 'ò': ['o', 'ˋ'],
+      'ū': ['u', ''], 'ú': ['u', 'ˊ'], 'ǔ': ['u', 'ˇ'], 'ù': ['u', 'ˋ'],
+      'ǖ': ['ü', ''], 'ǘ': ['ü', 'ˊ'], 'ǚ': ['ü', 'ˇ'], 'ǜ': ['ü', 'ˋ'],
+      'ń': ['n', 'ˊ'], 'ň': ['n', 'ˇ'], 'ǹ': ['n', 'ˋ'],
+      'ḿ': ['m', 'ˊ']
+    };
+
+    const INITIAL_BPMF = {
+      'b': 'ㄅ', 'p': 'ㄆ', 'm': 'ㄇ', 'f': 'ㄈ',
+      'd': 'ㄉ', 't': 'ㄊ', 'n': 'ㄋ', 'l': 'ㄌ',
+      'g': 'ㄍ', 'k': 'ㄎ', 'h': 'ㄏ',
+      'j': 'ㄐ', 'q': 'ㄑ', 'x': 'ㄒ',
+      'zh': 'ㄓ', 'ch': 'ㄔ', 'sh': 'ㄕ', 'r': 'ㄖ',
+      'z': 'ㄗ', 'c': 'ㄘ', 's': 'ㄙ'
+    };
+
+    const FINAL_BPMF = {
+      'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ',
+      'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
+      'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ',
+      'i': 'ㄧ', 'ia': 'ㄧㄚ', 'io': 'ㄧㄛ', 'ie': 'ㄧㄝ', 'iai': 'ㄧㄞ',
+      'iao': 'ㄧㄠ', 'iu': 'ㄧㄡ', 'ian': 'ㄧㄢ', 'in': 'ㄧㄣ',
+      'iang': 'ㄧㄤ', 'ing': 'ㄧㄥ', 'iong': 'ㄩㄥ',
+      'u': 'ㄨ', 'ua': 'ㄨㄚ', 'uo': 'ㄨㄛ', 'uai': 'ㄨㄞ', 'ui': 'ㄨㄟ',
+      'uan': 'ㄨㄢ', 'un': 'ㄨㄣ', 'uang': 'ㄨㄤ', 'ueng': 'ㄨㄥ',
+      'ü': 'ㄩ', 'üe': 'ㄩㄝ', 'üan': 'ㄩㄢ', 'ün': 'ㄩㄣ', 'v': 'ㄩ', 've': 'ㄩㄝ', 'van': 'ㄩㄢ', 'vn': 'ㄩㄣ'
+    };
+
+    function syllableToZhuyin(rawSyl) {
+      let s = String(rawSyl || '').trim().toLowerCase();
+      if (!s) return '';
+      if (/^[.,?!。，？！、]+$/.test(s)) return s;
+
+      let tone = '˙';
+      let hasToneMark = false;
+      s = [...s].map(ch => {
+        if (TONE_MAP_PINYIN[ch]) {
+          hasToneMark = true;
+          tone = TONE_MAP_PINYIN[ch][1];
+          return TONE_MAP_PINYIN[ch][0];
+        }
+        return ch;
+      }).join('');
+
+      const numMatch = s.match(/^([a-zü]+)([1-5])$/);
+      if (numMatch) {
+        s = numMatch[1];
+        const n = numMatch[2];
+        tone = n === '1' ? '' : n === '2' ? 'ˊ' : n === '3' ? 'ˇ' : n === '4' ? 'ˋ' : '˙';
+        hasToneMark = true;
+      }
+      if (!hasToneMark) tone = '˙';
+
+      // Retroflex er / erhua
+      if (s === 'r') return 'ㄦ' + (tone === '˙' ? '' : tone);
+      if (s === 'er') return 'ㄦ' + tone;
+
+      // Special apical vowels after zh/ch/sh/r/z/c/s
+      let initial = '';
+      let rest = s;
+      for (const init of ['zh', 'ch', 'sh']) {
+        if (s.startsWith(init)) {
+          initial = INITIAL_BPMF[init];
+          rest = s.slice(2);
+          break;
+        }
+      }
+      if (!initial) {
+        const first = s[0];
+        if (INITIAL_BPMF[first]) {
+          initial = INITIAL_BPMF[first];
+          rest = s.slice(1);
+        }
+      }
+
+      // Normalize iu / ui / un spellings
+      if (initial === 'ㄐ' || initial === 'ㄑ' || initial === 'ㄒ' || initial === 'ㄩ') {
+        if (rest === 'u') rest = 'ü';
+        else if (rest === 'ue') rest = 'üe';
+        else if (rest === 'uan') rest = 'üan';
+        else if (rest === 'un') rest = 'ün';
+      }
+      if (rest === 'iu') rest = 'iou';
+      if (rest === 'ui') rest = 'uei';
+      if (rest === 'un') rest = 'uen';
+      if (rest === 'v') rest = 'ü';
+      if (rest === 've') rest = 'üe';
+      if (rest === 'van') rest = 'üan';
+      if (rest === 'vn') rest = 'ün';
+
+      if (!rest && initial) {
+        if (initial === 'ㄖ') rest = '';
+        else return initial + (tone === '˙' ? '' : tone);
+      }
+
+      // Handle y- and w- glides
+      if (!initial && s.startsWith('y')) {
+        const body = s.slice(1);
+        if (body.startsWith('u')) {
+          initial = 'ㄩ';
+          rest = body === 'u' ? '' : body.slice(1);
+          if (rest === 'e') rest = 'ㄝ';
+          else if (rest === 'an') rest = 'ㄢ';
+          else if (rest === 'n') rest = 'ㄣ';
+        } else {
+          initial = 'ㄧ';
+          if (body === 'i' || body === '') rest = '';
+          else if (body === 'a') rest = 'ㄚ';
+          else if (body === 'e') rest = 'ㄝ';
+          else if (body === 'o') rest = 'ㄛ';
+          else if (body === 'ao') rest = 'ㄠ';
+          else if (body === 'ou') rest = 'ㄡ';
+          else if (body === 'an') rest = 'ㄢ';
+          else if (body === 'ang') rest = 'ㄤ';
+          else if (body === 'in') rest = 'ㄣ';
+          else if (body === 'ing') rest = 'ㄥ';
+          else if (body === 'ong') rest = 'ㄩㄥ';
+          else rest = FINAL_BPMF[body] || body;
+        }
+      } else if (!initial && s.startsWith('w')) {
+        const body = s.slice(1);
+        initial = 'ㄨ';
+        if (body === 'u' || body === '') rest = '';
+        else if (body === 'a') rest = 'ㄚ';
+        else if (body === 'o') rest = 'ㄛ';
+        else if (body === 'ai') rest = 'ㄞ';
+        else if (body === 'ei') rest = 'ㄟ';
+        else if (body === 'an') rest = 'ㄢ';
+        else if (body === 'en') rest = 'ㄣ';
+        else if (body === 'ang') rest = 'ㄤ';
+        else if (body === 'eng') rest = 'ㄥ';
+        else rest = FINAL_BPMF[body] || body;
+      } else if (rest) {
+        if (rest === 'ong') rest = 'ㄨㄥ';
+        else if (rest === 'iou') rest = 'ㄧㄡ';
+        else if (rest === 'uei') rest = 'ㄨㄟ';
+        else if (rest === 'uen') rest = 'ㄨㄣ';
+        else rest = FINAL_BPMF[rest] || rest;
+      }
+
+      const bodyOut = `${initial}${rest}`;
+      if (!bodyOut) return rawSyl;
+      if (tone === '˙') return `˙${bodyOut}`;
+      return `${bodyOut}${tone}`;
+    }
+
+    function pinyinToZhuyin(pyText) {
+      const tokens = String(pyText || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return '';
+      return tokens.map(tok => {
+        const parts = tok.split(/(?=[A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ])|(?<=[1-5])/).filter(Boolean);
+        // Split multi-syllable joined pinyin like "xǐhuān" or "bàba"
+        const syls = [];
+        let buf = '';
+        for (let i = 0; i < tok.length; i++) {
+          const ch = tok[i];
+          if (/[.,?!。，？！、]/.test(ch)) {
+            if (buf) { syls.push(buf); buf = ''; }
+            syls.push(ch);
+            continue;
+          }
+          const lowerCh = ch.toLowerCase();
+          const prev = buf.slice(-1).toLowerCase();
+          const isBoundary = buf.length > 0 && (
+            (prev === 'n' && /[aoeiuüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(lowerCh) && !/[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(buf.slice(-2, -1).toLowerCase())) ||
+            (prev === 'g' && /[aoeiuüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(lowerCh)) ||
+            (prev === 'r' && /[aoeiuüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(lowerCh)) ||
+            (/[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ1-5]/.test(prev) && /[bcdfghjklmnpqrstwxyzjqx]/.test(lowerCh) && !(lowerCh === 'r' && i === tok.length - 1))
+          );
+          if (isBoundary) {
+            syls.push(buf);
+            buf = ch;
+          } else {
+            buf += ch;
+          }
+        }
+        if (buf) syls.push(buf);
+        return syls.map(syllableToZhuyin).join(' ');
+      }).join(' · ');
+    }
+
     let sortedVocabCache = [];
     const etymInFlight = new Set();
+    const exampleInFlight = new Set();
 
     function rebuildVocabSegmentCache() {
       sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
@@ -1041,6 +1291,7 @@
         en,
         theme,
         etymology: Array.isArray(rawWord.etymology) ? rawWord.etymology : null,
+        example: rawWord.example && rawWord.example.zh ? rawWord.example : null,
         attempts: typeof rawWord.attempts === 'number' ? rawWord.attempts : 0,
         matrix: rawWord.matrix
       });
@@ -1122,7 +1373,6 @@
       return countCompletedBoxes(word) >= TOTAL_BOXES;
     }
 
-    /* Match-to-Free Gating Helpers */
     function getMaxMatchLevel(word) {
       let maxLvl = 0;
       const m = word.matrix || {};
@@ -1241,6 +1491,22 @@
       return state.sentences.filter(isSentenceUnlockedByMastery);
     }
 
+    function findExampleSentence(word) {
+      if (word.example && word.example.zh) {
+        return { ...word.example, source: 'cached' };
+      }
+      const repoMatch = state.sentences.find(s => s.zh && s.zh.includes(word.zh));
+      if (repoMatch) {
+        return { zh: repoMatch.zh, py: repoMatch.py, en: repoMatch.en, source: 'repository' };
+      }
+      return {
+        zh: `我會用「${word.zh}」。`,
+        py: `Wǒ huì yòng "${word.py}".`,
+        en: `I can use "${word.en.split(';')[0].trim()}".`,
+        source: 'fallback'
+      };
+    }
+
     let state = {
       words: [],
       sentences: [],
@@ -1251,6 +1517,24 @@
     let answered = false;
     let selectedChunks = [];
     let poolChunks = [];
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', Boolean(isDark));
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = isDark ? 'Light' : 'Dark';
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === '1' || saved === '0') {
+        applyTheme(saved === '1');
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark);
+      }
+    }
 
     function renderVersionFootnote() {
       const el = document.getElementById('versionFootnote');
@@ -1557,11 +1841,83 @@
       return shuffle([...variants]).map(py => ({ id: py, label: py }));
     }
 
-    /* Character Construction, Radicals, Phonetics & Etymology Builder */
+    function renderExampleHtml(word) {
+      const ex = findExampleSentence(word);
+      const bpmf = pinyinToZhuyin(ex.py);
+      const badge = ex.source === 'repository' ? 'SAVED REPO' : ex.source === 'cached' ? 'CACHED' : 'STARTER';
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim());
+      const genBtn = (ex.source !== 'cached' && hasKey)
+        ? `<button class="small-btn" style="padding:2px 6px;font-size:10px;" onclick="requestWordExample('${escapeAttr(String(word.id))}')">AI Example</button>`
+        : '';
+
+      return `
+        <div class="example-box" id="exampleBox-${word.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:0.05em;color:var(--ok);text-transform:uppercase;">Example · ${badge}</span>
+            ${genBtn}
+          </div>
+          <div style="font-size:14.5px;font-weight:700;">${escapeHtml(ex.zh)}</div>
+          <div style="font-size:12.2px;color:var(--py-accent);font-weight:600;">${escapeHtml(ex.py)}</div>
+          ${bpmf ? `<div style="font-size:12px;color:var(--gold-ink);font-weight:600;letter-spacing:0.03em;">${escapeHtml(bpmf)}</div>` : ''}
+          <div style="font-size:12.2px;color:var(--ink);">${escapeHtml(ex.en)}</div>
+        </div>
+      `;
+    }
+
+    window.requestWordExample = async function(wordId) {
+      const word = state.words.find(w => String(w.id) === String(wordId));
+      if (!word || !state.apiKey || !state.apiKey.trim() || exampleInFlight.has(word.id)) return;
+      exampleInFlight.add(word.id);
+      const box = document.getElementById(`exampleBox-${word.id}`);
+      if (box) box.style.opacity = '0.65';
+
+      try {
+        const prompt = `Write 1 short, natural Taiwan Mandarin example sentence containing the Traditional Chinese word "${word.zh}" (${word.py}, ${word.en}). Use Traditional Chinese (繁體字) only. Return JSON with "zh", "py" (Pinyin with tone marks), and "en".`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  zh: { type: 'STRING' },
+                  py: { type: 'STRING' },
+                  en: { type: 'STRING' }
+                },
+                required: ['zh', 'py', 'en']
+              }
+            }
+          })
+        });
+        const data = await res.json();
+        if (data?.error) throw new Error(data.error.message);
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (parsed.zh && parsed.py && parsed.en) {
+          word.example = { zh: parsed.zh.trim(), py: parsed.py.trim(), en: parsed.en.trim() };
+          saveState();
+          if (box) {
+            box.outerHTML = renderExampleHtml(word);
+          }
+        }
+      } catch (err) {
+        if (box) {
+          box.style.opacity = '1';
+          const errNote = document.createElement('div');
+          errNote.style.cssText = 'font-size:11px;color:var(--bad);';
+          errNote.textContent = `Example error: ${err.message}`;
+          box.appendChild(errNote);
+        }
+      } finally {
+        exampleInFlight.delete(word.id);
+      }
+    };
+
     function renderEtymologyHtml(word, compact = false) {
       const chars = [...String(word.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
 
-      // 1. If cached Gemini structural etymology exists on the word, render it directly
       if (Array.isArray(word.etymology) && word.etymology.length > 0) {
         return word.etymology.map(item => `
           <div class="etym-row">
@@ -1573,7 +1929,6 @@
         `).join('');
       }
 
-      // 2. Otherwise check our rich built-in character construction dictionary
       const knownRows = chars.map(ch => {
         if (CHAR_BREAKDOWNS[ch]) {
           const info = CHAR_BREAKDOWNS[ch];
@@ -1600,16 +1955,15 @@
 
       const hasKey = Boolean(state.apiKey && state.apiKey.trim());
       const fetchAction = (!compact && hasKey)
-        ? `<div id="etymFetchStatus-${word.id}" style="font-size:11px;color:var(--py-accent);margin-top:4px;">Fetching full radical & phonetic etymology from Gemini…</div>`
+        ? `<div id="etymFetchStatus-${word.id}" style="font-size:11px;color:var(--py-accent);margin-top:4px;">Fetching full radical &amp; phonetic etymology from Gemini…</div>`
         : (!compact && !hasKey)
-          ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">Add your Gemini API key in <strong>Words</strong> to auto-fetch full component & phonetic etymologies for every character.</div>`
+          ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">Add your Gemini API key in <strong>Words</strong> to auto-fetch full component &amp; phonetic etymologies for every character.</div>`
           : '';
 
       if (knownRows.length > 0) {
         return knownRows.join('') + fetchAction;
       }
 
-      // 3. Compound word fallback before Gemini returns
       const compoundNote = chars.length > 1
         ? `<strong>${escapeHtml(word.zh)}</strong> is a ${chars.length}-character compound (${chars.join(' + ')}) pronounced <strong>${escapeHtml(word.py)}</strong> meaning “${escapeHtml(word.en)}”.`
         : `<strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) means “${escapeHtml(word.en)}”.`;
@@ -2008,6 +2362,8 @@ Return a JSON array of objects in character order.`;
       renderCard();
 
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
+      const bpmf = pinyinToZhuyin(word.py);
+      const exampleHtml = renderExampleHtml(word);
       const etymologyHtml = renderEtymologyHtml(word, false);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
@@ -2019,8 +2375,10 @@ Return a JSON array of objects in character order.`;
           <div class="reveal-card">
             <div class="reveal-zh">${escapeHtml(word.zh)}</div>
             <div class="reveal-py">${escapeHtml(word.py)}</div>
+            ${bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
+          ${exampleHtml}
           <div class="memory-box">
             <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:0.05em;color:var(--py-accent);text-transform:uppercase;">Character Construction &amp; Etymology</div>
             <div id="activeEtymologyContainer">${etymologyHtml}</div>
@@ -2030,7 +2388,6 @@ Return a JSON array of objects in character order.`;
         </div>
       `;
 
-      // Automatically enrich and cache full component + phonetic etymology if API key is present
       if (!Array.isArray(word.etymology) || word.etymology.length === 0) {
         fetchAndCacheWordEtymology(word, true);
       }
@@ -2141,6 +2498,7 @@ Return a JSON array of objects in character order.`;
             ? `Compare tone marks and syllable order against <strong>${escapeHtml(sentence.py)}</strong>.`
             : `Compare your phrasing against the full meaning: <strong>${escapeHtml(sentence.en)}</strong>.`
       );
+      const bpmf = pinyinToZhuyin(sentence.py);
 
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
@@ -2152,6 +2510,7 @@ Return a JSON array of objects in character order.`;
           <div class="reveal-card">
             <div class="reveal-zh" style="font-size:19px;">${escapeHtml(sentence.zh)}</div>
             <div class="reveal-py">${escapeHtml(sentence.py)}</div>
+            ${bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
             <div class="reveal-en">${escapeHtml(sentence.en)}</div>
           </div>
           ${whyText ? `<div class="why-box"><strong>Note:</strong> ${whyText}</div>` : ''}
@@ -2180,6 +2539,12 @@ Return a JSON array of objects in character order.`;
       refreshDrawerStats();
       document.getElementById('drawerBackdrop').classList.add('open');
     };
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const nextDark = !document.body.classList.contains('dark');
+      localStorage.setItem(THEME_KEY, nextDark ? '1' : '0');
+      applyTheme(nextDark);
+    });
 
     document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
     document.getElementById('closeDrawerBtn').addEventListener('click', () => {
@@ -2255,6 +2620,7 @@ Return a JSON array of objects in character order.`;
               id: Date.now() + Math.random(),
               zh, py, en, theme,
               etymology: null,
+              example: null,
               attempts: 0,
               matrix: createEmptyMatrix()
             }));
@@ -2590,6 +2956,8 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
         const doneBoxes = countCompletedBoxes(w);
         const engagements = countCorrectEngagements(w);
         const freeUnlocked = isWordFreeReady(w, 'mixed');
+        const bpmf = pinyinToZhuyin(w.py);
+        const ex = findExampleSentence(w);
         return `
           <div class="word-item">
             <div class="word-top">
@@ -2599,8 +2967,12 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
                 ${freeUnlocked ? `<span class="review-tag" style="background:var(--ok-soft);color:var(--ok);border-color:var(--ok);">FREE READY</span>` : ''}
                 <span style="font-size:11px;color:var(--muted);font-weight:600;margin-left:4px;">${doneBoxes}/${TOTAL_BOXES} mastered · ${engagements}/72 pts</span>
                 <span style="color:var(--py-accent);font-size:13.5px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
+                ${bpmf ? `<span style="color:var(--gold-ink);font-size:12.5px;font-weight:600;margin-left:6px;">${escapeHtml(bpmf)}</span>` : ''}
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
-                <div style="font-size:11.5px;color:var(--ink);margin-top:4px;background:#faf9f6;padding:6px 8px;border-left:2px solid var(--py-accent);">${renderEtymologyHtml(w, true)}</div>
+                <div style="font-size:11.5px;color:var(--ink);margin-top:4px;background:var(--surface-alt);padding:6px 8px;border-left:2px solid var(--ok);">
+                  <strong>Example:</strong> ${escapeHtml(ex.zh)} <span style="color:var(--muted);">(${escapeHtml(ex.py)} · ${escapeHtml(ex.en)})</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink);margin-top:4px;background:var(--surface-alt);padding:6px 8px;border-left:2px solid var(--py-accent);">${renderEtymologyHtml(w, true)}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
             </div>
@@ -2725,6 +3097,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
+    initTheme();
     renderVersionFootnote();
     loadState();
     updateFilterThemes();
