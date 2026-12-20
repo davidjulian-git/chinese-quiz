@@ -825,7 +825,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.8 · Museum Label · Example Sentences + Zhuyin + Dark Mode
+      Version v7.9 · Museum Label · Cached Real Examples + Zhuyin + Dark Mode
     </footer>
   </div>
 
@@ -855,8 +855,10 @@
           </select>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="small-btn" id="batchEtymBtn" style="flex:1;">Enrich Etymologies (+20 Words via Gemini)</button>
+          <button class="small-btn" id="batchExampleBtn" style="flex:1;">Fetch Real Examples (+20 Words)</button>
+          <button class="small-btn" id="batchEtymBtn" style="flex:1;">Enrich Etymologies (+20 Words)</button>
         </div>
+        <div id="exampleBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
         <div id="etymBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
         <div style="font-size:11px;color:var(--muted);">
           Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning (Unlocks Free) · <strong>3</strong> Mastered
@@ -874,7 +876,7 @@
           Each press appends <strong>+10 new sentences</strong> to your permanent repository, locked strictly to your reviewed words and growing in complexity as your mastery climbs.
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally — powers Etymology & Sentences)" />
+          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally — powers Examples, Etymology & Sentences)" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="small-btn primary" id="genAiSentencesBtn" style="flex:1;">+ Add 10 Mastery-Scaled Sentences</button>
             <button class="small-btn" id="genLocalSentencesBtn">+ Starter Pack</button>
@@ -926,10 +928,11 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.8 · Museum Label',
-      uploadedAt: 'Example Sentences + Zhuyin + Dark Mode'
+      version: 'v7.9 · Museum Label',
+      uploadedAt: 'Cached Real Examples + Zhuyin + Dark Mode'
     };
 
+    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
     const FREE_BATCH_CAP = 15;
@@ -1122,11 +1125,9 @@
       }
       if (!hasToneMark) tone = '˙';
 
-      // Retroflex er / erhua
       if (s === 'r') return 'ㄦ' + (tone === '˙' ? '' : tone);
       if (s === 'er') return 'ㄦ' + tone;
 
-      // Special apical vowels after zh/ch/sh/r/z/c/s
       let initial = '';
       let rest = s;
       for (const init of ['zh', 'ch', 'sh']) {
@@ -1144,7 +1145,6 @@
         }
       }
 
-      // Normalize iu / ui / un spellings
       if (initial === 'ㄐ' || initial === 'ㄑ' || initial === 'ㄒ' || initial === 'ㄩ') {
         if (rest === 'u') rest = 'ü';
         else if (rest === 'ue') rest = 'üe';
@@ -1164,7 +1164,6 @@
         else return initial + (tone === '˙' ? '' : tone);
       }
 
-      // Handle y- and w- glides
       if (!initial && s.startsWith('y')) {
         const body = s.slice(1);
         if (body.startsWith('u')) {
@@ -1216,11 +1215,10 @@
     }
 
     function pinyinToZhuyin(pyText) {
-      const tokens = String(pyText || '').trim().split(/\s+/).filter(Boolean);
+      const cleaned = String(pyText || '').replace(/["'“”‘’「」『』]/g, '').trim();
+      const tokens = cleaned.split(/\s+/).filter(Boolean);
       if (!tokens.length) return '';
       return tokens.map(tok => {
-        const parts = tok.split(/(?=[A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ])|(?<=[1-5])/).filter(Boolean);
-        // Split multi-syllable joined pinyin like "xǐhuān" or "bàba"
         const syls = [];
         let buf = '';
         for (let i = 0; i < tok.length; i++) {
@@ -1499,12 +1497,7 @@
       if (repoMatch) {
         return { zh: repoMatch.zh, py: repoMatch.py, en: repoMatch.en, source: 'repository' };
       }
-      return {
-        zh: `我會用「${word.zh}」。`,
-        py: `Wǒ huì yòng "${word.py}".`,
-        en: `I can use "${word.en.split(';')[0].trim()}".`,
-        source: 'fallback'
-      };
+      return { zh: '', py: '', en: '', source: 'pending' };
     }
 
     let state = {
@@ -1841,22 +1834,34 @@
       return shuffle([...variants]).map(py => ({ id: py, label: py }));
     }
 
-    function renderExampleHtml(word) {
+    function renderExampleHtml(word, compact = false) {
       const ex = findExampleSentence(word);
-      const bpmf = pinyinToZhuyin(ex.py);
-      const badge = ex.source === 'repository' ? 'SAVED REPO' : ex.source === 'cached' ? 'CACHED' : 'STARTER';
       const hasKey = Boolean(state.apiKey && state.apiKey.trim());
-      const genBtn = (ex.source !== 'cached' && hasKey)
-        ? `<button class="small-btn" style="padding:2px 6px;font-size:10px;" onclick="requestWordExample('${escapeAttr(String(word.id))}')">AI Example</button>`
-        : '';
+
+      if (ex.source === 'pending') {
+        return `
+          <div class="example-box" id="exampleBox-${word.id}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:0.05em;color:var(--ok);text-transform:uppercase;">Example Sentence</span>
+              ${hasKey ? `<button class="small-btn" style="padding:2px 6px;font-size:10px;" onclick="requestWordExample('${escapeAttr(String(word.id))}')">Load</button>` : ''}
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              ${hasKey ? 'Fetching a real Taiwan Mandarin sentence…' : 'Paste your Gemini API key in Words to auto-generate real example sentences.'}
+            </div>
+          </div>
+        `;
+      }
+
+      const bpmf = pinyinToZhuyin(ex.py);
+      const badge = ex.source === 'repository' ? 'SAVED REPO' : 'CACHED';
 
       return `
         <div class="example-box" id="exampleBox-${word.id}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:0.05em;color:var(--ok);text-transform:uppercase;">Example · ${badge}</span>
-            ${genBtn}
+            ${(!compact && hasKey) ? `<button class="small-btn" style="padding:2px 6px;font-size:10px;" onclick="requestWordExample('${escapeAttr(String(word.id))}')">New</button>` : ''}
           </div>
-          <div style="font-size:14.5px;font-weight:700;">${escapeHtml(ex.zh)}</div>
+          <div style="font-size:${compact ? '13px' : '14.5px'};font-weight:700;">${escapeHtml(ex.zh)}</div>
           <div style="font-size:12.2px;color:var(--py-accent);font-weight:600;">${escapeHtml(ex.py)}</div>
           ${bpmf ? `<div style="font-size:12px;color:var(--gold-ink);font-weight:600;letter-spacing:0.03em;">${escapeHtml(bpmf)}</div>` : ''}
           <div style="font-size:12.2px;color:var(--ink);">${escapeHtml(ex.en)}</div>
@@ -1866,14 +1871,14 @@
 
     window.requestWordExample = async function(wordId) {
       const word = state.words.find(w => String(w.id) === String(wordId));
-      if (!word || !state.apiKey || !state.apiKey.trim() || exampleInFlight.has(word.id)) return;
+      if (!word || !state.apiKey || !state.apiKey.trim() || exampleInFlight.has(word.id)) return false;
       exampleInFlight.add(word.id);
       const box = document.getElementById(`exampleBox-${word.id}`);
       if (box) box.style.opacity = '0.65';
 
       try {
-        const prompt = `Write 1 short, natural Taiwan Mandarin example sentence containing the Traditional Chinese word "${word.zh}" (${word.py}, ${word.en}). Use Traditional Chinese (繁體字) only. Return JSON with "zh", "py" (Pinyin with tone marks), and "en".`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
+        const prompt = `Write 1 real, natural Taiwan Mandarin example sentence using the Traditional Chinese word "${word.zh}" (${word.py}, meaning: "${word.en}"). It may use natural everyday vocabulary beyond the learner's active list, must be a real sentence (not a fill-in template), and must use Traditional Chinese (繁體字) only. Return JSON with "zh", "py" (Pinyin with tone marks), and "en".`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1898,21 +1903,25 @@
         if (parsed.zh && parsed.py && parsed.en) {
           word.example = { zh: parsed.zh.trim(), py: parsed.py.trim(), en: parsed.en.trim() };
           saveState();
-          if (box) {
-            box.outerHTML = renderExampleHtml(word);
+          const liveBox = document.getElementById(`exampleBox-${word.id}`);
+          if (liveBox) {
+            liveBox.outerHTML = renderExampleHtml(word, false);
           }
+          return true;
         }
       } catch (err) {
-        if (box) {
-          box.style.opacity = '1';
+        const liveBox = document.getElementById(`exampleBox-${word.id}`);
+        if (liveBox) {
+          liveBox.style.opacity = '1';
           const errNote = document.createElement('div');
           errNote.style.cssText = 'font-size:11px;color:var(--bad);';
           errNote.textContent = `Example error: ${err.message}`;
-          box.appendChild(errNote);
+          liveBox.appendChild(errNote);
         }
       } finally {
         exampleInFlight.delete(word.id);
       }
+      return false;
     };
 
     function renderEtymologyHtml(word, compact = false) {
@@ -1988,7 +1997,7 @@ For each Traditional character in "${word.zh}", provide:
 5. "origin": one concise, accurate sentence explaining the character's historical construction or etymology.
 Return a JSON array of objects in character order.`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2363,7 +2372,7 @@ Return a JSON array of objects in character order.`;
 
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
       const bpmf = pinyinToZhuyin(word.py);
-      const exampleHtml = renderExampleHtml(word);
+      const exampleHtml = renderExampleHtml(word, false);
       const etymologyHtml = renderEtymologyHtml(word, false);
       const slot = document.getElementById('feedbackSlot');
       slot.innerHTML = `
@@ -2388,6 +2397,9 @@ Return a JSON array of objects in character order.`;
         </div>
       `;
 
+      if (!word.example || !word.example.zh) {
+        requestWordExample(word.id);
+      }
       if (!Array.isArray(word.etymology) || word.etymology.length === 0) {
         fetchAndCacheWordEtymology(word, true);
       }
@@ -2557,6 +2569,37 @@ Return a JSON array of objects in character order.`;
       saveState();
     });
 
+    document.getElementById('batchExampleBtn').addEventListener('click', async () => {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      const msgEl = document.getElementById('exampleBatchMsg');
+      if (!key) {
+        msgEl.style.color = 'var(--bad)';
+        msgEl.textContent = 'Paste your Gemini API key below first.';
+        return;
+      }
+      state.apiKey = key;
+      saveState();
+
+      const missing = state.words.filter(w => !w.example || !w.example.zh).slice(0, 20);
+      if (!missing.length) {
+        msgEl.style.color = 'var(--ok)';
+        msgEl.textContent = 'All saved words already have cached real examples.';
+        return;
+      }
+
+      msgEl.style.color = 'var(--muted)';
+      msgEl.textContent = `Fetching real examples for ${missing.length} words…`;
+      let done = 0;
+      for (const w of missing) {
+        const ok = await requestWordExample(w.id);
+        if (ok) done++;
+        msgEl.textContent = `Cached ${done}/${missing.length} examples…`;
+      }
+      msgEl.style.color = 'var(--ok)';
+      msgEl.textContent = `Cached real example sentences for ${done} words.`;
+      renderSavedWords();
+    });
+
     document.getElementById('batchEtymBtn').addEventListener('click', async () => {
       const key = document.getElementById('geminiKeyInput').value.trim();
       const msgEl = document.getElementById('etymBatchMsg');
@@ -2640,7 +2683,7 @@ Return a JSON array of objects in character order.`;
 
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       if (!state.words.length) return;
-      if (confirm(`Reset all box levels and touched progress back to 0 across your ${state.words.length} words? (Your word list & etymologies stay intact.)`)) {
+      if (confirm(`Reset all box levels and touched progress back to 0 across your ${state.words.length} words? (Your word list, examples & etymologies stay intact.)`)) {
         state.words.forEach(w => {
           w.attempts = 0;
           w.matrix = createEmptyMatrix();
@@ -2740,7 +2783,7 @@ Return a JSON array of objects in character order.`;
     });
 
     async function callGeminiStrictSentences(key, promptText) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2957,7 +3000,6 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
         const engagements = countCorrectEngagements(w);
         const freeUnlocked = isWordFreeReady(w, 'mixed');
         const bpmf = pinyinToZhuyin(w.py);
-        const ex = findExampleSentence(w);
         return `
           <div class="word-item">
             <div class="word-top">
@@ -2969,9 +3011,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
                 <span style="color:var(--py-accent);font-size:13.5px;font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span>
                 ${bpmf ? `<span style="color:var(--gold-ink);font-size:12.5px;font-weight:600;margin-left:6px;">${escapeHtml(bpmf)}</span>` : ''}
                 <div style="font-size:13px;color:var(--ink);">${escapeHtml(w.en)}</div>
-                <div style="font-size:11.5px;color:var(--ink);margin-top:4px;background:var(--surface-alt);padding:6px 8px;border-left:2px solid var(--ok);">
-                  <strong>Example:</strong> ${escapeHtml(ex.zh)} <span style="color:var(--muted);">(${escapeHtml(ex.py)} · ${escapeHtml(ex.en)})</span>
-                </div>
+                <div style="margin-top:4px;">${renderExampleHtml(w, true)}</div>
                 <div style="font-size:11.5px;color:var(--ink);margin-top:4px;background:var(--surface-alt);padding:6px 8px;border-left:2px solid var(--py-accent);">${renderEtymologyHtml(w, true)}</div>
               </div>
               <button class="small-btn" onclick="deleteWord(${w.id})" style="padding:4px 8px;">✕</button>
