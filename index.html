@@ -825,7 +825,7 @@
     <div id="mainStage"></div>
 
     <footer class="version-footnote" id="versionFootnote">
-      Version v7.9 · Museum Label · Cached Real Examples + Zhuyin + Dark Mode
+      Version v7.9.1 · Museum Label · Fixed Zhuyin + Cached Real Examples + Dark Mode
     </footer>
   </div>
 
@@ -928,8 +928,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v7.9 · Museum Label',
-      uploadedAt: 'Cached Real Examples + Zhuyin + Dark Mode'
+      version: 'v7.9.1 · Museum Label',
+      uploadedAt: 'Fixed Zhuyin + Cached Real Examples + Dark Mode'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -1067,184 +1067,104 @@
       '去','來','想','要','會','能','可以','這','那','裡','上','下','和','跟','。','，','？','！','、',' '
     ]);
 
-    /* Zhuyin (ㄅㄆㄇㄈ) Converter */
-    const TONE_MAP_PINYIN = {
+    /* Zhuyin (ㄅㄆㄇㄈ) Converter — longest-match Pinyin syllable table */
+    const PINYIN_TO_BPMF = {
+      'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ',
+      'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
+      'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ',
+      'yi': 'ㄧ', 'ya': 'ㄧㄚ', 'ye': 'ㄧㄝ', 'yao': 'ㄧㄠ', 'you': 'ㄧㄡ',
+      'yan': 'ㄧㄢ', 'yin': 'ㄧㄣ', 'yang': 'ㄧㄤ', 'ying': 'ㄧㄥ', 'yong': 'ㄩㄥ',
+      'wu': 'ㄨ', 'wa': 'ㄨㄚ', 'wo': 'ㄨㄛ', 'wai': 'ㄨㄞ', 'wei': 'ㄨㄟ',
+      'wan': 'ㄨㄢ', 'wen': 'ㄨㄣ', 'wang': 'ㄨㄤ', 'weng': 'ㄨㄥ',
+      'yu': 'ㄩ', 'yue': 'ㄩㄝ', 'yuan': 'ㄩㄢ', 'yun': 'ㄩㄣ',
+      'nv': 'ㄋㄩ', 'nve': 'ㄋㄩㄝ', 'lv': 'ㄌㄩ', 'lve': 'ㄌㄩㄝ',
+
+      'ba': 'ㄅㄚ', 'bo': 'ㄅㄛ', 'bai': 'ㄅㄞ', 'bei': 'ㄅㄟ', 'bao': 'ㄅㄠ', 'ban': 'ㄅㄢ', 'ben': 'ㄅㄣ', 'bang': 'ㄅㄤ', 'beng': 'ㄅㄥ', 'bi': 'ㄅㄧ', 'bie': 'ㄅㄧㄝ', 'biao': 'ㄅㄧㄠ', 'bian': 'ㄅㄧㄢ', 'bin': 'ㄅㄧㄣ', 'bing': 'ㄅㄧㄥ', 'bu': 'ㄅㄨ',
+      'pa': 'ㄆㄚ', 'po': 'ㄆㄛ', 'pai': 'ㄆㄞ', 'pei': 'ㄆㄟ', 'pao': 'ㄆㄠ', 'pou': 'ㄆㄡ', 'pan': 'ㄆㄢ', 'pen': 'ㄆㄣ', 'pang': 'ㄆㄤ', 'peng': 'ㄆㄥ', 'pi': 'ㄆㄧ', 'pie': 'ㄆㄧㄝ', 'piao': 'ㄆㄧㄠ', 'pian': 'ㄆㄧㄢ', 'pin': 'ㄆㄧㄣ', 'ping': 'ㄆㄧㄥ', 'pu': 'ㄆㄨ',
+      'ma': 'ㄇㄚ', 'mo': 'ㄇㄛ', 'me': 'ㄇㄜ', 'mai': 'ㄇㄞ', 'mei': 'ㄇㄟ', 'mao': 'ㄇㄠ', 'mou': 'ㄇㄡ', 'man': 'ㄇㄢ', 'men': 'ㄇㄣ', 'mang': 'ㄇㄤ', 'meng': 'ㄇㄥ', 'mi': 'ㄇㄧ', 'mie': 'ㄇㄧㄝ', 'miao': 'ㄇㄧㄠ', 'miu': 'ㄇㄧㄡ', 'mian': 'ㄇㄧㄢ', 'min': 'ㄇㄧㄣ', 'ming': 'ㄇㄧㄥ', 'mu': 'ㄇㄨ',
+      'fa': 'ㄈㄚ', 'fo': 'ㄈㄛ', 'fei': 'ㄈㄟ', 'fou': 'ㄈㄡ', 'fan': 'ㄈㄢ', 'fen': 'ㄈㄣ', 'fang': 'ㄈㄤ', 'feng': 'ㄈㄥ', 'fu': 'ㄈㄨ',
+
+      'da': 'ㄉㄚ', 'de': 'ㄉㄜ', 'dai': 'ㄉㄞ', 'dei': 'ㄉㄟ', 'dao': 'ㄉㄠ', 'dou': 'ㄉㄡ', 'dan': 'ㄉㄢ', 'den': 'ㄉㄣ', 'dang': 'ㄉㄤ', 'deng': 'ㄉㄥ', 'di': 'ㄉㄧ', 'die': 'ㄉㄧㄝ', 'diao': 'ㄉㄧㄠ', 'diu': 'ㄉㄧㄡ', 'dian': 'ㄉㄧㄢ', 'ding': 'ㄉㄧㄥ', 'du': 'ㄉㄨ', 'duo': 'ㄉㄨㄛ', 'dui': 'ㄉㄨㄟ', 'duan': 'ㄉㄨㄢ', 'dun': 'ㄉㄨㄣ', 'dong': 'ㄉㄨㄥ',
+      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄊㄨㄢ', 'tun': 'ㄊㄨㄣ', 'tong': 'ㄊㄨㄥ',
+      'na': 'ㄋㄚ', 'ne': 'ㄋㄜ', 'nai': 'ㄋㄞ', 'nei': 'ㄋㄟ', 'nao': 'ㄋㄠ', 'nou': 'ㄋㄡ', 'nan': 'ㄋㄢ', 'nen': 'ㄋㄣ', 'nang': 'ㄋㄤ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nie': 'ㄋㄧㄝ', 'niao': 'ㄋㄧㄠ', 'niu': 'ㄋㄧㄡ', 'nian': 'ㄋㄧㄢ', 'nin': 'ㄋㄧㄣ', 'niang': 'ㄋㄧㄤ', 'ning': 'ㄋㄧㄥ', 'nu': 'ㄋㄨ', 'nuo': 'ㄋㄨㄛ', 'nuan': 'ㄋㄨㄢ', 'nong': 'ㄋㄨㄥ', 'nü': 'ㄋㄩ', 'nüe': 'ㄋㄩㄝ',
+      'la': 'ㄌㄚ', 'le': 'ㄌㄜ', 'lai': 'ㄌㄞ', 'lei': 'ㄌㄟ', 'lao': 'ㄌㄠ', 'lou': 'ㄌㄡ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lie': 'ㄌㄧㄝ', 'liao': 'ㄌㄧㄠ', 'liu': 'ㄌㄧㄡ', 'lian': 'ㄌㄧㄢ', 'lin': 'ㄌㄧㄣ', 'liang': 'ㄌㄧㄤ', 'ling': 'ㄌㄧㄥ', 'lu': 'ㄌㄨ', 'luo': 'ㄌㄨㄛ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'long': 'ㄌㄨㄥ', 'lü': 'ㄌㄩ', 'lüe': 'ㄌㄩㄝ',
+
+      'ga': 'ㄍㄚ', 'ge': 'ㄍㄜ', 'gai': 'ㄍㄞ', 'gei': 'ㄍㄟ', 'gao': 'ㄍㄠ', 'gou': 'ㄍㄡ', 'gan': 'ㄍㄢ', 'gen': 'ㄍㄣ', 'gang': 'ㄍㄤ', 'geng': 'ㄍㄥ', 'gu': 'ㄍㄨ', 'gua': 'ㄍㄨㄚ', 'guo': 'ㄍㄨㄛ', 'guai': 'ㄍㄨㄞ', 'gui': 'ㄍㄨㄟ', 'guan': 'ㄍㄨㄢ', 'gun': 'ㄍㄨㄣ', 'guang': 'ㄍㄨㄤ', 'gong': 'ㄍㄨㄥ',
+      'ka': 'ㄎㄚ', 'ke': 'ㄎㄜ', 'kai': 'ㄎㄞ', 'kei': 'ㄎㄟ', 'kao': 'ㄎㄠ', 'kou': 'ㄎㄡ', 'kan': 'ㄎㄢ', 'ken': 'ㄎㄣ', 'kang': 'ㄎㄤ', 'keng': 'ㄎㄥ', 'ku': 'ㄎㄨ', 'kua': 'ㄎㄨㄚ', 'kuo': 'ㄎㄨㄛ', 'kuai': 'ㄎㄨㄞ', 'kui': 'ㄎㄨㄟ', 'kuan': 'ㄎㄨㄢ', 'kun': 'ㄎㄨㄣ', 'kuang': 'ㄎㄨㄤ', 'kong': 'ㄎㄨㄥ',
+      'ha': 'ㄏㄚ', 'he': 'ㄏㄜ', 'hai': 'ㄏㄞ', 'hei': 'ㄏㄟ', 'hao': 'ㄏㄠ', 'hou': 'ㄏㄡ', 'han': 'ㄏㄢ', 'hen': 'ㄏㄣ', 'hang': 'ㄏㄤ', 'heng': 'ㄏㄥ', 'hu': 'ㄏㄨ', 'hua': 'ㄏㄨㄚ', 'huo': 'ㄏㄨㄛ', 'huai': 'ㄏㄨㄞ', 'hui': 'ㄏㄨㄟ', 'huan': 'ㄏㄨㄢ', 'hun': 'ㄏㄨㄣ', 'huang': 'ㄏㄨㄤ', 'hong': 'ㄏㄨㄥ',
+
+      'ji': 'ㄐㄧ', 'jia': 'ㄐㄧㄚ', 'jie': 'ㄐㄧㄝ', 'jiao': 'ㄐㄧㄠ', 'jiu': 'ㄐㄧㄡ', 'jian': 'ㄐㄧㄢ', 'jin': 'ㄐㄧㄣ', 'jiang': 'ㄐㄧㄤ', 'jing': 'ㄐㄧㄥ', 'jiong': 'ㄐㄩㄥ', 'ju': 'ㄐㄩ', 'jue': 'ㄐㄩㄝ', 'juan': 'ㄐㄩㄢ', 'jun': 'ㄐㄩㄣ',
+      'qi': 'ㄑㄧ', 'qia': 'ㄑㄧㄚ', 'qie': 'ㄑㄧㄝ', 'qiao': 'ㄑㄧㄠ', 'qiu': 'ㄑㄧㄡ', 'qian': 'ㄑㄧㄢ', 'qin': 'ㄑㄧㄣ', 'qiang': 'ㄑㄧㄤ', 'qing': 'ㄑㄧㄥ', 'qiong': 'ㄑㄩㄥ', 'qu': 'ㄑㄩ', 'que': 'ㄑㄩㄝ', 'quan': 'ㄑㄩㄢ', 'qun': 'ㄑㄩㄣ',
+      'xi': 'ㄒㄧ', 'xia': 'ㄒㄧㄚ', 'xie': 'ㄒㄧㄝ', 'xiao': 'ㄒㄧㄠ', 'xiu': 'ㄒㄧㄡ', 'xian': 'ㄒㄧㄢ', 'xin': 'ㄒㄧㄣ', 'xiang': 'ㄒㄧㄤ', 'xing': 'ㄒㄧㄥ', 'xiong': 'ㄒㄩㄥ', 'xu': 'ㄒㄩ', 'xue': 'ㄒㄩㄝ', 'xuan': 'ㄒㄩㄢ', 'xun': 'ㄒㄩㄣ',
+
+      'zhi': 'ㄓ', 'zha': 'ㄓㄚ', 'zhe': 'ㄓㄜ', 'zhai': 'ㄓㄞ', 'zhei': 'ㄓㄟ', 'zhao': 'ㄓㄠ', 'zhou': 'ㄓㄡ', 'zhan': 'ㄓㄢ', 'zhen': 'ㄓㄣ', 'zhang': 'ㄓㄤ', 'zheng': 'ㄓㄥ', 'zhu': 'ㄓㄨ', 'zhua': 'ㄓㄨㄚ', 'zhuo': 'ㄓㄨㄛ', 'zhuai': 'ㄓㄨㄞ', 'zhui': 'ㄓㄨㄟ', 'zhuan': 'ㄓㄨㄢ', 'zhun': 'ㄓㄨㄣ', 'zhuang': 'ㄓㄨㄤ', 'zhong': 'ㄓㄨㄥ',
+      'chi': 'ㄔ', 'cha': 'ㄔㄚ', 'che': 'ㄔㄜ', 'chai': 'ㄔㄞ', 'chao': 'ㄔㄠ', 'chou': 'ㄔㄡ', 'chan': 'ㄔㄢ', 'chen': 'ㄔㄣ', 'chang': 'ㄔㄤ', 'cheng': 'ㄔㄥ', 'chu': 'ㄔㄨ', 'chua': 'ㄔㄨㄚ', 'chuo': 'ㄔㄨㄛ', 'chuai': 'ㄔㄨㄞ', 'chui': 'ㄔㄨㄟ', 'chuan': 'ㄔㄨㄢ', 'chun': 'ㄔㄨㄣ', 'chuang': 'ㄔㄨㄤ', 'chong': 'ㄔㄨㄥ',
+      'shi': 'ㄕ', 'sha': 'ㄕㄚ', 'she': 'ㄕㄜ', 'shai': 'ㄕㄞ', 'shei': 'ㄕㄟ', 'shao': 'ㄕㄠ', 'shou': 'ㄕㄡ', 'shan': 'ㄕㄢ', 'shen': 'ㄕㄣ', 'shang': 'ㄕㄤ', 'sheng': 'ㄕㄥ', 'shu': 'ㄕㄨ', 'shua': 'ㄕㄨㄚ', 'shuo': 'ㄕㄨㄛ', 'shuai': 'ㄕㄨㄞ', 'shui': 'ㄕㄨㄟ', 'shuan': 'ㄕㄨㄢ', 'shun': 'ㄕㄨㄣ', 'shuang': 'ㄕㄨㄤ',
+      'ri': 'ㄖ', 're': 'ㄖㄜ', 'rao': 'ㄖㄠ', 'rou': 'ㄖㄡ', 'ran': 'ㄖㄢ', 'ren': 'ㄖㄣ', 'rang': 'ㄖㄤ', 'reng': 'ㄖㄥ', 'ru': 'ㄖㄨ', 'ruo': 'ㄖㄨㄛ', 'rui': 'ㄖㄨㄟ', 'ruan': 'ㄖㄨㄢ', 'run': 'ㄖㄨㄣ', 'rong': 'ㄖㄨㄥ',
+
+      'zi': 'ㄗ', 'za': 'ㄗㄚ', 'ze': 'ㄗㄜ', 'zai': 'ㄗㄞ', 'zei': 'ㄗㄟ', 'zao': 'ㄗㄠ', 'zou': 'ㄗㄡ', 'zan': 'ㄗㄢ', 'zen': 'ㄗㄣ', 'zang': 'ㄗㄤ', 'zeng': 'ㄗㄥ', 'zu': 'ㄗㄨ', 'zuo': 'ㄗㄨㄛ', 'zui': 'ㄗㄨㄟ', 'zuan': 'ㄗㄨㄢ', 'zun': 'ㄗㄨㄣ', 'zong': 'ㄗㄨㄥ',
+      'ci': 'ㄘ', 'ca': 'ㄘㄚ', 'ce': 'ㄘㄜ', 'cai': 'ㄘㄞ', 'cao': 'ㄘㄠ', 'cou': 'ㄘㄡ', 'can': 'ㄘㄢ', 'cen': 'ㄘㄣ', 'cang': 'ㄘㄤ', 'ceng': 'ㄘㄥ', 'cu': 'ㄘㄨ', 'cuo': 'ㄘㄨㄛ', 'cui': 'ㄘㄨㄟ', 'cuan': 'ㄘㄨㄢ', 'cun': 'ㄘㄨㄣ', 'cong': 'ㄘㄨㄥ',
+      'si': 'ㄙ', 'sa': 'ㄙㄚ', 'se': 'ㄙㄜ', 'sai': 'ㄙㄞ', 'sao': 'ㄙㄠ', 'sou': 'ㄙㄡ', 'san': 'ㄙㄢ', 'sen': 'ㄙㄣ', 'sang': 'ㄙㄤ', 'seng': 'ㄙㄥ', 'su': 'ㄙㄨ', 'suo': 'ㄙㄨㄛ', 'sui': 'ㄙㄨㄟ', 'suan': 'ㄙㄨㄢ', 'sun': 'ㄙㄨㄣ', 'song': 'ㄙㄨㄥ'
+    };
+
+    const PINYIN_KEYS_DESC = Object.keys(PINYIN_TO_BPMF).sort((a, b) => b.length - a.length);
+
+    const TONE_CHAR_MAP = {
       'ā': ['a', ''], 'á': ['a', 'ˊ'], 'ǎ': ['a', 'ˇ'], 'à': ['a', 'ˋ'],
       'ē': ['e', ''], 'é': ['e', 'ˊ'], 'ě': ['e', 'ˇ'], 'è': ['e', 'ˋ'],
       'ī': ['i', ''], 'í': ['i', 'ˊ'], 'ǐ': ['i', 'ˇ'], 'ì': ['i', 'ˋ'],
       'ō': ['o', ''], 'ó': ['o', 'ˊ'], 'ǒ': ['o', 'ˇ'], 'ò': ['o', 'ˋ'],
       'ū': ['u', ''], 'ú': ['u', 'ˊ'], 'ǔ': ['u', 'ˇ'], 'ù': ['u', 'ˋ'],
-      'ǖ': ['ü', ''], 'ǘ': ['ü', 'ˊ'], 'ǚ': ['ü', 'ˇ'], 'ǜ': ['ü', 'ˋ'],
-      'ń': ['n', 'ˊ'], 'ň': ['n', 'ˇ'], 'ǹ': ['n', 'ˋ'],
-      'ḿ': ['m', 'ˊ']
+      'ǖ': ['ü', ''], 'ǘ': ['ü', 'ˊ'], 'ǚ': ['ü', 'ˇ'], 'ǜ': ['ü', 'ˋ']
     };
-
-    const INITIAL_BPMF = {
-      'b': 'ㄅ', 'p': 'ㄆ', 'm': 'ㄇ', 'f': 'ㄈ',
-      'd': 'ㄉ', 't': 'ㄊ', 'n': 'ㄋ', 'l': 'ㄌ',
-      'g': 'ㄍ', 'k': 'ㄎ', 'h': 'ㄏ',
-      'j': 'ㄐ', 'q': 'ㄑ', 'x': 'ㄒ',
-      'zh': 'ㄓ', 'ch': 'ㄔ', 'sh': 'ㄕ', 'r': 'ㄖ',
-      'z': 'ㄗ', 'c': 'ㄘ', 's': 'ㄙ'
-    };
-
-    const FINAL_BPMF = {
-      'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ',
-      'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
-      'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ',
-      'i': 'ㄧ', 'ia': 'ㄧㄚ', 'io': 'ㄧㄛ', 'ie': 'ㄧㄝ', 'iai': 'ㄧㄞ',
-      'iao': 'ㄧㄠ', 'iu': 'ㄧㄡ', 'ian': 'ㄧㄢ', 'in': 'ㄧㄣ',
-      'iang': 'ㄧㄤ', 'ing': 'ㄧㄥ', 'iong': 'ㄩㄥ',
-      'u': 'ㄨ', 'ua': 'ㄨㄚ', 'uo': 'ㄨㄛ', 'uai': 'ㄨㄞ', 'ui': 'ㄨㄟ',
-      'uan': 'ㄨㄢ', 'un': 'ㄨㄣ', 'uang': 'ㄨㄤ', 'ueng': 'ㄨㄥ',
-      'ü': 'ㄩ', 'üe': 'ㄩㄝ', 'üan': 'ㄩㄢ', 'ün': 'ㄩㄣ', 'v': 'ㄩ', 've': 'ㄩㄝ', 'van': 'ㄩㄢ', 'vn': 'ㄩㄣ'
-    };
-
-    function syllableToZhuyin(rawSyl) {
-      let s = String(rawSyl || '').trim().toLowerCase();
-      if (!s) return '';
-      if (/^[.,?!。，？！、]+$/.test(s)) return s;
-
-      let tone = '˙';
-      let hasToneMark = false;
-      s = [...s].map(ch => {
-        if (TONE_MAP_PINYIN[ch]) {
-          hasToneMark = true;
-          tone = TONE_MAP_PINYIN[ch][1];
-          return TONE_MAP_PINYIN[ch][0];
-        }
-        return ch;
-      }).join('');
-
-      const numMatch = s.match(/^([a-zü]+)([1-5])$/);
-      if (numMatch) {
-        s = numMatch[1];
-        const n = numMatch[2];
-        tone = n === '1' ? '' : n === '2' ? 'ˊ' : n === '3' ? 'ˇ' : n === '4' ? 'ˋ' : '˙';
-        hasToneMark = true;
-      }
-      if (!hasToneMark) tone = '˙';
-
-      if (s === 'r') return 'ㄦ' + (tone === '˙' ? '' : tone);
-      if (s === 'er') return 'ㄦ' + tone;
-
-      let initial = '';
-      let rest = s;
-      for (const init of ['zh', 'ch', 'sh']) {
-        if (s.startsWith(init)) {
-          initial = INITIAL_BPMF[init];
-          rest = s.slice(2);
-          break;
-        }
-      }
-      if (!initial) {
-        const first = s[0];
-        if (INITIAL_BPMF[first]) {
-          initial = INITIAL_BPMF[first];
-          rest = s.slice(1);
-        }
-      }
-
-      if (initial === 'ㄐ' || initial === 'ㄑ' || initial === 'ㄒ' || initial === 'ㄩ') {
-        if (rest === 'u') rest = 'ü';
-        else if (rest === 'ue') rest = 'üe';
-        else if (rest === 'uan') rest = 'üan';
-        else if (rest === 'un') rest = 'ün';
-      }
-      if (rest === 'iu') rest = 'iou';
-      if (rest === 'ui') rest = 'uei';
-      if (rest === 'un') rest = 'uen';
-      if (rest === 'v') rest = 'ü';
-      if (rest === 've') rest = 'üe';
-      if (rest === 'van') rest = 'üan';
-      if (rest === 'vn') rest = 'ün';
-
-      if (!rest && initial) {
-        if (initial === 'ㄖ') rest = '';
-        else return initial + (tone === '˙' ? '' : tone);
-      }
-
-      if (!initial && s.startsWith('y')) {
-        const body = s.slice(1);
-        if (body.startsWith('u')) {
-          initial = 'ㄩ';
-          rest = body === 'u' ? '' : body.slice(1);
-          if (rest === 'e') rest = 'ㄝ';
-          else if (rest === 'an') rest = 'ㄢ';
-          else if (rest === 'n') rest = 'ㄣ';
-        } else {
-          initial = 'ㄧ';
-          if (body === 'i' || body === '') rest = '';
-          else if (body === 'a') rest = 'ㄚ';
-          else if (body === 'e') rest = 'ㄝ';
-          else if (body === 'o') rest = 'ㄛ';
-          else if (body === 'ao') rest = 'ㄠ';
-          else if (body === 'ou') rest = 'ㄡ';
-          else if (body === 'an') rest = 'ㄢ';
-          else if (body === 'ang') rest = 'ㄤ';
-          else if (body === 'in') rest = 'ㄣ';
-          else if (body === 'ing') rest = 'ㄥ';
-          else if (body === 'ong') rest = 'ㄩㄥ';
-          else rest = FINAL_BPMF[body] || body;
-        }
-      } else if (!initial && s.startsWith('w')) {
-        const body = s.slice(1);
-        initial = 'ㄨ';
-        if (body === 'u' || body === '') rest = '';
-        else if (body === 'a') rest = 'ㄚ';
-        else if (body === 'o') rest = 'ㄛ';
-        else if (body === 'ai') rest = 'ㄞ';
-        else if (body === 'ei') rest = 'ㄟ';
-        else if (body === 'an') rest = 'ㄢ';
-        else if (body === 'en') rest = 'ㄣ';
-        else if (body === 'ang') rest = 'ㄤ';
-        else if (body === 'eng') rest = 'ㄥ';
-        else rest = FINAL_BPMF[body] || body;
-      } else if (rest) {
-        if (rest === 'ong') rest = 'ㄨㄥ';
-        else if (rest === 'iou') rest = 'ㄧㄡ';
-        else if (rest === 'uei') rest = 'ㄨㄟ';
-        else if (rest === 'uen') rest = 'ㄨㄣ';
-        else rest = FINAL_BPMF[rest] || rest;
-      }
-
-      const bodyOut = `${initial}${rest}`;
-      if (!bodyOut) return rawSyl;
-      if (tone === '˙') return `˙${bodyOut}`;
-      return `${bodyOut}${tone}`;
-    }
 
     function pinyinToZhuyin(pyText) {
-      const cleaned = String(pyText || '').replace(/["'“”‘’「」『』]/g, '').trim();
-      const tokens = cleaned.split(/\s+/).filter(Boolean);
-      if (!tokens.length) return '';
-      return tokens.map(tok => {
-        const syls = [];
-        let buf = '';
-        for (let i = 0; i < tok.length; i++) {
-          const ch = tok[i];
-          if (/[.,?!。，？！、]/.test(ch)) {
-            if (buf) { syls.push(buf); buf = ''; }
-            syls.push(ch);
-            continue;
-          }
-          const lowerCh = ch.toLowerCase();
-          const prev = buf.slice(-1).toLowerCase();
-          const isBoundary = buf.length > 0 && (
-            (prev === 'n' && /[aoeiuüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(lowerCh) && !/[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(buf.slice(-2, -1).toLowerCase())) ||
-            (prev === 'g' && /[aoeiuüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(lowerCh)) ||
-            (prev === 'r' && /[aoeiuüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(lowerCh)) ||
-            (/[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ1-5]/.test(prev) && /[bcdfghjklmnpqrstwxyzjqx]/.test(lowerCh) && !(lowerCh === 'r' && i === tok.length - 1))
-          );
-          if (isBoundary) {
-            syls.push(buf);
-            buf = ch;
+      const cleaned = String(pyText || '').replace(/["'“”‘’「」『』]/g, '').trim().toLowerCase();
+      if (!cleaned) return '';
+
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      return words.map(word => {
+        let plain = '';
+        const tones = [];
+        for (let i = 0; i < word.length; i++) {
+          const ch = word[i];
+          if (TONE_CHAR_MAP[ch]) {
+            plain += TONE_CHAR_MAP[ch][0];
+            tones.push({ pos: plain.length - 1, mark: TONE_CHAR_MAP[ch][1] });
           } else {
-            buf += ch;
+            plain += ch;
           }
         }
-        if (buf) syls.push(buf);
-        return syls.map(syllableToZhuyin).join(' ');
+
+        const out = [];
+        let i = 0;
+        while (i < plain.length) {
+          if (/[.,?!。，？！、]/.test(plain[i])) {
+            out.push(plain[i]);
+            i++;
+            continue;
+          }
+          const slice = plain.slice(i);
+          const match = PINYIN_KEYS_DESC.find(k => slice.startsWith(k));
+          if (!match) {
+            out.push(plain[i]);
+            i++;
+            continue;
+          }
+          const end = i + match.length;
+          const toneHit = tones.find(t => t.pos >= i && t.pos < end);
+          let mark = toneHit ? toneHit.mark : '˙';
+          if (plain[end] && /^[1-5]$/.test(plain[end])) {
+            const n = plain[end];
+            mark = n === '1' ? '' : n === '2' ? 'ˊ' : n === '3' ? 'ˇ' : n === '4' ? 'ˋ' : '˙';
+            i = end + 1;
+          } else {
+            i = end;
+          }
+          const bpmf = PINYIN_TO_BPMF[match];
+          out.push(mark === '˙' ? `˙${bpmf}` : `${bpmf}${mark}`);
+        }
+        return out.join(' ');
       }).join(' · ');
     }
 
