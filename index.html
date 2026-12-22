@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Chinese Study — Museum Label</title>
   <style>
     :root {
@@ -82,7 +82,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px 14px 20px;
+      padding: calc(18px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
     }
 
     .app {
@@ -90,7 +90,7 @@
       max-width: 460px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       flex: 1;
     }
 
@@ -101,12 +101,13 @@
       align-items: center;
       gap: 8px;
       width: 100%;
+      padding-top: 2px;
     }
 
     .brand-summary {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
       min-width: 0;
     }
 
@@ -129,7 +130,7 @@
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
       flex-shrink: 0;
     }
@@ -187,7 +188,7 @@
       background: var(--placard);
       border: 1px solid var(--rule);
       border-radius: 0;
-      padding: 7px 9px;
+      padding: 8px 10px;
       font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -212,6 +213,7 @@
       border-color: var(--char-accent);
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      padding: 9px 12px;
     }
 
     .pill-btn.menu-btn {
@@ -219,6 +221,7 @@
       color: var(--placard);
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      padding: 9px 12px;
     }
 
     .status-strip {
@@ -694,7 +697,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
       color: var(--muted);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
     }
 
     /* Slide-over Archive Drawer */
@@ -719,7 +722,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .drawer-head {
@@ -737,17 +740,48 @@
     .section-box {
       background: var(--placard);
       border: 1px solid var(--rule);
-      padding: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .section-box h3 {
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-head h3 {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .collapse-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .section-body.collapsed {
+      display: none;
     }
 
     .menu-grid {
@@ -910,9 +944,7 @@
 
     <div id="mainStage"></div>
 
-    <footer class="version-footnote" id="versionFootnote">
-      Version v8.2 · Museum Label · Segmented Modes + Menu Drawer
-    </footer>
+    <footer class="version-footnote" id="versionFootnote">v8.3</footer>
   </div>
 
   <!-- Speed Round Modal -->
@@ -942,127 +974,151 @@
       </div>
 
       <!-- Queue Filter, Priority Order & Theme -->
-      <div class="section-box">
-        <h3>Study Queue &amp; Appearance</h3>
-        <div class="menu-grid">
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <label for="filterSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Deck Filter</label>
-            <select id="filterSelect" aria-label="Filter deck">
-              <option value="due">Due</option>
-              <option value="free_batch">Free Batch (15)</option>
-              <option value="weekly_free">Weekly Free Sweep</option>
-              <option value="all">All</option>
-              <option value="graduated">Mastered ★</option>
-            </select>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <label for="orderSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Priority Order</label>
-            <select id="orderSelect" aria-label="Queue priority order">
-              <option value="smart">Smart Queue</option>
-              <option value="unseen">Unseen First</option>
-              <option value="weakest">Weakest First</option>
-              <option value="random">Random</option>
-            </select>
-          </div>
+      <div class="section-box" data-section="queue">
+        <div class="section-head" onclick="toggleDrawerSection('queue')">
+          <h3>Study Queue &amp; Appearance</h3>
+          <button type="button" class="collapse-btn" id="collapseBtn-queue" aria-label="Minimize Study Queue & Appearance">−</button>
         </div>
-        <button class="small-btn" id="themeToggleBtn" aria-label="Toggle dark mode">Switch to Dark Mode</button>
+        <div class="section-body" id="sectionBody-queue">
+          <div class="menu-grid">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label for="filterSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Deck Filter</label>
+              <select id="filterSelect" aria-label="Filter deck">
+                <option value="due">Due</option>
+                <option value="free_batch">Free Batch (15)</option>
+                <option value="weekly_free">Weekly Free Sweep</option>
+                <option value="all">All</option>
+                <option value="graduated">Mastered ★</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label for="orderSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Priority Order</label>
+              <select id="orderSelect" aria-label="Queue priority order">
+                <option value="smart">Smart Queue</option>
+                <option value="unseen">Unseen First</option>
+                <option value="weakest">Weakest First</option>
+                <option value="random">Random</option>
+              </select>
+            </div>
+          </div>
+          <button class="small-btn" id="themeToggleBtn" aria-label="Toggle dark mode" style="margin-top:8px;width:100%;">Switch to Dark Mode</button>
+        </div>
       </div>
 
       <!-- Saved Word Lookup & Stage Breakdown -->
-      <div class="section-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div class="section-box" data-section="lookup">
+        <div class="section-head" onclick="toggleDrawerSection('lookup')">
           <h3>Word Lookup &amp; Stages</h3>
-          <input type="text" id="searchWordInput" placeholder="Search 字 / pinyin / EN…" style="max-width:170px;padding:6px 10px;font-size:13px;" />
+          <button type="button" class="collapse-btn" id="collapseBtn-lookup" aria-label="Minimize Word Lookup & Stages">−</button>
         </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <select id="vocabFilterSelect" aria-label="Filter saved words" style="max-width:100%;">
-            <option value="all">All Words</option>
-            <option value="free_ready">Free-Ready (Match Lv 2+)</option>
-            <option value="unfamiliar">Unfamiliar / Low Score</option>
-            <option value="untouched">Untouched Only</option>
-          </select>
+        <div class="section-body" id="sectionBody-lookup">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <input type="text" id="searchWordInput" placeholder="Search 字 / pinyin / EN…" style="padding:6px 10px;font-size:13px;" />
+            <select id="vocabFilterSelect" aria-label="Filter saved words" style="max-width:165px;">
+              <option value="all">All Words</option>
+              <option value="free_ready">Free-Ready (Match Lv 2+)</option>
+              <option value="unfamiliar">Unfamiliar / Low Score</option>
+              <option value="untouched">Untouched Only</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+            <button class="small-btn" id="batchExampleBtn" style="flex:1;">Fetch Real Examples (+20 Words)</button>
+            <button class="small-btn" id="batchEtymBtn" style="flex:1;">Enrich Etymologies (+20 Words)</button>
+          </div>
+          <div id="exampleBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
+          <div id="etymBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+            Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning (Unlocks Free) · <strong>3</strong> Mastered
+          </div>
+          <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="small-btn" id="batchExampleBtn" style="flex:1;">Fetch Real Examples (+20 Words)</button>
-          <button class="small-btn" id="batchEtymBtn" style="flex:1;">Enrich Etymologies (+20 Words)</button>
-        </div>
-        <div id="exampleBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
-        <div id="etymBatchMsg" style="font-size:11.5px;color:var(--ok);"></div>
-        <div style="font-size:11px;color:var(--muted);">
-          Stages: <strong>0</strong> New · <strong>1</strong> Familiar · <strong>2</strong> Learning (Unlocks Free) · <strong>3</strong> Mastered
-        </div>
-        <div id="savedWordList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
       <!-- Sentences & Cumulative Mastery-Scaled Repository -->
-      <div class="section-box">
-        <h3>Sentence Repository (Scales With Your Mastery)</h3>
-        <div id="masteryTierBanner" class="tier-badge">
-          Active pool: 0 words · Tier 1 (Starter Phrases)
+      <div class="section-box" data-section="sentences">
+        <div class="section-head" onclick="toggleDrawerSection('sentences')">
+          <h3>Sentence Repository</h3>
+          <button type="button" class="collapse-btn" id="collapseBtn-sentences" aria-label="Minimize Sentence Repository">−</button>
         </div>
-        <div style="font-size:12px;color:var(--muted);">
-          Each press appends <strong>+10 new sentences</strong> to your permanent repository, locked strictly to your reviewed words and growing in complexity as your mastery climbs.
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally — powers Examples, Etymology & Sentences)" />
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="small-btn primary" id="genAiSentencesBtn" style="flex:1;">+ Add 10 Mastery-Scaled Sentences</button>
-            <button class="small-btn" id="genLocalSentencesBtn">+ Starter Pack</button>
+        <div class="section-body" id="sectionBody-sentences">
+          <div id="masteryTierBanner" class="tier-badge" style="margin-bottom:8px;">
+            Active pool: 0 words · Tier 1 (Starter Phrases)
           </div>
-        </div>
-        <details style="font-size:12px;color:var(--muted);margin-top:2px;">
-          <summary style="cursor:pointer;">Manual Paste or Clear Sentence Repository (<span id="repoCountInline">0</span> saved)</summary>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-            <textarea id="bulkSentenceInput" rows="3" placeholder="我喜歡喝咖啡。 | Wǒ xǐhuān hē kāfēi. | I like to drink coffee."></textarea>
-            <div style="display:flex;gap:8px;">
-              <button class="small-btn primary" id="importSentencesBtn" style="flex:1;">Add Pasted Sentences</button>
-              <button class="small-btn danger" id="clearSentencesBtn">Clear All</button>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            Each press appends <strong>+10 new sentences</strong> to your permanent repository, locked strictly to your reviewed words and growing in complexity as your mastery climbs.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key (stored locally — powers Examples, Etymology & Sentences)" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="small-btn primary" id="genAiSentencesBtn" style="flex:1;">+ Add 10 Mastery-Scaled Sentences</button>
+              <button class="small-btn" id="genLocalSentencesBtn">+ Starter Pack</button>
             </div>
           </div>
-        </details>
-        <div id="sentenceMsg" style="font-size:12px;color:var(--ok);line-height:1.45;"></div>
+          <details style="font-size:12px;color:var(--muted);margin-top:8px;">
+            <summary style="cursor:pointer;">Manual Paste or Clear Sentence Repository (<span id="repoCountInline">0</span> saved)</summary>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+              <textarea id="bulkSentenceInput" rows="3" placeholder="我喜歡喝咖啡。 | Wǒ xǐhuān hē kāfēi. | I like to drink coffee."></textarea>
+              <div style="display:flex;gap:8px;">
+                <button class="small-btn primary" id="importSentencesBtn" style="flex:1;">Add Pasted Sentences</button>
+                <button class="small-btn danger" id="clearSentencesBtn">Clear All</button>
+              </div>
+            </div>
+          </details>
+          <div id="sentenceMsg" style="font-size:12px;color:var(--ok);line-height:1.45;margin-top:6px;"></div>
+        </div>
       </div>
 
       <!-- Bulk Import Words -->
-      <div class="section-box">
-        <h3>Import Words</h3>
-        <div style="font-size:12px;color:var(--muted);">
-          Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
+      <div class="section-box" data-section="import">
+        <div class="section-head" onclick="toggleDrawerSection('import')">
+          <h3>Import Words</h3>
+          <button type="button" class="collapse-btn" id="collapseBtn-import" aria-label="Minimize Import Words">−</button>
         </div>
-        <textarea id="bulkWordInput" rows="4" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
-          <button class="small-btn" id="resetProgressBtn">Reset Progress</button>
-          <button class="small-btn danger" id="clearAllWordsBtn">Clear All Words</button>
+        <div class="section-body" id="sectionBody-import">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            Paste lines as <code>Traditional | Pinyin | English | Theme</code> (or <code>Traditional, Pinyin, English</code>).
+          </div>
+          <textarea id="bulkWordInput" rows="4" placeholder="愛 | ài | to love; love | Emotions &amp; Actions&#10;咖啡 | kāfēi | coffee | Everyday Objects &amp; Food"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="small-btn primary" id="importWordsBtn" style="flex:1;">Add Words</button>
+            <button class="small-btn" id="resetProgressBtn">Reset Progress</button>
+            <button class="small-btn danger" id="clearAllWordsBtn">Clear All Words</button>
+          </div>
+          <div id="importMsg" style="font-size:12px;color:var(--ok);margin-top:6px;"></div>
         </div>
-        <div id="importMsg" style="font-size:12px;color:var(--ok);"></div>
       </div>
 
       <!-- Backup / Restore -->
-      <div class="section-box">
-        <h3>Backup &amp; Restore</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="small-btn" id="exportJsonBtn">Export Backup (.json)</button>
-          <label class="small-btn" style="cursor:pointer;">
-            Restore Backup
-            <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
-          </label>
-          <button class="small-btn" id="copyWordsTextBtn">Copy Formatted List</button>
+      <div class="section-box" data-section="backup">
+        <div class="section-head" onclick="toggleDrawerSection('backup')">
+          <h3>Backup &amp; Restore</h3>
+          <button type="button" class="collapse-btn" id="collapseBtn-backup" aria-label="Minimize Backup & Restore">−</button>
         </div>
-        <div id="backupMsg" style="font-size:12px;color:var(--ok);"></div>
+        <div class="section-body" id="sectionBody-backup">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="small-btn" id="exportJsonBtn">Export Backup (.json)</button>
+            <label class="small-btn" style="cursor:pointer;">
+              Restore Backup
+              <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button class="small-btn" id="copyWordsTextBtn">Copy Formatted List</button>
+          </div>
+          <div id="backupMsg" style="font-size:12px;color:var(--ok);margin-top:6px;"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.2 · Museum Label',
-      uploadedAt: 'Segmented Modes + Menu Drawer + Speed Round'
+      version: 'v8.3',
+      uploadedAt: 'Collapsible Menu + Safe-Area Padding + Minimal Footer'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
+    const DRAWER_SECTIONS_KEY = 'zh_study_drawer_sections_v1';
     const SPEED_STATS_KEY = 'zh_study_speed_stats_v1';
     const SPEED_DURATION_SEC = 60;
     const FREE_BATCH_CAP = 15;
@@ -1557,10 +1613,46 @@
       mode: 'free'
     };
 
+    let drawerSectionStates = {
+      queue: false,
+      lookup: false,
+      sentences: false,
+      import: true,
+      backup: true
+    };
+
     let currentCard = null;
     let answered = false;
     let selectedChunks = [];
     let poolChunks = [];
+
+    function loadDrawerSectionStates() {
+      try {
+        const raw = localStorage.getItem(DRAWER_SECTIONS_KEY);
+        if (raw) {
+          drawerSectionStates = { ...drawerSectionStates, ...JSON.parse(raw) };
+        }
+      } catch {}
+      applyDrawerSectionStates();
+    }
+
+    function applyDrawerSectionStates() {
+      Object.keys(drawerSectionStates).forEach(key => {
+        const collapsed = Boolean(drawerSectionStates[key]);
+        const body = document.getElementById(`sectionBody-${key}`);
+        const btn = document.getElementById(`collapseBtn-${key}`);
+        if (body) body.classList.toggle('collapsed', collapsed);
+        if (btn) btn.textContent = collapsed ? '+' : '−';
+      });
+    }
+
+    window.toggleDrawerSection = function(key) {
+      drawerSectionStates[key] = !drawerSectionStates[key];
+      try {
+        localStorage.setItem(DRAWER_SECTIONS_KEY, JSON.stringify(drawerSectionStates));
+      } catch {}
+      applyDrawerSectionStates();
+    };
 
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', Boolean(isDark));
@@ -1583,7 +1675,7 @@
     function renderVersionFootnote() {
       const el = document.getElementById('versionFootnote');
       if (el) {
-        el.textContent = `Version ${BUILD_INFO.version} · ${BUILD_INFO.uploadedAt}`;
+        el.textContent = BUILD_INFO.version;
       }
     }
 
@@ -2632,6 +2724,7 @@ Return a JSON array of objects in character order.`;
     }
 
     window.openDrawer = function() {
+      applyDrawerSectionStates();
       renderSavedWords();
       refreshDrawerStats();
       document.getElementById('drawerBackdrop').classList.add('open');
@@ -3402,6 +3495,8 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
 
     window.lookupMissedSpeedWord = function(zh) {
       document.getElementById('speedBackdrop').classList.remove('open');
+      drawerSectionStates.lookup = false;
+      applyDrawerSectionStates();
       document.getElementById('searchWordInput').value = zh;
       openDrawer();
     };
@@ -3493,6 +3588,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
     });
 
     initTheme();
+    loadDrawerSectionStates();
     loadSpeedStats();
     renderVersionFootnote();
     loadState();
