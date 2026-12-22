@@ -97,14 +97,14 @@
     /* Museum Catalog Top Controls */
     .topbar {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
       width: 100%;
     }
 
     .subbar {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
       width: 100%;
     }
@@ -125,8 +125,8 @@
       background: var(--placard);
       border: 1px solid var(--rule);
       border-radius: 0;
-      padding: 7px 8px;
-      font-size: 11px;
+      padding: 8px 9px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.02em;
       color: var(--ink);
@@ -135,22 +135,22 @@
     }
 
     select {
-      padding-right: 18px;
+      padding-right: 20px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236e6b63' stroke-width='2.4' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 5px center;
+      background-position: right 6px center;
       flex: 1 1 0;
       min-width: 0;
       text-overflow: ellipsis;
     }
 
     .pill-btn.theme-btn {
-      flex: 0 0 auto;
+      flex: 1 1 0;
       background: var(--surface-alt);
       color: var(--ink);
-      padding: 7px 8px;
+      padding: 9px 12px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .pill-btn.speed-btn {
@@ -158,18 +158,26 @@
       background: var(--char-tint);
       color: var(--char-accent);
       border-color: var(--char-accent);
-      padding: 7px 9px;
+      padding: 8px 11px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .pill-btn.right {
-      flex: 0 0 auto;
+      flex: 1 1 0;
       background: var(--ink);
       color: var(--placard);
-      padding: 7px 10px;
+      padding: 9px 12px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .bottombar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      margin-top: 4px;
     }
 
     .status-strip {
@@ -640,7 +648,7 @@
     /* Version Footnote */
     .version-footnote {
       margin-top: auto;
-      padding-top: 10px;
+      padding-top: 8px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
@@ -823,9 +831,7 @@
         <option value="random">Random</option>
       </select>
 
-      <button class="pill-btn theme-btn" id="themeToggleBtn" aria-label="Toggle dark mode">Dark</button>
       <button class="pill-btn speed-btn" id="openSpeedBtn" aria-label="Start speed round">Speed</button>
-      <button class="pill-btn right" id="openDrawerBtn">Words</button>
     </div>
 
     <div class="subbar">
@@ -865,8 +871,13 @@
 
     <div id="mainStage"></div>
 
+    <div class="bottombar">
+      <button class="pill-btn theme-btn" id="themeToggleBtn" aria-label="Toggle dark mode">Dark</button>
+      <button class="pill-btn right" id="openDrawerBtn">Words</button>
+    </div>
+
     <footer class="version-footnote" id="versionFootnote">
-      Version v8.0 · Museum Label · Speed Round + Zhuyin + Real Examples + Dark Mode
+      Version v8.1 · Museum Label · Bottom Dock + Speed Round + Zhuyin + Dark Mode
     </footer>
   </div>
 
@@ -984,8 +995,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.0 · Museum Label',
-      uploadedAt: 'Speed Round + Fixed Zhuyin + Real Examples + Dark Mode'
+      version: 'v8.1 · Museum Label',
+      uploadedAt: 'Bottom Dock + Speed Round + Fixed Zhuyin + Dark Mode'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -2065,7 +2076,7 @@ Return a JSON array of objects in character order.`;
                   ? (isFreeBatchView
                     ? 'Get 2 right in <strong>Match</strong> on a few words first—they will automatically enter your 15-word <strong>Free</strong> pool.'
                     : 'Every entry in this view has reached Level 3 across all 24 route-and-mode combinations.')
-                  : 'Tap <strong>Words</strong> above to import or restore your Traditional Mandarin vocabulary list.'}
+                  : 'Tap <strong>Words</strong> below to import or restore your Traditional Mandarin vocabulary list.'}
               </div>
               <button class="pill-btn right" onclick="${hasAny && isFreeBatchView ? 'switchToMatchWarmup()' : 'openDrawer()'}">
                 ${hasAny ? (isFreeBatchView ? 'Go to Match' : 'Manage Archive') : 'Import / Restore Words'}
