@@ -94,12 +94,74 @@
       flex: 1;
     }
 
-    /* Museum Catalog Top Controls */
-    .topbar {
+    /* Compact Header + Segmented Mode Strip */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .brand-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .session-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       width: 100%;
+      border: 1px solid var(--rule);
+      background: var(--placard);
+    }
+
+    .mode-tab {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      border-right: 1px solid var(--rule);
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mode-tab:last-child { border-right: none; }
+    .mode-tab.active {
+      background: var(--ink);
+      color: var(--placard);
     }
 
     .subbar {
@@ -125,7 +187,7 @@
       background: var(--placard);
       border: 1px solid var(--rule);
       border-radius: 0;
-      padding: 8px 9px;
+      padding: 7px 9px;
       font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -135,49 +197,28 @@
     }
 
     select {
-      padding-right: 20px;
+      padding-right: 22px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236e6b63' stroke-width='2.4' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 6px center;
+      background-position: right 7px center;
       flex: 1 1 0;
       min-width: 0;
       text-overflow: ellipsis;
     }
 
-    .pill-btn.theme-btn {
-      flex: 1 1 0;
-      background: var(--surface-alt);
-      color: var(--ink);
-      padding: 9px 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
     .pill-btn.speed-btn {
-      flex: 0 0 auto;
       background: var(--char-tint);
       color: var(--char-accent);
       border-color: var(--char-accent);
-      padding: 8px 11px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
-    .pill-btn.right {
-      flex: 1 1 0;
+    .pill-btn.menu-btn {
       background: var(--ink);
       color: var(--placard);
-      padding: 9px 12px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-    }
-
-    .bottombar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      width: 100%;
-      margin-top: 4px;
     }
 
     .status-strip {
@@ -648,7 +689,7 @@
     /* Version Footnote */
     .version-footnote {
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 10px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
@@ -707,6 +748,12 @@
       font-size: 13.5px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     textarea, input[type="text"], input[type="password"] {
@@ -808,30 +855,22 @@
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <select id="filterSelect" aria-label="Filter deck">
-        <option value="due">Due</option>
-        <option value="free_batch">Free Batch (15)</option>
-        <option value="weekly_free">Weekly Free Sweep</option>
-        <option value="all">All</option>
-        <option value="graduated">Mastered ★</option>
-      </select>
+    <div class="header-bar">
+      <div class="brand-summary">
+        <span class="brand-title">Museum Label</span>
+        <span class="session-pill" id="sessionSummary">Due · Smart Queue · All Routes</span>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn speed-btn" id="openSpeedBtn" aria-label="Start speed round">Speed</button>
+        <button class="pill-btn menu-btn" id="openDrawerBtn" aria-label="Open menu and words">☰ Menu</button>
+      </div>
+    </div>
 
-      <select id="modeSelect" aria-label="Study mode">
-        <option value="free">Free</option>
-        <option value="mc">Match</option>
-        <option value="tone">Tone</option>
-        <option value="sentence">Sentence</option>
-      </select>
-
-      <select id="orderSelect" aria-label="Queue priority order">
-        <option value="smart">Smart Queue</option>
-        <option value="unseen">Unseen First</option>
-        <option value="weakest">Weakest First</option>
-        <option value="random">Random</option>
-      </select>
-
-      <button class="pill-btn speed-btn" id="openSpeedBtn" aria-label="Start speed round">Speed</button>
+    <div class="mode-tabs" role="tablist" aria-label="Study mode">
+      <button class="mode-tab" data-mode="mc" onclick="setModeTab('mc')">Match</button>
+      <button class="mode-tab" data-mode="free" onclick="setModeTab('free')">Free</button>
+      <button class="mode-tab" data-mode="tone" onclick="setModeTab('tone')">Tone</button>
+      <button class="mode-tab" data-mode="sentence" onclick="setModeTab('sentence')">Sentence</button>
     </div>
 
     <div class="subbar">
@@ -871,13 +910,8 @@
 
     <div id="mainStage"></div>
 
-    <div class="bottombar">
-      <button class="pill-btn theme-btn" id="themeToggleBtn" aria-label="Toggle dark mode">Dark</button>
-      <button class="pill-btn right" id="openDrawerBtn">Words</button>
-    </div>
-
     <footer class="version-footnote" id="versionFootnote">
-      Version v8.1 · Museum Label · Bottom Dock + Speed Round + Zhuyin + Dark Mode
+      Version v8.2 · Museum Label · Segmented Modes + Menu Drawer
     </footer>
   </div>
 
@@ -896,15 +930,42 @@
     </div>
   </div>
 
-  <!-- Words & Backup Drawer -->
+  <!-- Expandable Menu, Words & Backup Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop">
     <div class="drawer">
       <div class="drawer-head">
         <div>
-          <strong style="font-size:15px;text-transform:uppercase;letter-spacing:0.05em;">Archive &amp; Sentences</strong>
+          <strong style="font-size:15px;text-transform:uppercase;letter-spacing:0.05em;">Menu, Archive &amp; Sentences</strong>
           <div id="drawerStats" style="font-size:11.5px;color:var(--muted);">0 words · 0 sentences</div>
         </div>
         <button class="pill-btn" id="closeDrawerBtn">Done</button>
+      </div>
+
+      <!-- Queue Filter, Priority Order & Theme -->
+      <div class="section-box">
+        <h3>Study Queue &amp; Appearance</h3>
+        <div class="menu-grid">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label for="filterSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Deck Filter</label>
+            <select id="filterSelect" aria-label="Filter deck">
+              <option value="due">Due</option>
+              <option value="free_batch">Free Batch (15)</option>
+              <option value="weekly_free">Weekly Free Sweep</option>
+              <option value="all">All</option>
+              <option value="graduated">Mastered ★</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label for="orderSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Priority Order</label>
+            <select id="orderSelect" aria-label="Queue priority order">
+              <option value="smart">Smart Queue</option>
+              <option value="unseen">Unseen First</option>
+              <option value="weakest">Weakest First</option>
+              <option value="random">Random</option>
+            </select>
+          </div>
+        </div>
+        <button class="small-btn" id="themeToggleBtn" aria-label="Toggle dark mode">Switch to Dark Mode</button>
       </div>
 
       <!-- Saved Word Lookup & Stage Breakdown -->
@@ -995,8 +1056,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.1 · Museum Label',
-      uploadedAt: 'Bottom Dock + Speed Round + Fixed Zhuyin + Dark Mode'
+      version: 'v8.2 · Museum Label',
+      uploadedAt: 'Segmented Modes + Menu Drawer + Speed Round'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -1492,7 +1553,8 @@
     let state = {
       words: [],
       sentences: [],
-      apiKey: ''
+      apiKey: '',
+      mode: 'free'
     };
 
     let currentCard = null;
@@ -1504,7 +1566,7 @@
       document.body.classList.toggle('dark', Boolean(isDark));
       const btn = document.getElementById('themeToggleBtn');
       if (btn) {
-        btn.textContent = isDark ? 'Light' : 'Dark';
+        btn.textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
       }
     }
 
@@ -1525,6 +1587,32 @@
       }
     }
 
+    function syncModeTabs() {
+      const activeMode = state.mode || 'free';
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === activeMode);
+      });
+    }
+
+    window.setModeTab = function(mode) {
+      state.mode = mode;
+      syncModeTabs();
+      pickNextCard();
+    };
+
+    function updateSessionSummary() {
+      const filterEl = document.getElementById('filterSelect');
+      const orderEl = document.getElementById('orderSelect');
+      const routeEl = document.getElementById('routeSelect');
+      const filterText = filterEl?.selectedOptions?.[0]?.textContent || 'Due';
+      const orderText = orderEl?.selectedOptions?.[0]?.textContent || 'Smart Queue';
+      const routeText = routeEl?.selectedOptions?.[0]?.textContent || 'All Routes';
+      const el = document.getElementById('sessionSummary');
+      if (el) {
+        el.textContent = `${filterText} · ${orderText} · ${routeText}`;
+      }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1533,6 +1621,9 @@
           state.words = (Array.isArray(parsed.words) ? parsed.words : []).map(normalizeImportedWord).filter(Boolean);
           state.sentences = Array.isArray(parsed.sentences) ? parsed.sentences : [];
           state.apiKey = parsed.apiKey || '';
+          if (parsed.mode && MODES_META.some(m => m.id === parsed.mode)) {
+            state.mode = parsed.mode;
+          }
         }
       } catch (e) {
         console.error(e);
@@ -1541,6 +1632,7 @@
       if (state.apiKey) {
         document.getElementById('geminiKeyInput').value = state.apiKey;
       }
+      syncModeTabs();
     }
 
     function saveState() {
@@ -1551,6 +1643,7 @@
       }
       updateCounters();
       updateProgressBar();
+      updateSessionSummary();
     }
 
     function updateFilterThemes() {
@@ -1568,6 +1661,7 @@
       if ([...sel.options].some(o => o.value === prev)) {
         sel.value = prev;
       }
+      updateSessionSummary();
     }
 
     function updateCounters() {
@@ -1673,18 +1767,19 @@
     }
 
     function syncModeControlsVisibility() {
-      const mode = document.getElementById('modeSelect').value;
+      const mode = state.mode || 'free';
       const fmtSel = document.getElementById('sentenceFormatSelect');
       if (fmtSel) {
         fmtSel.style.display = mode === 'sentence' ? 'inline-block' : 'none';
       }
+      updateSessionSummary();
     }
 
     function pickNextCard() {
       answered = false;
       syncModeControlsVisibility();
       updateProgressBar();
-      const mode = document.getElementById('modeSelect').value;
+      const mode = state.mode || 'free';
       const routeChoice = document.getElementById('routeSelect').value;
 
       if (mode === 'sentence') {
@@ -1835,7 +1930,7 @@
               ${hasKey ? `<button class="small-btn" style="padding:2px 6px;font-size:10px;" onclick="requestWordExample('${escapeAttr(String(word.id))}')">Load</button>` : ''}
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              ${hasKey ? 'Fetching a real Taiwan Mandarin sentence…' : 'Paste your Gemini API key in Words to auto-generate real example sentences.'}
+              ${hasKey ? 'Fetching a real Taiwan Mandarin sentence…' : 'Paste your Gemini API key in Menu to auto-generate real example sentences.'}
             </div>
           </div>
         `;
@@ -1955,7 +2050,7 @@
       const fetchAction = (!compact && hasKey)
         ? `<div id="etymFetchStatus-${word.id}" style="font-size:11px;color:var(--py-accent);margin-top:4px;">Fetching full radical &amp; phonetic etymology from Gemini…</div>`
         : (!compact && !hasKey)
-          ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">Add your Gemini API key in <strong>Words</strong> to auto-fetch full component &amp; phonetic etymologies for every character.</div>`
+          ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">Add your Gemini API key in <strong>Menu</strong> to auto-fetch full component &amp; phonetic etymologies for every character.</div>`
           : '';
 
       if (knownRows.length > 0) {
@@ -2039,7 +2134,8 @@ Return a JSON array of objects in character order.`;
     }
 
     window.switchToMatchWarmup = function() {
-      document.getElementById('modeSelect').value = 'mc';
+      state.mode = 'mc';
+      syncModeTabs();
       document.getElementById('filterSelect').value = 'due';
       pickNextCard();
     };
@@ -2056,7 +2152,7 @@ Return a JSON array of objects in character order.`;
               <div style="font-size:13.5px;color:var(--muted);max-width:310px;line-height:1.5;">
                 No words have reached <strong>Level 2 (Learning)</strong> in <strong>Match</strong> yet for this route. Get 2 right in <strong>Match</strong> on a few words and they will automatically unlock into your 15-word <strong>Free</strong> batch.
               </div>
-              <button class="pill-btn right" onclick="switchToMatchWarmup()">Start Match Warm-Up</button>
+              <button class="pill-btn menu-btn" onclick="switchToMatchWarmup()">Start Match Warm-Up</button>
             </div>
           </div>
         `;
@@ -2076,10 +2172,10 @@ Return a JSON array of objects in character order.`;
                   ? (isFreeBatchView
                     ? 'Get 2 right in <strong>Match</strong> on a few words first—they will automatically enter your 15-word <strong>Free</strong> pool.'
                     : 'Every entry in this view has reached Level 3 across all 24 route-and-mode combinations.')
-                  : 'Tap <strong>Words</strong> below to import or restore your Traditional Mandarin vocabulary list.'}
+                  : 'Tap <strong>☰ Menu</strong> above to import or restore your Traditional Mandarin vocabulary list.'}
               </div>
-              <button class="pill-btn right" onclick="${hasAny && isFreeBatchView ? 'switchToMatchWarmup()' : 'openDrawer()'}">
-                ${hasAny ? (isFreeBatchView ? 'Go to Match' : 'Manage Archive') : 'Import / Restore Words'}
+              <button class="pill-btn menu-btn" onclick="${hasAny && isFreeBatchView ? 'switchToMatchWarmup()' : 'openDrawer()'}">
+                ${hasAny ? (isFreeBatchView ? 'Go to Match' : 'Open Menu') : 'Import / Restore Words'}
               </button>
             </div>
           </div>
@@ -2102,7 +2198,7 @@ Return a JSON array of objects in character order.`;
               <div style="font-size:13.5px;color:var(--muted);max-width:310px;line-height:1.5;">
                 ${explanation}
               </div>
-              <button class="pill-btn right" onclick="openDrawer()">+ Add 10 Sentences</button>
+              <button class="pill-btn menu-btn" onclick="openDrawer()">+ Add 10 Sentences</button>
             </div>
           </div>
         `;
@@ -3392,7 +3488,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       return String(s).replace(/'/g, "\\'");
     }
 
-    ['filterSelect', 'modeSelect', 'orderSelect', 'routeSelect', 'sentenceFormatSelect'].forEach(id => {
+    ['filterSelect', 'orderSelect', 'routeSelect', 'sentenceFormatSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', pickNextCard);
     });
 
@@ -3403,6 +3499,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
     updateFilterThemes();
     updateCounters();
     updateProgressBar();
+    updateSessionSummary();
     pickNextCard();
   </script>
 </body>
