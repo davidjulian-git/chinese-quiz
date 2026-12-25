@@ -567,6 +567,25 @@
     .grad-pill.prog { color: var(--ink); background: var(--placard); }
     .grad-pill.star { color: var(--gold-ink); background: var(--gold-soft); border-color: var(--gold); }
 
+    .user-attempt-box {
+      background: var(--placard);
+      border: 1px solid var(--bad);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .user-attempt-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bad);
+      margin-right: 6px;
+    }
+
     .reveal-card {
       background: var(--placard);
       border: 1px solid var(--subtle-rule);
@@ -942,7 +961,7 @@
 
     <div id="mainStage"></div>
 
-    <footer class="version-footnote" id="versionFootnote">v8.4.1</footer>
+    <footer class="version-footnote" id="versionFootnote">v8.4.2</footer>
   </div>
 
   <!-- Speed Round Modal -->
@@ -1109,8 +1128,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.4.1',
-      uploadedAt: 'iOS Keyboard Scroll Fix + Clean Examples + Speed Round'
+      version: 'v8.4.2',
+      uploadedAt: 'Show User Attempt on Miss + Keyboard Fix + Speed Round'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -2551,6 +2570,9 @@ Return a JSON array of objects in character order.`;
       saveState();
       renderCard();
 
+      const attemptBoxHtml = !isCorrect && userVal
+        ? `<div class="user-attempt-box"><span class="user-attempt-label">Your answer</span>${escapeHtml(userVal)}</div>`
+        : '';
       const whyText = isCorrect ? '' : diagnoseWordError(userVal, word, route);
       const bpmf = pinyinToZhuyin(word.py);
       const exampleHtml = renderExampleHtml(word, false);
@@ -2562,6 +2584,7 @@ Return a JSON array of objects in character order.`;
             <span>${isCorrect ? (justEarnedStar ? '★ Mastered' : 'Verified') : 'Review'}</span>
             <span>${statusBadge}</span>
           </div>
+          ${attemptBoxHtml}
           <div class="reveal-card">
             <div class="reveal-zh">${escapeHtml(word.zh)}</div>
             <div class="reveal-py">${escapeHtml(word.py)}</div>
@@ -2684,6 +2707,9 @@ Return a JSON array of objects in character order.`;
       saveState();
       renderCard();
 
+      const attemptBoxHtml = !isCorrect && userVal
+        ? `<div class="user-attempt-box"><span class="user-attempt-label">Your answer</span>${escapeHtml(userVal)}</div>`
+        : '';
       const whyText = isCorrect ? '' : (
         route.target === 'char'
           ? `Check Mandarin word order: <strong>Subject → Time → Place → Verb + Object</strong>. Expected: <strong>${escapeHtml(sentence.zh)}</strong>.`
@@ -2700,6 +2726,7 @@ Return a JSON array of objects in character order.`;
             <span>${isCorrect ? 'Verified' : 'Review Structure'}</span>
             <span class="grad-pill ${isCorrect ? 'up' : 'prog'}">STREAK ${sentence.chunkStreak}/2</span>
           </div>
+          ${attemptBoxHtml}
           <div class="reveal-card">
             <div class="reveal-zh" style="font-size:19px;">${escapeHtml(sentence.zh)}</div>
             <div class="reveal-py">${escapeHtml(sentence.py)}</div>
