@@ -78,20 +78,18 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      min-height: 100%;
+      overflow-x: hidden;
       padding: calc(18px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
     }
 
     .app {
       width: 100%;
       max-width: 460px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      flex: 1;
     }
 
     /* Compact Header + Segmented Mode Strip */
@@ -691,8 +689,8 @@
 
     /* Version Footnote */
     .version-footnote {
-      margin-top: auto;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 6px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
@@ -944,7 +942,7 @@
 
     <div id="mainStage"></div>
 
-    <footer class="version-footnote" id="versionFootnote">v8.4</footer>
+    <footer class="version-footnote" id="versionFootnote">v8.4.1</footer>
   </div>
 
   <!-- Speed Round Modal -->
@@ -1111,8 +1109,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.4',
-      uploadedAt: 'Clean Example Sentences + Collapsible Menu + Speed Round'
+      version: 'v8.4.1',
+      uploadedAt: 'iOS Keyboard Scroll Fix + Clean Examples + Speed Round'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -2444,6 +2442,14 @@ Return a JSON array of objects in character order.`;
         });
       }
     }
+
+    document.getElementById('mainStage').addEventListener('focusin', e => {
+      if (!e.target.matches('.answer-input')) return;
+      const placard = e.target.closest('.placard');
+      setTimeout(() => {
+        placard?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 120);
+    });
 
     window.pickChunk = function(idx) {
       const [item] = poolChunks.splice(idx, 1);
