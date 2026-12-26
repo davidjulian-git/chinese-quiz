@@ -961,7 +961,7 @@
 
     <div id="mainStage"></div>
 
-    <footer class="version-footnote" id="versionFootnote">v8.4.2</footer>
+    <footer class="version-footnote" id="versionFootnote">v8.5</footer>
   </div>
 
   <!-- Speed Round Modal -->
@@ -1105,11 +1105,11 @@
         </div>
       </div>
 
-      <!-- Backup / Restore -->
+      <!-- Backup, Restore & Gemini Attempt History -->
       <div class="section-box" data-section="backup">
         <div class="section-head" onclick="toggleDrawerSection('backup')">
-          <h3>Backup &amp; Restore</h3>
-          <button type="button" class="collapse-btn" id="collapseBtn-backup" aria-label="Minimize Backup & Restore">−</button>
+          <h3>Backup, Restore &amp; Attempt History</h3>
+          <button type="button" class="collapse-btn" id="collapseBtn-backup" aria-label="Minimize Backup, Restore & Attempt History">−</button>
         </div>
         <div class="section-body" id="sectionBody-backup">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1120,6 +1120,17 @@
             </label>
             <button class="small-btn" id="copyWordsTextBtn">Copy Formatted List</button>
           </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--subtle-rule);">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:6px;">
+              Attempt History (<span id="attemptLogCount">0</span> logged)
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="small-btn primary" id="exportGeminiReportBtn" style="flex:1;">Export Free Focus (.md)</button>
+              <button class="small-btn" id="exportFreeMissesCsvBtn">Free Misses (.csv)</button>
+              <button class="small-btn" id="exportAttemptLogJsonBtn">Full Log (.json)</button>
+              <button class="small-btn danger" id="clearAttemptLogBtn">Clear Log</button>
+            </div>
+          </div>
           <div id="backupMsg" style="font-size:12px;color:var(--ok);margin-top:6px;"></div>
         </div>
       </div>
@@ -1128,8 +1139,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.4.2',
-      uploadedAt: 'Show User Attempt on Miss + Keyboard Fix + Speed Round'
+      version: 'v8.5',
+      uploadedAt: 'Attempt History + Gemini Free-Focus Export + Speed Round'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -1137,6 +1148,8 @@
     const THEME_KEY = 'zh_study_dark_mode';
     const DRAWER_SECTIONS_KEY = 'zh_study_drawer_sections_v1';
     const SPEED_STATS_KEY = 'zh_study_speed_stats_v1';
+    const ATTEMPT_LOG_KEY = 'zh_study_attempt_log_v1';
+    const ATTEMPT_LOG_MAX = 2000;
     const SPEED_DURATION_SEC = 60;
     const FREE_BATCH_CAP = 15;
     const MATCH_UNLOCK_LEVEL = 2;
@@ -1377,6 +1390,106 @@
 
     function rebuildVocabSegmentCache() {
       sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
+    }
+
+    function loadAttemptLog() {
+      try {
+        const raw = localStorage.getItem(ATTEMPT_LOG_KEY);
+        const parsed = JSON.parse(raw || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function appendAttemptLog(entry) {
+      try {
+        const log = loadAttemptLog();
+        log.push({ ts: new Date().toISOString(), ...entry });
+        if (log.length > ATTEMPT_LOG_MAX) {
+          log.splice(0, log.length - ATTEMPT_LOG_MAX);
+        }
+        localStorage.setItem(ATTEMPT_LOG_KEY, JSON.stringify(log));
+      } catch (e) {
+        console.error(e);
+      }
+      updateAttemptLogCount();
+    }
+
+    function updateAttemptLogCount() {
+      const el = document.getElementById('attemptLogCount');
+      if (el) {
+        el.textContent = String(loadAttemptLog().length);
+      }
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildGeminiFreeFocusReport() {
+      const log = loadAttemptLog();
+      const freeWordRows = log.filter(r => r.kind === 'word' && r.mode === 'free');
+      const freeMisses = freeWordRows.filter(r => !r.correct);
+
+      const byWord = new Map();
+      freeWordRows.forEach(r => {
+        const key = `${r.zh}__${r.routeId}`;
+        if (!byWord.has(key)) {
+          byWord.set(key, {
+            zh: r.zh,
+            py: r.py,
+            en: r.en,
+            routeId: r.routeId,
+            total: 0,
+            misses: 0,
+            samples: []
+          });
+        }
+        const item = byWord.get(key);
+        item.total++;
+        if (!r.correct) {
+          item.misses++;
+          if (r.userVal && item.samples.length < 3) {
+            item.samples.push(r.userVal);
+          }
+        }
+      });
+
+      const ranked = [...byWord.values()]
+        .filter(x => x.misses > 0)
+        .sort((a, b) => (b.misses - a.misses) || (b.total - a.total));
+
+      const today = new Date().toISOString().slice(0, 10);
+      const lines = [
+        '# Mandarin Free-Recall Focus Export (Taiwan Traditional)',
+        `Generated: ${today}`,
+        `Total Free Word Attempts: ${freeWordRows.length} | Free Misses: ${freeMisses.length}`,
+        '',
+        '## Paste This Prompt Into Gemini Along With This File',
+        'Analyze my Free-recall misses below. Group the words by root cause (tones/pinyin, character lookalikes/radicals, English-to-word mapping, or compound confusion), and give me a focused 15-minute drill plan plus natural Taiwan Mandarin example sentences for the top 10 offenders.',
+        '',
+        '## Repeated Free-Recall Misses (Ranked)',
+        '| Traditional | Pinyin | English | Route | Misses / Attempts | Sample Wrong Answers |',
+        '| --- | --- | --- | --- | --- | --- |'
+      ];
+
+      ranked.slice(0, 150).forEach(item => {
+        const samples = item.samples.join(' / ').replace(/\|/g, '/');
+        lines.push(`| ${item.zh} | ${item.py} | ${item.en} | ${item.routeId} | ${item.misses}/${item.total} | ${samples || '—'} |`);
+      });
+
+      if (!ranked.length) {
+        lines.push('| — | — | No Free-recall misses logged yet | — | 0/0 | — |');
+      }
+
+      return lines.join('\n');
     }
 
     function clampLevel(val) {
@@ -2567,6 +2680,20 @@ Return a JSON array of objects in character order.`;
           : `<span class="grad-pill prog">0 · NEW</span>`;
       }
 
+      appendAttemptLog({
+        kind: 'word',
+        zh: word.zh,
+        py: word.py,
+        en: word.en,
+        mode,
+        routeId: route.id,
+        target: route.target,
+        correct: Boolean(isCorrect),
+        userVal: String(userVal || ''),
+        prevBoxLvl,
+        nextBoxLvl: rEntry.modes[mode]
+      });
+
       saveState();
       renderCard();
 
@@ -2704,6 +2831,20 @@ Return a JSON array of objects in character order.`;
         sentence.chunkStreak = 0;
       }
       advanceSentenceWordMatrix(sentence.zh, route.id, isCorrect);
+
+      appendAttemptLog({
+        kind: 'sentence',
+        zh: sentence.zh,
+        py: sentence.py,
+        en: sentence.en,
+        mode: 'sentence',
+        routeId: route.id,
+        target: route.target,
+        correct: Boolean(isCorrect),
+        userVal: String(userVal || ''),
+        chunkStreak: sentence.chunkStreak
+      });
+
       saveState();
       renderCard();
 
@@ -2752,6 +2893,7 @@ Return a JSON array of objects in character order.`;
       if (repoInline) {
         repoInline.textContent = String(state.sentences.length);
       }
+      updateAttemptLogCount();
     }
 
     window.openDrawer = function() {
@@ -3120,6 +3262,41 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
       a.click();
       URL.revokeObjectURL(url);
       document.getElementById('backupMsg').textContent = `Exported ${state.words.length} words & ${state.sentences.length} sentences.`;
+    });
+
+    document.getElementById('exportGeminiReportBtn').addEventListener('click', () => {
+      const md = buildGeminiFreeFocusReport();
+      const fname = `gemini-free-focus-${new Date().toISOString().slice(0,10)}.md`;
+      downloadTextFile(fname, md, 'text/markdown;charset=utf-8;');
+      document.getElementById('backupMsg').textContent = `Exported ${fname} — ready to upload to Gemini.`;
+    });
+
+    document.getElementById('exportFreeMissesCsvBtn').addEventListener('click', () => {
+      const log = loadAttemptLog();
+      const misses = log.filter(r => r.kind === 'word' && r.mode === 'free' && !r.correct);
+      const rows = [['ts', 'zh', 'py', 'en', 'routeId', 'userVal']];
+      misses.forEach(r => rows.push([r.ts, r.zh, r.py, r.en, r.routeId, r.userVal || '']));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const fname = `free-answer-misses-${new Date().toISOString().slice(0,10)}.csv`;
+      downloadTextFile(fname, csv, 'text/csv;charset=utf-8;');
+      document.getElementById('backupMsg').textContent = `Exported ${misses.length} Free-recall misses to ${fname}.`;
+    });
+
+    document.getElementById('exportAttemptLogJsonBtn').addEventListener('click', () => {
+      const log = loadAttemptLog();
+      const fname = `chinese-attempt-log-${new Date().toISOString().slice(0,10)}.json`;
+      downloadTextFile(fname, JSON.stringify(log, null, 2), 'application/json');
+      document.getElementById('backupMsg').textContent = `Exported ${log.length} logged attempts to ${fname}.`;
+    });
+
+    document.getElementById('clearAttemptLogBtn').addEventListener('click', () => {
+      const log = loadAttemptLog();
+      if (!log.length) return;
+      if (confirm(`Clear all ${log.length} logged attempts? (Your 6×4 matrix and word list stay intact.)`)) {
+        localStorage.removeItem(ATTEMPT_LOG_KEY);
+        updateAttemptLogCount();
+        document.getElementById('backupMsg').textContent = 'Attempt log cleared.';
+      }
     });
 
     document.getElementById('copyWordsTextBtn').addEventListener('click', async () => {
@@ -3627,6 +3804,7 @@ Return a JSON array of 10 objects, each with "zh" (Traditional Chinese), "py" (P
     updateCounters();
     updateProgressBar();
     updateSessionSummary();
+    updateAttemptLogCount();
     pickNextCard();
   </script>
 </body>
