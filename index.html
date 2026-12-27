@@ -526,6 +526,15 @@
       color: var(--ink);
     }
 
+    .note-line {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--bad);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bad-soft);
+    }
+
     /* Quiet Bottom Footer Progress */
     .session-footer {
       display: flex;
@@ -775,6 +784,17 @@
     }
 
     .speed-timer { color: var(--char-accent); font-size: 16px; font-weight: 700; }
+
+    .speed-miss-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -814,7 +834,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.1</span>
+      <span class="version-footnote" id="versionFootnote">v9.2</span>
     </footer>
   </div>
 
@@ -1016,7 +1036,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.1' };
+    const BUILD_INFO = { version: 'v9.2' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1048,6 +1068,24 @@
     const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    const LOOKALIKES = {
+      '買': '賣 (mài, to sell — has 士 on top)',
+      '賣': '買 (mǎi, to buy — no 士 on top)',
+      '末': '未 (wèi, not yet — top stroke is shorter)',
+      '未': '末 (mò, end — top stroke is longer)',
+      '午': '牛 (niú, cow — vertical stroke pokes through the top)',
+      '牛': '午 (wǔ, noon — vertical stroke stops at top bar)',
+      '已': '己 (jǐ, self — open on the left)',
+      '己': '已 (yǐ, already — half-closed on the left)',
+      '人': '入 (rù, enter — right stroke sits higher)',
+      '入': '人 (rén, person — left stroke sits higher)',
+      '太': '大 (dà, big — no dot at the bottom)',
+      '大': '太 (tài, too/very — has a dot at the bottom)',
+      '請': '清 (qīng, clear — water radical 氵 vs speech radical 言)',
+      '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
+      '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
+    };
+
     const CHAR_BREAKDOWNS = {
       '進': { type: 'Phono-semantic compound', meaning: '辶 (chuò, walking/movement radical)', sound: '隹 (zhuī, short-tailed bird → phonetic link to jìn)', origin: 'A bird moving forward along a road; originally depicted advancing or entering a space.' },
       '開': { type: 'Ideographic compound', meaning: '門 (mén, double doors) + 开 (two hands pulling a latch)', sound: '开 (kāi, phonetic/action core)', origin: 'Shows two hands unbolting a double-leaf gate to open it wide.' },
@@ -1056,7 +1094,15 @@
       '咖': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth radical)', sound: '加 (jiā, to add — phonetic component)', origin: 'Created as a phonetic loan character to transcribe the foreign sound "co-" in "coffee".' },
       '啡': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth radical)', sound: '非 (fēi, not/wrong — phonetic component)', origin: 'Created as a companion phonetic loan to transcribe "-ffee". Paired with 咖 to form 咖啡 (kāfēi).' },
       '喝': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth)', sound: '曷 (hé → phonetic link to hē)', origin: 'Using the mouth to take in liquid (contrast with 渴 kě, which uses 氵 water for thirst).' },
-      '茶': { type: 'Phono-semantic compound', meaning: '艸 / 艹 (grass/plant radical on top)', sound: '余 (yú → ancient sound shifted to chá)', origin: 'Originally a bitter medicinal leaf brewed into tea; evolved from 荼.' }
+      '茶': { type: 'Phono-semantic compound', meaning: '艸 / 艹 (grass/plant radical on top)', sound: '余 (yú → ancient sound shifted to chá)', origin: 'Originally a bitter medicinal leaf brewed into tea; evolved from 荼.' },
+      '請': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '青 (qīng → phonetic link to qǐng)', origin: 'Polite words spoken to invite or request someone.' },
+      '謝': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '射 (shè → phonetic link to xiè)', origin: 'Words of gratitude or apology offered in response.' },
+      '說': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '兌 (duì → phonetic link to shuō)', origin: 'Expressing thoughts aloud through words.' },
+      '話': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '舌 (shé, tongue → phonetic link to huà)', origin: 'Speech produced by the tongue; spoken language or words.' },
+      '看': { type: 'Ideographic compound', meaning: '手 (shǒu, hand shading) + 目 (mù, eye)', sound: '看 (kàn, base character)', origin: 'A hand held above the eyes to shade from the sun and look into the distance.' },
+      '聽': { type: 'Phono-semantic compound', meaning: '耳 (ěr, ear) + 心 (xīn, heart/mind)', sound: '壬 / 𡈼 (tǐng → phonetic link to tīng)', origin: 'Listening attentively with both ear and heart.' },
+      '買': { type: 'Ideographic compound', meaning: '网 (net/wrapping) + 貝 (bèi, cowrie shell money)', sound: '買 (mǎi, base character)', origin: 'Gathering cowrie-shell currency in a net to purchase goods.' },
+      '賣': { type: 'Phono-semantic compound', meaning: '出 / 士 (going out) + 買 (buying/goods)', sound: '賣 (mài, phonetic shift from mǎi)', origin: 'Sending goods out in exchange for shell money (to sell).' }
     };
 
     const RADICAL_HOOKS = {
@@ -1295,6 +1341,21 @@
     }
     window.setModeTab = function(mode) { state.mode = mode; syncModeTabs(); pickNextCard(); };
 
+    function updateFilterThemes() {
+      const sel = document.getElementById('filterSelect');
+      const prev = sel.value;
+      const themes = [...new Set(state.words.map(w => w.theme).filter(Boolean))].sort();
+      sel.innerHTML = `
+        <option value="due">Due (Gated)</option>
+        <option value="free_batch">Free Batch (15)</option>
+        <option value="weekly_free">Weekly Free Sweep</option>
+        <option value="all">All (Ungated)</option>
+        <option value="graduated">Mastered ★</option>
+        ${themes.map(t => `<option value="theme:${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
+      `;
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1328,7 +1389,12 @@
     function getFilteredWords() {
       const f = document.getElementById('filterSelect').value, mode = state.mode || 'free', rc = document.getElementById('routeSelect').value, now = Date.now();
       if (f === 'all') return state.words;
-      let base = f === 'free_batch' ? getActiveFreeBatch(state.words, rc) : f === 'weekly_free' ? state.words.filter(w => isWordFreeReady(w, rc)) : f === 'graduated' ? state.words.filter(hasGoldStar) : state.words.filter(w => !hasGoldStar(w) || ROUTES.some(rt => { const r = w.matrix?.[rt.id]; return r && r.nextReview && r.nextReview <= now; }));
+      let base;
+      if (f === 'free_batch') base = getActiveFreeBatch(state.words, rc);
+      else if (f === 'weekly_free') base = state.words.filter(w => isWordFreeReady(w, rc));
+      else if (f === 'graduated') base = state.words.filter(hasGoldStar);
+      else if (f.startsWith('theme:')) { const th = f.slice(6); base = state.words.filter(w => w.theme === th); }
+      else base = state.words.filter(w => !hasGoldStar(w) || ROUTES.some(rt => { const r = w.matrix?.[rt.id]; return r && r.nextReview && r.nextReview <= now; }));
       if (f !== 'graduated' && mode !== 'mc') base = base.filter(w => isModeUnlockedForWord(w, mode, rc));
       return base;
     }
@@ -1412,9 +1478,14 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: `Write 1 real Taiwan Mandarin example sentence using "${w.zh}" (${w.py}, "${w.en}"). Traditional Chinese only. Return JSON {zh, py, en}.` }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { zh: { type: 'STRING' }, py: { type: 'STRING' }, en: { type: 'STRING' } }, required: ['zh','py','en'] } } })
         });
-        const p = JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        const data = await res.json();
+        if (data?.error) throw new Error(data.error.message);
+        const p = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
         if (p.zh && p.py && p.en) { w.example = { zh: p.zh.trim(), py: p.py.trim(), en: p.en.trim() }; saveState(); const el = document.getElementById(`exampleBox-${w.id}`); if (el) el.outerHTML = renderExampleHtml(w); return true; }
-      } catch (e) {} finally { exampleInFlight.delete(w.id); }
+      } catch (e) {
+        const el = document.getElementById(`exampleBox-${w.id}`);
+        if (el) el.innerHTML = `<span style="font-size:12.5px;color:var(--bad);">Example error: ${escapeHtml(e.message)}</span>`;
+      } finally { exampleInFlight.delete(w.id); }
       return false;
     }
 
@@ -1427,9 +1498,14 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: `Provide a rich character-by-character etymology of "${w.zh}" (${w.py}, "${w.en}"). Return JSON array of {char, type, meaning, sound, origin}.` }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'ARRAY', items: { type: 'OBJECT', properties: { char: { type: 'STRING' }, type: { type: 'STRING' }, meaning: { type: 'STRING' }, sound: { type: 'STRING' }, origin: { type: 'STRING' } }, required: ['char','type','meaning','sound','origin'] } } } })
         });
-        const p = JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+        const data = await res.json();
+        if (data?.error) throw new Error(data.error.message);
+        const p = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
         if (Array.isArray(p) && p.length) { w.etymology = p; saveState(); if (rerender && currentCard?.word?.id === w.id) { const el = document.getElementById('activeEtymologyContainer'); if (el) el.innerHTML = renderEtymologyHtml(w); } return true; }
-      } catch (e) {} finally { etymInFlight.delete(w.id); }
+      } catch (e) {
+        const el = document.getElementById(`etymFetchStatus-${w.id}`);
+        if (el) { el.style.color = 'var(--bad)'; el.textContent = `Etymology error: ${e.message}`; }
+      } finally { etymInFlight.delete(w.id); }
       return false;
     }
 
@@ -1471,12 +1547,24 @@
     }
 
     document.getElementById('mainStage').addEventListener('focusin', e => { if (e.target.matches('.answer-input')) setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120); });
-    window.pickChunk = i => { poolChunks.splice(i, 1); selectedChunks.push(poolChunks[i] ?? ''); renderCard(); };
-    window.removeChunk = i => { selectedChunks.splice(i, 1); renderCard(); };
+    window.pickChunk = i => { const [item] = poolChunks.splice(i, 1); if (item !== undefined) selectedChunks.push(item); renderCard(); };
+    window.removeChunk = i => { const [item] = selectedChunks.splice(i, 1); if (item !== undefined) poolChunks.push(item); renderCard(); };
 
     window.submitChoice = id => { if (answered) return; const { word, mode, options } = currentCard; const p = options.find(o => String(o.id) === String(id)); gradeWord(mode === 'tone' ? normalizePy(id) === normalizePy(word.py) : String(id) === String(word.id), p ? p.label : String(id)); };
     window.submitFreeAnswer = () => { if (answered) return; const inp = document.getElementById('freeAnswerInput'); const v = (inp?.value || '').trim(); if (!v) return; inp?.blur(); const { word, route } = currentCard; gradeWord(route.target === 'char' ? cleanZh(v) === cleanZh(word.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(word.py) : checkEnglishMatch(v, word.en), v); };
     window.revealUnknown = () => { if (answered) return; document.getElementById('freeAnswerInput')?.blur(); gradeWord(false, '(Revealed)'); };
+
+    function diagnoseWordNote(userVal, word, route) {
+      if (route.target === 'char') {
+        const hints = [...word.zh].map(c => LOOKALIKES[c] ? `<strong>${c}</strong> vs ${LOOKALIKES[c]}` : '').filter(Boolean);
+        return hints.length ? hints.join(' · ') : '';
+      }
+      if (route.target === 'py' && userVal && userVal !== '(Revealed)') {
+        const u = stripTones(userVal).replace(/\s+/g,'').toLowerCase(), t = stripTones(word.py).replace(/\s+/g,'').toLowerCase();
+        if (u === t) return `Syllables match (<strong>${escapeHtml(u)}</strong>), but tone marks differed — expected <strong>${escapeHtml(word.py)}</strong>.`;
+      }
+      return '';
+    }
 
     function gradeWord(isCorrect, userVal) {
       answered = true;
@@ -1492,8 +1580,10 @@
       const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
       const pa = document.getElementById('cardPromptArea'); if (pa) pa.style.display = 'none';
       const bpmf = pinyinToZhuyin(word.py);
+      const note = isCorrect ? '' : diagnoseWordNote(userVal, word, route);
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
+          ${renderTargetStrip(route)}
           <div class="result-bar">
             <div class="result-line">
               <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
@@ -1507,6 +1597,7 @@
             ${bpmf ? `<div class="reveal-bpmf">${escapeHtml(bpmf)}</div>` : ''}
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
+          ${note ? `<div class="note-line">${note}</div>` : ''}
           <div class="hairline"></div>
           ${renderExampleHtml(word)}
           <div class="hairline"></div>
@@ -1538,6 +1629,7 @@
       const bpmf = pinyinToZhuyin(sentence.py);
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
+          ${renderTargetStrip(route)}
           <div class="result-bar">
             <div class="result-line">
               <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
@@ -1564,7 +1656,7 @@
       if (name === 'words') renderSavedWords();
       if (name === 'sentences') document.getElementById('masteryTierBanner').textContent = `Active pool: ${getMasteryTierInfo().active.length} words · ${getMasteryTierInfo().label}`;
     };
-    window.openDrawer = function() { updateCountsUI(); showMenuSub(null); document.getElementById('drawerBackdrop').classList.add('open'); };
+    window.openDrawer = function() { updateFilterThemes(); updateCountsUI(); showMenuSub(null); document.getElementById('drawerBackdrop').classList.add('open'); };
     document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
     document.getElementById('closeDrawerBtn').addEventListener('click', () => { document.getElementById('drawerBackdrop').classList.remove('open'); pickNextCard(); });
     document.getElementById('themeToggleBtn').addEventListener('click', () => { const n = !document.body.classList.contains('dark'); localStorage.setItem(THEME_KEY, n ? '1' : '0'); applyTheme(n); });
@@ -1572,9 +1664,9 @@
 
     document.getElementById('batchExampleBtn').addEventListener('click', async () => { const m = document.getElementById('exampleBatchMsg'); if (!state.apiKey) { m.textContent = 'Add API key first.'; return; } const list = state.words.filter(w => !w.example?.zh).slice(0,20); let d = 0; for (const w of list) { if (await requestWordExample(w.id)) d++; m.textContent = `Cached ${d}/${list.length}…`; } });
     document.getElementById('batchEtymBtn').addEventListener('click', async () => { const m = document.getElementById('etymBatchMsg'); if (!state.apiKey) { m.textContent = 'Add API key first.'; return; } const list = state.words.filter(w => !w.etymology?.length).slice(0,20); let d = 0; for (const w of list) { if (await fetchAndCacheWordEtymology(w,false)) d++; m.textContent = `Cached ${d}/${list.length}…`; } });
-    document.getElementById('importWordsBtn').addEventListener('click', () => { const lines = document.getElementById('bulkWordInput').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); let a=0; lines.forEach(l=>{ if(!/[\u4e00-\u9fff]/.test(l)) return; const p=l.split('|').map(x=>x.trim()); if(p.length>=3 && !state.words.some(w=>w.zh===p[0]&&w.py===p[1])){ state.words.push(ensureWordTracking({id:Date.now()+Math.random(),zh:p[0],py:p[1],en:p[2],theme:p[3]||'General',attempts:0,matrix:createEmptyMatrix()})); a++; } }); rebuildVocabSegmentCache(); document.getElementById('bulkWordInput').value=''; document.getElementById('importMsg').textContent=`Added ${a}.`; saveState(); });
+    document.getElementById('importWordsBtn').addEventListener('click', () => { const lines = document.getElementById('bulkWordInput').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); let a=0; lines.forEach(l=>{ if(!/[\u4e00-\u9fff]/.test(l)) return; const p=l.split('|').map(x=>x.trim()); if(p.length>=3 && !state.words.some(w=>w.zh===p[0]&&w.py===p[1])){ state.words.push(ensureWordTracking({id:Date.now()+Math.random(),zh:p[0],py:p[1],en:p[2],theme:p[3]||'General',attempts:0,matrix:createEmptyMatrix()})); a++; } }); rebuildVocabSegmentCache(); updateFilterThemes(); document.getElementById('bulkWordInput').value=''; document.getElementById('importMsg').textContent=`Added ${a}.`; saveState(); });
     document.getElementById('resetProgressBtn').addEventListener('click', () => { if(confirm('Reset progress?')){ state.words.forEach(w=>{w.attempts=0;w.matrix=createEmptyMatrix();}); state.sentences.forEach(s=>s.chunkStreak=0); saveState(); document.getElementById('importMsg').textContent='Reset.'; } });
-    document.getElementById('clearAllWordsBtn').addEventListener('click', () => { if(confirm('Delete all words?')){ state.words=[]; rebuildVocabSegmentCache(); saveState(); } });
+    document.getElementById('clearAllWordsBtn').addEventListener('click', () => { if(confirm('Delete all words?')){ state.words=[]; rebuildVocabSegmentCache(); updateFilterThemes(); saveState(); } });
     document.getElementById('importSentencesBtn').addEventListener('click', () => { const lines=document.getElementById('bulkSentenceInput').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); let a=0; lines.forEach(l=>{const p=l.split('|').map(x=>x.trim()); if(p.length>=3 && !state.sentences.some(s=>cleanZh(s.zh)===cleanZh(p[0]))){state.sentences.push({id:Date.now()+Math.random(),zh:p[0],py:p[1],en:p[2],chunkStreak:0}); a++;}}); document.getElementById('bulkSentenceInput').value=''; document.getElementById('sentenceMsg').textContent=`Added ${a}.`; saveState(); });
     document.getElementById('clearSentencesBtn').addEventListener('click', () => { if(confirm('Clear sentences?')){state.sentences=[]; saveState();} });
     document.getElementById('genLocalSentencesBtn').addEventListener('click', () => { const act=getActiveSentenceWords(), map=new Map(act.map(w=>[w.zh,w])); let a=0; [['我','喜歡','喝','茶'],['我','喜歡','喝','咖啡']].forEach(t=>{if(t.every(x=>map.has(x))){const zh=t.join('')+'。'; if(!state.sentences.some(s=>cleanZh(s.zh)===cleanZh(zh))){state.sentences.push({id:Date.now()+Math.random(),zh,py:t.map(x=>map.get(x).py).join(' '),en:t.map(x=>map.get(x).en.split(';')[0]).join(' '),chunkStreak:0}); a++;}}}); saveState(); document.getElementById('sentenceMsg').textContent=`Added ${a}.`; });
@@ -1585,7 +1677,7 @@
     document.getElementById('clearAttemptLogBtn').addEventListener('click', () => { if(confirm('Clear log?')){localStorage.removeItem(ATTEMPT_LOG_KEY);updateCountsUI();} });
     document.getElementById('exportJsonBtn').addEventListener('click', () => { downloadTextFile(`chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(state,null,2),'application/json'); });
     document.getElementById('copyWordsTextBtn').addEventListener('click', async () => { try{await navigator.clipboard.writeText(state.words.map(w=>`${w.zh} | ${w.py} | ${w.en} | ${w.theme||'General'}`).join('\n'));document.getElementById('backupMsg').textContent='Copied.';}catch{} });
-    document.getElementById('importJsonFile').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(String(ev.target.result||'').replace(/^\uFEFF/,'').trim()); const list=Array.isArray(p)?p:(p.words||p.vocab); if(!list) return; state.words=list.map(normalizeImportedWord).filter(Boolean); if(!Array.isArray(p)&&Array.isArray(p.sentences)) state.sentences=p.sentences; rebuildVocabSegmentCache(); saveState(); document.getElementById('backupMsg').textContent=`Restored ${state.words.length}.`; }catch(err){document.getElementById('backupMsg').textContent=err.message;} finally{e.target.value='';} }; r.readAsText(f); });
+    document.getElementById('importJsonFile').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(String(ev.target.result||'').replace(/^\uFEFF/,'').trim()); const list=Array.isArray(p)?p:(p.words||p.vocab); if(!list) return; state.words=list.map(normalizeImportedWord).filter(Boolean); if(!Array.isArray(p)&&Array.isArray(p.sentences)) state.sentences=p.sentences; rebuildVocabSegmentCache(); updateFilterThemes(); saveState(); document.getElementById('backupMsg').textContent=`Restored ${state.words.length}.`; }catch(err){document.getElementById('backupMsg').textContent=err.message;} finally{e.target.value='';} }; r.readAsText(f); });
     document.getElementById('searchWordInput').addEventListener('input', renderSavedWords);
     document.getElementById('vocabFilterSelect').addEventListener('change', renderSavedWords);
 
@@ -1594,7 +1686,7 @@
       const list = state.words.filter(w => { if(vf==='untouched'&&isWordTouched(w))return false; if(vf==='free_ready'&&!isWordFreeReady(w,'mixed'))return false; if(vf==='unfamiliar'&&(hasGoldStar(w)||countCorrectEngagements(w)>=6))return false; return !q||w.zh.includes(q)||w.py.toLowerCase().includes(q)||w.en.toLowerCase().includes(q); });
       document.getElementById('savedWordList').innerHTML = list.slice(0,80).map(w => `<div class="word-item"><div style="display:flex;justify-content:space-between;"><div><strong style="font-size:19px;">${escapeHtml(w.zh)}</strong><span style="color:var(--py-accent);margin-left:6px;">${escapeHtml(w.py)}</span><span style="color:var(--zhuyin-ink);margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span><div style="font-size:13px;color:var(--muted);">${escapeHtml(w.en)}</div></div><button class="icon-btn" style="width:28px;height:28px;font-size:14px;" onclick="deleteWord(${w.id})">×</button></div><table class="matrix-table"><thead><tr><th style="text-align:left;padding-left:6px;">Route</th><th>Match</th><th>Free</th><th>Tone</th><th>Sent</th></tr></thead><tbody>${ROUTES.map(rt=>`<tr><td class="dir-cell">${rt.label}</td>${['mc','free','tone','sentence'].map(m=>{const l=getBoxLevel(w,rt.id,m);return`<td class="lvl-${l}">${l}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`).join('') || `<div style="padding:18px;text-align:center;color:var(--muted);">No matches</div>`;
     }
-    window.deleteWord = id => { state.words = state.words.filter(w => w.id !== id); rebuildVocabSegmentCache(); saveState(); renderSavedWords(); };
+    window.deleteWord = id => { state.words = state.words.filter(w => w.id !== id); rebuildVocabSegmentCache(); updateFilterThemes(); saveState(); renderSavedWords(); };
 
     /* Speed Round */
     let speedStats = {}, speedSession = null, speedInterval = null;
@@ -1618,13 +1710,22 @@
     function nextSpeedCard() {
       const s = speedSession; if(!s) return; s.currentWord = s.pool[Math.floor(Math.random()*s.pool.length)]; s.options = s.format==='mc'?buildMcOptions(s.currentWord,s.route):[];
       const prompt = s.route.promptType==='char'?s.currentWord.zh:s.route.promptType==='py'?s.currentWord.py:s.currentWord.en;
-      document.getElementById('speedStage').innerHTML = `<div class="speed-bar"><span class="speed-timer" id="speedTimerVal">${s.timeLeft}s</span><span>${s.score}/${s.attempts}</span><span>Streak ${s.streak}</span></div><div class="study-surface" style="padding:24px 0;"><h2 class="exhibit-prompt ${prompt.length>14?'medium':''}">${escapeHtml(prompt)}</h2>${s.format==='mc'?`<div class="options-grid">${s.options.map(o=>`<button class="opt-btn" onclick="answerSpeedChoice('${escapeAttr(String(o.id))}')">${escapeHtml(o.label)}</button>`).join('')}</div>`:`<input id="speedFreeInput" class="answer-input" placeholder="Type & press Enter" /><button class="primary-btn" onclick="submitSpeedFree()">Check</button>`}</div>`;
+      document.getElementById('speedStage').innerHTML = `<div class="speed-bar"><span class="speed-timer" id="speedTimerVal">${s.timeLeft}s</span><span>${s.score}/${s.attempts}</span><span>Streak ${s.streak}</span></div><div class="study-surface" style="padding:24px 0;"><h2 class="exhibit-prompt ${prompt.length>14?'medium':''}">${escapeHtml(prompt)}</h2>${s.format==='mc'?`<div class="options-grid">${s.options.map(o=>`<button class="opt-btn" onclick="answerSpeedChoice('${escapeAttr(String(o.id))}')">${escapeHtml(o.label)}</button>`).join('')}</div>`:`<input id="speedFreeInput" class="answer-input" placeholder="Type & press Enter" /><div style="display:flex;gap:8px;width:100%;"><button class="text-link-btn" style="flex:0.6;" onclick="skipSpeedCard()">Skip</button><button class="primary-btn" style="flex:1;" onclick="submitSpeedFree()">Check</button></div>`}</div>`;
       const inp = document.getElementById('speedFreeInput'); if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')submitSpeedFree();});}
     }
     function recordSpeed(ok) { const s=speedSession; if(!s)return; s.attempts++; if(ok){s.score++;s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);}else{s.streak=0;if(!s.misses.some(m=>m.id===s.currentWord.id))s.misses.push(s.currentWord);} nextSpeedCard(); }
     window.answerSpeedChoice = id => recordSpeed(String(id)===String(speedSession.currentWord.id));
     window.submitSpeedFree = () => { const v=(document.getElementById('speedFreeInput')?.value||'').trim(); if(!v)return; const w=speedSession.currentWord,rt=speedSession.route; recordSpeed(rt.target==='char'?cleanZh(v)===cleanZh(w.zh):rt.target==='py'?normalizePy(v)===normalizePy(w.py):checkEnglishMatch(v,w.en)); };
-    function finishSpeedRound() { clearInterval(speedInterval); const s=speedSession; speedSession=null; if(!s)return; const k=`${s.route.id}__${s.format}`, prev=speedStats[k]||{bestScore:0,bestStreak:0}; speedStats[k]={bestScore:Math.max(prev.bestScore,s.score),bestStreak:Math.max(prev.bestStreak,s.bestStreak)}; localStorage.setItem(SPEED_STATS_KEY,JSON.stringify(speedStats)); document.getElementById('speedStage').innerHTML=`<div class="grouped-list"><div class="subpanel-pad" style="text-align:center;"><div style="font-size:24px;font-weight:700;">${s.score} correct</div><button class="pill-action primary" onclick="openSpeedLobby()">Play Again</button></div></div>`; }
+    window.skipSpeedCard = () => recordSpeed(false);
+    window.lookupMissedSpeedWord = zh => { document.getElementById('speedBackdrop').classList.remove('open'); document.getElementById('searchWordInput').value = zh; openDrawer(); showMenuSub('words'); };
+    function finishSpeedRound() {
+      clearInterval(speedInterval); const s=speedSession; speedSession=null; if(!s)return;
+      const k=`${s.route.id}__${s.format}`, prev=speedStats[k]||{bestScore:0,bestStreak:0};
+      speedStats[k]={bestScore:Math.max(prev.bestScore,s.score),bestStreak:Math.max(prev.bestStreak,s.bestStreak)};
+      localStorage.setItem(SPEED_STATS_KEY,JSON.stringify(speedStats));
+      const missHtml = s.misses.length ? s.misses.map(w=>`<div class="speed-miss-item" onclick="lookupMissedSpeedWord('${escapeAttr(w.zh)}')"><span><strong>${escapeHtml(w.zh)}</strong> · <span style="color:var(--py-accent);">${escapeHtml(w.py)}</span></span><span style="color:var(--muted);">${escapeHtml(w.en.split(';')[0])}</span></div>`).join('') : `<div style="font-size:13.5px;color:var(--ok);">Zero misses.</div>`;
+      document.getElementById('speedStage').innerHTML=`<div class="grouped-list"><div class="subpanel-pad" style="text-align:center;"><div style="font-size:24px;font-weight:700;">${s.score} correct</div><div style="font-size:13.5px;color:var(--muted);">Best: ${speedStats[k].bestScore} · Best streak: ${speedStats[k].bestStreak}</div><button class="pill-action primary" onclick="openSpeedLobby()">Play Again</button></div></div><div class="grouped-list"><div class="subpanel-pad" style="gap:8px;"><div class="section-eyebrow">Missed Words</div>${missHtml}</div></div>`;
+    }
     document.getElementById('openSpeedBtn').addEventListener('click', openSpeedLobby);
     document.getElementById('closeSpeedBtn').addEventListener('click', () => { clearInterval(speedInterval); speedSession=null; document.getElementById('speedBackdrop').classList.remove('open'); });
 
@@ -1641,7 +1742,7 @@
     function escapeAttr(s){return String(s).replace(/'/g,"\\'");}
 
     ['filterSelect','orderSelect','routeSelect','sentenceFormatSelect'].forEach(id=>document.getElementById(id).addEventListener('change',pickNextCard));
-    initTheme(); loadState(); updateCountsUI(); updateProgressBar(); pickNextCard();
+    initTheme(); loadState(); updateFilterThemes(); updateCountsUI(); updateProgressBar(); pickNextCard();
   </script>
 </body>
 </html>
