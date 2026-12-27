@@ -11,7 +11,7 @@
       --surface-alt: #efece6;
       --ink: #1a1917;
       --muted: #6e6a62;
-      --hairline: rgba(26, 25, 23, 0.09);
+      --hairline: rgba(26, 25, 23, 0.10);
       --backdrop: rgba(20, 19, 17, 0.42);
       --radius-lg: 18px;
       --radius-md: 12px;
@@ -19,20 +19,19 @@
 
       /* Target Color Coding */
       --char-accent: #c53030;
-      --char-tint: rgba(197, 48, 48, 0.10);
+      --char-tint: rgba(197, 48, 48, 0.12);
 
       --py-accent: #5b3cc4;
-      --py-tint: rgba(91, 60, 196, 0.10);
+      --py-tint: rgba(91, 60, 196, 0.12);
 
       --en-accent: #1d63b8;
-      --en-tint: rgba(29, 99, 184, 0.10);
+      --en-tint: rgba(29, 99, 184, 0.12);
 
       --zhuyin-ink: #b36b24;
       --ok: #1f7a3e;
-      --ok-soft: rgba(31, 122, 62, 0.10);
+      --ok-soft: rgba(31, 122, 62, 0.12);
       --bad: #c53030;
-      --bad-soft: rgba(197, 48, 48, 0.10);
-      --gold: #c98a00;
+      --bad-soft: rgba(197, 48, 48, 0.12);
     }
 
     body.dark {
@@ -41,24 +40,23 @@
       --surface-alt: #272724;
       --ink: #f3f1ec;
       --muted: #9e9a90;
-      --hairline: rgba(243, 241, 236, 0.10);
+      --hairline: rgba(243, 241, 236, 0.11);
       --backdrop: rgba(0, 0, 0, 0.72);
 
       --char-accent: #ff6b6b;
-      --char-tint: rgba(255, 107, 107, 0.14);
+      --char-tint: rgba(255, 107, 107, 0.16);
 
       --py-accent: #b49cff;
-      --py-tint: rgba(180, 156, 255, 0.14);
+      --py-tint: rgba(180, 156, 255, 0.16);
 
       --en-accent: #6fb2ff;
-      --en-tint: rgba(111, 178, 255, 0.14);
+      --en-tint: rgba(111, 178, 255, 0.16);
 
       --zhuyin-ink: #f0b068;
       --ok: #57c26b;
-      --ok-soft: rgba(87, 194, 107, 0.14);
+      --ok-soft: rgba(87, 194, 107, 0.16);
       --bad: #ff6b6b;
-      --bad-soft: rgba(255, 107, 107, 0.14);
-      --gold: #f0b429;
+      --bad-soft: rgba(255, 107, 107, 0.16);
     }
 
     * {
@@ -82,10 +80,10 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
-    /* Clean Sticky Top Navigation Bar */
+    /* Fixed-width Top Navigation Bar */
     .top-nav {
       display: flex;
       align-items: center;
@@ -93,14 +91,14 @@
       position: sticky;
       top: 0;
       background: var(--bg);
-      padding: 6px 0 4px;
+      padding: 6px 0 2px;
       z-index: 20;
     }
 
     .mode-tabs {
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       background: var(--surface-alt);
       border-radius: var(--radius-pill);
       padding: 3px;
@@ -114,9 +112,9 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 7px 4px;
+      padding: 7px 2px;
       border-radius: var(--radius-pill);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -126,34 +124,13 @@
     .mode-tab.active {
       background: var(--surface);
       color: var(--ink);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
-    .top-next-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      border: none;
-      border-radius: var(--radius-pill);
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
+    .mode-tab.speed-tab.active {
+      background: var(--char-accent);
       color: #ffffff;
-      background: var(--ink);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: none;
     }
-
-    .top-next-btn.show {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .top-next-btn.target-char { background: var(--char-accent); }
-    .top-next-btn.target-py { background: var(--py-accent); }
-    .top-next-btn.target-en { background: var(--en-accent); }
 
     .icon-btn {
       appearance: none;
@@ -172,14 +149,45 @@
       flex-shrink: 0;
     }
 
+    /* Inline Study Switchers */
+    .inline-switchers {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-select {
+      appearance: none;
+      -webkit-appearance: none;
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 28px 7px 12px;
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236e6a62' stroke-width='2.4' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .inline-select.compact {
+      flex: 0 0 auto;
+      max-width: 124px;
+    }
+
     /* Target Color-Coded Banner Strip */
     .target-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
+      padding: 9px 13px;
       border-radius: var(--radius-md);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       border-left: 4px solid var(--ink);
       background: var(--surface-alt);
@@ -205,7 +213,7 @@
     }
 
     .target-route-inline {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       color: var(--muted);
     }
@@ -216,8 +224,8 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 36px 8px 16px;
-      gap: 22px;
+      padding: 32px 6px 14px;
+      gap: 20px;
     }
 
     .exhibit-prompt {
@@ -308,10 +316,6 @@
       text-align: center;
     }
 
-    .opt-btn:active {
-      background: var(--surface-alt);
-    }
-
     .chunk-tray, .chunk-pool {
       width: 100%;
       display: flex;
@@ -347,18 +351,27 @@
       color: var(--py-accent);
     }
 
-    /* Feedback View — Open Editorial Layout, Zero Nested Boxes */
+    /* Feedback View — Target Bar, then Result + Next Row */
     .feedback-view {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       text-align: left;
+    }
+
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 2px 0;
     }
 
     .result-line {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .result-status {
@@ -370,9 +383,29 @@
     .result-status.wrong { color: var(--bad); }
 
     .result-sub {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--muted);
+      word-break: break-word;
     }
+
+    .inline-next-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .inline-next-btn.target-char { background: var(--char-accent); }
+    .inline-next-btn.target-py { background: var(--py-accent); }
+    .inline-next-btn.target-en { background: var(--en-accent); }
 
     .reveal-hero {
       display: flex;
@@ -380,7 +413,7 @@
       align-items: center;
       text-align: center;
       gap: 5px;
-      padding: 18px 8px 16px;
+      padding: 14px 8px 14px;
     }
 
     .reveal-zh {
@@ -455,7 +488,6 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
-      letter-spacing: 0.01em;
     }
 
     .etym-entry {
@@ -494,15 +526,6 @@
       color: var(--ink);
     }
 
-    .note-line {
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: var(--bad);
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bad-soft);
-    }
-
     /* Quiet Bottom Footer Progress */
     .session-footer {
       display: flex;
@@ -537,7 +560,6 @@
       opacity: 0.7;
     }
 
-    /* Empty States */
     .empty-state {
       text-align: center;
       padding: 48px 16px;
@@ -585,10 +607,7 @@
       z-index: 5;
     }
 
-    .drawer-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
+    .drawer-title { font-size: 17px; font-weight: 700; }
 
     .group-label {
       font-size: 11.5px;
@@ -648,7 +667,6 @@
       gap: 6px;
     }
 
-    /* Toggle Switch */
     .toggle-switch {
       position: relative;
       width: 48px;
@@ -662,9 +680,7 @@
       flex-shrink: 0;
     }
 
-    .toggle-switch.on {
-      background: var(--ok);
-    }
+    .toggle-switch.on { background: var(--ok); }
 
     .toggle-knob {
       position: absolute;
@@ -678,11 +694,8 @@
       transition: transform 0.2s ease;
     }
 
-    .toggle-switch.on .toggle-knob {
-      transform: translateX(20px);
-    }
+    .toggle-switch.on .toggle-knob { transform: translateX(20px); }
 
-    /* Sub-panels inside Drawer */
     .subpanel-pad {
       padding: 14px;
       display: flex;
@@ -717,17 +730,8 @@
       justify-content: center;
     }
 
-    .pill-action.primary {
-      background: var(--ink);
-      color: var(--surface);
-      border-color: var(--ink);
-    }
-
-    .pill-action.danger {
-      color: var(--bad);
-      background: var(--bad-soft);
-      border-color: transparent;
-    }
+    .pill-action.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .pill-action.danger { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
 
     .word-item {
       padding: 13px 14px;
@@ -752,18 +756,8 @@
       padding: 4px 3px;
     }
 
-    .matrix-table th {
-      color: var(--muted);
-      font-weight: 600;
-      background: var(--surface-alt);
-    }
-
-    .matrix-table td.dir-cell {
-      text-align: left;
-      padding-left: 6px;
-      font-weight: 500;
-    }
-
+    .matrix-table th { color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+    .matrix-table td.dir-cell { text-align: left; padding-left: 6px; font-weight: 500; }
     .lvl-0 { color: var(--muted); }
     .lvl-1 { color: var(--zhuyin-ink); font-weight: 600; }
     .lvl-2 { color: var(--en-accent); font-weight: 600; }
@@ -790,20 +784,37 @@
         <button class="mode-tab" data-mode="mc" onclick="setModeTab('mc')">Match</button>
         <button class="mode-tab" data-mode="free" onclick="setModeTab('free')">Free</button>
         <button class="mode-tab" data-mode="tone" onclick="setModeTab('tone')">Tone</button>
-        <button class="mode-tab" data-mode="sentence" onclick="setModeTab('sentence')">Sentence</button>
+        <button class="mode-tab" data-mode="sentence" onclick="setModeTab('sentence')">Sent</button>
+        <button class="mode-tab speed-tab" id="openSpeedTabBtn" onclick="openSpeedLobby()">Speed</button>
       </div>
-      <button class="top-next-btn" id="topNextBtn" onclick="pickNextCard()">Next →</button>
       <button class="icon-btn" id="openDrawerBtn" aria-label="Open menu">≡</button>
     </header>
+
+    <div class="inline-switchers">
+      <select class="inline-select" id="routeSelect" aria-label="Direction route">
+        <option value="mixed">Direction: All Routes</option>
+        <option value="char_to_en">Direction: 字 → EN</option>
+        <option value="char_to_py">Direction: 字 → Pinyin</option>
+        <option value="py_to_char">Direction: Pinyin → 字</option>
+        <option value="en_to_char">Direction: EN → 字</option>
+        <option value="py_to_en">Direction: Pinyin → EN</option>
+        <option value="en_to_py">Direction: EN → Pinyin</option>
+      </select>
+      <select class="inline-select compact" id="sentenceFormatSelect" aria-label="Sentence practice style" style="display:none;">
+        <option value="blocks">Blocks</option>
+        <option value="type">Type</option>
+        <option value="auto">Auto</option>
+      </select>
+    </div>
 
     <div id="mainStage"></div>
 
     <footer class="session-footer">
-      <span id="progressLabel">0 / 0 touched</span>
+      <span id="progressLabel">0 of 0</span>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.0</span>
+      <span class="version-footnote" id="versionFootnote">v9.1</span>
     </footer>
   </div>
 
@@ -826,7 +837,6 @@
         <button class="icon-btn" id="closeDrawerBtn" aria-label="Close menu">×</button>
       </div>
 
-      <!-- Main Grouped Menu -->
       <div id="menuHome" style="display:flex;flex-direction:column;gap:18px;">
         <div>
           <div class="group-label">Practice</div>
@@ -848,26 +858,6 @@
                 <option value="unseen">Unseen First</option>
                 <option value="weakest">Weakest First</option>
                 <option value="random">Random</option>
-              </select>
-            </div>
-            <div class="list-row">
-              <span>Direction</span>
-              <select id="routeSelect" aria-label="Direction route">
-                <option value="mixed">All Routes</option>
-                <option value="char_to_en">字 → EN</option>
-                <option value="char_to_py">字 → Pinyin</option>
-                <option value="py_to_char">Pinyin → 字</option>
-                <option value="en_to_char">EN → 字</option>
-                <option value="py_to_en">Pinyin → EN</option>
-                <option value="en_to_py">EN → Pinyin</option>
-              </select>
-            </div>
-            <div class="list-row">
-              <span>Sentence Style</span>
-              <select id="sentenceFormatSelect" aria-label="Sentence practice style">
-                <option value="blocks">Blocks</option>
-                <option value="type">Type</option>
-                <option value="auto">Auto</option>
               </select>
             </div>
             <button class="list-row" id="openSpeedBtn">
@@ -1026,8 +1016,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.0' };
-
+    const BUILD_INFO = { version: 'v9.1' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1059,66 +1048,15 @@
     const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    const LOOKALIKES = {
-      '買': '賣 (mài, to sell — has 士 on top)',
-      '賣': '買 (mǎi, to buy — no 士 on top)',
-      '末': '未 (wèi, not yet — top stroke is shorter)',
-      '未': '末 (mò, end — top stroke is longer)',
-      '午': '牛 (niú, cow — vertical stroke pokes through the top)',
-      '牛': '午 (wǔ, noon — vertical stroke stops at top bar)',
-      '已': '己 (jǐ, self — open on the left)',
-      '己': '已 (yǐ, already — half-closed on the left)',
-      '人': '入 (rù, enter — right stroke sits higher)',
-      '入': '人 (rén, person — left stroke sits higher)',
-      '太': '大 (dà, big — no dot at the bottom)',
-      '大': '太 (tài, too/very — has a dot at the bottom)',
-      '請': '清 (qīng, clear — water radical 氵 vs speech radical 言)',
-      '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
-      '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
-    };
-
     const CHAR_BREAKDOWNS = {
       '進': { type: 'Phono-semantic compound', meaning: '辶 (chuò, walking/movement radical)', sound: '隹 (zhuī, short-tailed bird → phonetic link to jìn)', origin: 'A bird moving forward along a road; originally depicted advancing or entering a space.' },
       '開': { type: 'Ideographic compound', meaning: '門 (mén, double doors) + 开 (two hands pulling a latch)', sound: '开 (kāi, phonetic/action core)', origin: 'Shows two hands unbolting a double-leaf gate to open it wide.' },
       '地': { type: 'Phono-semantic compound', meaning: '土 (tǔ, earth/soil)', sound: '也 (yě → historical sound link to dì)', origin: 'Soil or ground underfoot; paired with 點 (spot) it denotes a specific location.' },
       '點': { type: 'Phono-semantic compound', meaning: '黑 (hēi, black soot/ink)', sound: '占 (zhān → phonetic link to diǎn)', origin: 'A small black ink dot brushed onto paper; extended to a point, spot, or hour on a clock.' },
-      '方': { type: 'Pictograph', meaning: '方 (tied boats / directional frame)', sound: '方 (fāng, base phonetic)', origin: 'Originally two boats lashed side by side, later extended to direction, side, or region.' },
-      '愛': { type: 'Phono-semantic compound', meaning: '心 (xīn, heart in the center) + 夊 (gentle walking)', sound: '㤅 (ài, phonetic)', origin: 'Depicts a heart held inside a gentle, lingering embrace.' },
-      '咖': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth radical)', sound: '加 (jiā, to add — phonetic component)', origin: 'Created as a phonetic loan character to transcribe the foreign sound "co-" in "coffee". The mouth radical 口 signals a transliterated sound rather than a literal spoken meaning.' },
-      '啡': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth radical)', sound: '非 (fēi, not/wrong — phonetic component)', origin: 'Created as a companion phonetic loan to transcribe "-ffee". Paired with 咖 to form 咖啡 (kāfēi); older Qing texts sometimes used jade radical forms before 口 standardized beverage transliterations.' },
+      '咖': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth radical)', sound: '加 (jiā, to add — phonetic component)', origin: 'Created as a phonetic loan character to transcribe the foreign sound "co-" in "coffee".' },
+      '啡': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth radical)', sound: '非 (fēi, not/wrong — phonetic component)', origin: 'Created as a companion phonetic loan to transcribe "-ffee". Paired with 咖 to form 咖啡 (kāfēi).' },
       '喝': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth)', sound: '曷 (hé → phonetic link to hē)', origin: 'Using the mouth to take in liquid (contrast with 渴 kě, which uses 氵 water for thirst).' },
-      '茶': { type: 'Phono-semantic compound', meaning: '艸 / 艹 (grass/plant radical on top)', sound: '余 (yú → ancient sound shifted to chá)', origin: 'Originally a bitter medicinal leaf brewed into tea; evolved from the older character 荼.' },
-      '請': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '青 (qīng → phonetic link to qǐng)', origin: 'Polite words spoken to invite or request someone.' },
-      '謝': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '射 (shè → phonetic link to xiè)', origin: 'Words of gratitude or apology offered in response.' },
-      '說': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '兌 (duì → phonetic link to shuō)', origin: 'Expressing thoughts aloud through words.' },
-      '話': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '舌 (shé, tongue → phonetic link to huà)', origin: 'Speech produced by the tongue; spoken language or words.' },
-      '語': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '吾 (wú → phonetic link to yǔ)', origin: 'Discussing or conversing using structured language.' },
-      '讀': { type: 'Phono-semantic compound', meaning: '言 (yán, speech/words)', sound: '賣 (mài/dú → phonetic component)', origin: 'Chanting or reading written text aloud.' },
-      '寫': { type: 'Phono-semantic compound', meaning: '宀 (mián, roof)', sound: '舄 (xì → phonetic link to xiě)', origin: 'Originally placing something safely under a roof; extended to setting words down in writing.' },
-      '學': { type: 'Ideographic compound', meaning: '爻 (counting rods/knowledge) + 冖 (roof) + 子 (child)', sound: '學 (xué, base character)', origin: 'Two hands passing knowledge over a roof to a child studying below.' },
-      '習': { type: 'Ideographic compound', meaning: '羽 (yǔ, wings/feathers) + 白 (nose/self)', sound: '習 (xí, base character)', origin: 'A fledgling bird flapping its wings repeatedly to practice flying.' },
-      '吃': { type: 'Phono-semantic compound', meaning: '口 (kǒu, mouth)', sound: '乞 (qǐ → phonetic link to chī)', origin: 'Putting food into the mouth to eat.' },
-      '飯': { type: 'Phono-semantic compound', meaning: '食 / 飠 (food/grain radical)', sound: '反 (fǎn → phonetic link to fàn)', origin: 'Cooked grain or rice served as a meal.' },
-      '水': { type: 'Pictograph', meaning: '水 (flowing river stream)', sound: '水 (shuǐ, base character)', origin: 'Depicts a winding current flanked by splashes of water.' },
-      '火': { type: 'Pictograph', meaning: '火 (rising flames)', sound: '火 (huǒ, base character)', origin: 'Depicts flames leaping upward from burning wood.' },
-      '山': { type: 'Pictograph', meaning: '山 (three mountain peaks)', sound: '山 (shān, base character)', origin: 'Sketch of a three-peaked mountain range.' },
-      '人': { type: 'Pictograph', meaning: '人 (person in side profile)', sound: '人 (rén, base character)', origin: 'A human figure standing upright on two legs.' },
-      '好': { type: 'Ideographic compound', meaning: '女 (nǚ, woman/mother) + 子 (zǐ, child)', sound: '好 (hǎo, base character)', origin: 'A mother holding her child—symbolizing goodness, warmth, and well-being.' },
-      '家': { type: 'Ideographic compound', meaning: '宀 (mián, roof) + 豕 (shǐ, pig/livestock)', sound: '家 (jiā, base character)', origin: 'A roof sheltering livestock underneath—representing a settled household and family.' },
-      '看': { type: 'Ideographic compound', meaning: '手 (shǒu, hand shading) + 目 (mù, eye)', sound: '看 (kàn, base character)', origin: 'A hand held above the eyes to shade from the sun and look into the distance.' },
-      '聽': { type: 'Phono-semantic compound', meaning: '耳 (ěr, ear) + 心 (xīn, heart/mind)', sound: '壬 / 𡈼 (tǐng → phonetic link to tīng)', origin: 'Listening attentively with both ear and heart.' },
-      '買': { type: 'Ideographic compound', meaning: '网 (net/wrapping) + 貝 (bèi, cowrie shell money)', sound: '買 (mǎi, base character)', origin: 'Gathering cowrie-shell currency in a net to purchase goods.' },
-      '賣': { type: 'Phono-semantic compound', meaning: '出 / 士 (going out) + 買 (buying/goods)', sound: '賣 (mài, phonetic shift from mǎi)', origin: 'Sending goods out in exchange for shell money (to sell).' },
-      '錢': { type: 'Phono-semantic compound', meaning: '金 (jīn, metal/bronze)', sound: '戔 (jiān → phonetic link to qián)', origin: 'Metal coin currency cast from bronze or copper.' },
-      '時': { type: 'Phono-semantic compound', meaning: '日 (rì, sun)', sound: '寺 (sì → phonetic link to shí)', origin: 'Tracking time by the movement of the sun across the sky.' },
-      '間': { type: 'Ideographic compound', meaning: '門 (mén, double doors) + 日 (rì, sun)', sound: '間 (jiān, base character)', origin: 'Sunlight peeking through the crack between closed doors—an interval of space or time.' },
-      '明': { type: 'Ideographic compound', meaning: '日 (rì, sun) + 月 (yuè, moon)', sound: '明 (míng, base character)', origin: 'Sun and moon shining together—bright, clear, and tomorrow.' },
-      '天': { type: 'Ideographic / Pictograph', meaning: '大 (dà, person) + 一 (line above head)', sound: '天 (tiān, base character)', origin: 'The vast sky arching above a human head; extended to day and heaven.' },
-      '氣': { type: 'Pictograph / Phono-semantic', meaning: '气 (rising vapor) + 米 (mǐ, rice/grain)', sound: '气 (qì, phonetic)', origin: 'Steam rising from cooking rice—vital breath, air, and energy.' },
-      '車': { type: 'Pictograph', meaning: '車 (top-down view of a chariot)', sound: '車 (chē, base character)', origin: 'A wheeled cart seen from above, showing the central compartment and two wheels.' },
-      '電': { type: 'Phono-semantic compound', meaning: '雨 (yǔ, rain/weather)', sound: '申 (shēn, lightning bolt → phonetic link to diàn)', origin: 'A bolt of lightning flashing beneath rain clouds—electricity.' },
-      '腦': { type: 'Phono-semantic compound', meaning: '月 (ròu, flesh/body organ)', sound: '惱 (nǎo → phonetic link to nǎo)', origin: 'The organ inside the skull (brain); paired with 電 to form 電腦 (computer).' },
-      '書': { type: 'Ideographic compound', meaning: '聿 (yù, writing brush) + 曰 (yuē, speech/ink slab)', sound: '書 (shū, base character)', origin: 'A hand holding a brush recording spoken words onto a page—a book or writing.' }
+      '茶': { type: 'Phono-semantic compound', meaning: '艸 / 艹 (grass/plant radical on top)', sound: '余 (yú → ancient sound shifted to chá)', origin: 'Originally a bitter medicinal leaf brewed into tea; evolved from 荼.' }
     };
 
     const RADICAL_HOOKS = {
@@ -1126,10 +1064,8 @@
       '口': { visual: 'square mouth radical (口)', hook: 'voice/eating/transliteration' },
       '言': { visual: 'speech radical (言)', hook: 'talking/asking/language' },
       '心': { visual: 'heart radical (心)', hook: 'feelings/mind' },
-      '忄': { visual: 'standing heart radical (忄)', hook: 'mood/emotion' },
       '手': { visual: 'hand radical (手)', hook: 'handling/action' },
       '扌': { visual: 'hand radical (扌)', hook: 'pushing/grabbing/doing' },
-      '木': { visual: 'tree/wood radical (木)', hook: 'wood/plants/structure' },
       '日': { visual: 'sun radical (日)', hook: 'daylight/time/sun' },
       '月': { visual: 'moon/flesh radical (月)', hook: 'month/body organ/night' },
       '走': { visual: 'striding legs radical (走)', hook: 'going/walking/moving' },
@@ -1143,8 +1079,6 @@
       '耳': { visual: 'ear radical (耳)', hook: 'hearing/listening' },
       '門': { visual: 'double-door radical (門)', hook: 'entry/passage/opening' },
       '車': { visual: 'cart/vehicle radical (車)', hook: 'vehicles/riding/travel' },
-      '衣': { visual: 'garment radical (衣)', hook: 'clothes/wearing' },
-      '衤': { visual: 'garment radical (衤)', hook: 'fabric/clothing' },
       '金': { visual: 'metal/gold radical (金)', hook: 'metal/coins/value' },
       '雨': { visual: 'rain radical (雨)', hook: 'weather/sky/electricity' },
       '火': { visual: 'fire radical (火)', hook: 'heat/fire/energy' },
@@ -1160,23 +1094,18 @@
     ]);
 
     const PINYIN_TO_BPMF = {
-      'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ',
-      'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
-      'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ',
-      'yi': 'ㄧ', 'ya': 'ㄧㄚ', 'ye': 'ㄧㄝ', 'yao': 'ㄧㄠ', 'you': 'ㄧㄡ',
-      'yan': 'ㄧㄢ', 'yin': 'ㄧㄣ', 'yang': 'ㄧㄤ', 'ying': 'ㄧㄥ', 'yong': 'ㄩㄥ',
-      'wu': 'ㄨ', 'wa': 'ㄨㄚ', 'wo': 'ㄨㄛ', 'wai': 'ㄨㄞ', 'wei': 'ㄨㄟ',
-      'wan': 'ㄨㄢ', 'wen': 'ㄨㄣ', 'wang': 'ㄨㄤ', 'weng': 'ㄨㄥ',
-      'yu': 'ㄩ', 'yue': 'ㄩㄝ', 'yuan': 'ㄩㄢ', 'yun': 'ㄩㄣ',
-      'nv': 'ㄋㄩ', 'nve': 'ㄋㄩㄝ', 'lv': 'ㄌㄩ', 'lve': 'ㄌㄩㄝ',
+      'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'er': 'ㄦ', 'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
+      'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ', 'yi': 'ㄧ', 'ya': 'ㄧㄚ', 'ye': 'ㄧㄝ', 'yao': 'ㄧㄠ', 'you': 'ㄧㄡ',
+      'yan': 'ㄧㄢ', 'yin': 'ㄧㄣ', 'yang': 'ㄧㄤ', 'ying': 'ㄧㄥ', 'yong': 'ㄩㄥ', 'wu': 'ㄨ', 'wa': 'ㄨㄚ', 'wo': 'ㄨㄛ', 'wai': 'ㄨㄞ', 'wei': 'ㄨㄟ',
+      'wan': 'ㄨㄢ', 'wen': 'ㄨㄣ', 'wang': 'ㄨㄤ', 'weng': 'ㄨㄥ', 'yu': 'ㄩ', 'yue': 'ㄩㄝ', 'yuan': 'ㄩㄢ', 'yun': 'ㄩㄣ',
       'ba': 'ㄅㄚ', 'bo': 'ㄅㄛ', 'bai': 'ㄅㄞ', 'bei': 'ㄅㄟ', 'bao': 'ㄅㄠ', 'ban': 'ㄅㄢ', 'ben': 'ㄅㄣ', 'bang': 'ㄅㄤ', 'beng': 'ㄅㄥ', 'bi': 'ㄅㄧ', 'bie': 'ㄅㄧㄝ', 'biao': 'ㄅㄧㄠ', 'bian': 'ㄅㄧㄢ', 'bin': 'ㄅㄧㄣ', 'bing': 'ㄅㄧㄥ', 'bu': 'ㄅㄨ',
       'pa': 'ㄆㄚ', 'po': 'ㄆㄛ', 'pai': 'ㄆㄞ', 'pei': 'ㄆㄟ', 'pao': 'ㄆㄠ', 'pou': 'ㄆㄡ', 'pan': 'ㄆㄢ', 'pen': 'ㄆㄣ', 'pang': 'ㄆㄤ', 'peng': 'ㄆㄥ', 'pi': 'ㄆㄧ', 'pie': 'ㄆㄧㄝ', 'piao': 'ㄆㄧㄠ', 'pian': 'ㄆㄧㄢ', 'pin': 'ㄆㄧㄣ', 'ping': 'ㄆㄧㄥ', 'pu': 'ㄆㄨ',
       'ma': 'ㄇㄚ', 'mo': 'ㄇㄛ', 'me': 'ㄇㄜ', 'mai': 'ㄇㄞ', 'mei': 'ㄇㄟ', 'mao': 'ㄇㄠ', 'mou': 'ㄇㄡ', 'man': 'ㄇㄢ', 'men': 'ㄇㄣ', 'mang': 'ㄇㄤ', 'meng': 'ㄇㄥ', 'mi': 'ㄇㄧ', 'mie': 'ㄇㄧㄝ', 'miao': 'ㄇㄧㄠ', 'miu': 'ㄇㄧㄡ', 'mian': 'ㄇㄧㄢ', 'min': 'ㄇㄧㄣ', 'ming': 'ㄇㄧㄥ', 'mu': 'ㄇㄨ',
       'fa': 'ㄈㄚ', 'fo': 'ㄈㄛ', 'fei': 'ㄈㄟ', 'fou': 'ㄈㄡ', 'fan': 'ㄈㄢ', 'fen': 'ㄈㄣ', 'fang': 'ㄈㄤ', 'feng': 'ㄈㄥ', 'fu': 'ㄈㄨ',
       'da': 'ㄉㄚ', 'de': 'ㄉㄜ', 'dai': 'ㄉㄞ', 'dei': 'ㄉㄟ', 'dao': 'ㄉㄠ', 'dou': 'ㄉㄡ', 'dan': 'ㄉㄢ', 'den': 'ㄉㄣ', 'dang': 'ㄉㄤ', 'deng': 'ㄉㄥ', 'di': 'ㄉㄧ', 'die': 'ㄉㄧㄝ', 'diao': 'ㄉㄧㄠ', 'diu': 'ㄉㄧㄡ', 'dian': 'ㄉㄧㄢ', 'ding': 'ㄉㄧㄥ', 'du': 'ㄉㄨ', 'duo': 'ㄉㄨㄛ', 'dui': 'ㄉㄨㄟ', 'duan': 'ㄉㄨㄢ', 'dun': 'ㄉㄨㄣ', 'dong': 'ㄉㄨㄥ',
       'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄊㄨㄢ', 'tun': 'ㄊㄨㄣ', 'tong': 'ㄊㄨㄥ',
-      'na': 'ㄋㄚ', 'ne': 'ㄋㄜ', 'nai': 'ㄋㄞ', 'nei': 'ㄋㄟ', 'nao': 'ㄋㄠ', 'nou': 'ㄋㄡ', 'nan': 'ㄋㄢ', 'nen': 'ㄋㄣ', 'nang': 'ㄋㄤ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nie': 'ㄋㄧㄝ', 'niao': 'ㄋㄧㄠ', 'niu': 'ㄋㄧㄡ', 'nian': 'ㄋㄧㄢ', 'nin': 'ㄋㄧㄣ', 'niang': 'ㄋㄧㄤ', 'ning': 'ㄋㄧㄥ', 'nu': 'ㄋㄨ', 'nuo': 'ㄋㄨㄛ', 'nuan': 'ㄋㄨㄢ', 'nong': 'ㄋㄨㄥ', 'nü': 'ㄋㄩ', 'nüe': 'ㄋㄩㄝ',
-      'la': 'ㄌㄚ', 'le': 'ㄌㄜ', 'lai': 'ㄌㄞ', 'lei': 'ㄌㄟ', 'lao': 'ㄌㄠ', 'lou': 'ㄌㄡ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lie': 'ㄌㄧㄝ', 'liao': 'ㄌㄧㄠ', 'liu': 'ㄌㄧㄡ', 'lian': 'ㄌㄧㄢ', 'lin': 'ㄌㄧㄣ', 'liang': 'ㄌㄧㄤ', 'ling': 'ㄌㄧㄥ', 'lu': 'ㄌㄨ', 'luo': 'ㄌㄨㄛ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'long': 'ㄌㄨㄥ', 'lü': 'ㄌㄩ', 'lüe': 'ㄌㄩㄝ',
+      'na': 'ㄋㄚ', 'ne': 'ㄋㄜ', 'nai': 'ㄋㄞ', 'nei': 'ㄋㄟ', 'nao': 'ㄋㄠ', 'nou': 'ㄋㄡ', 'nan': 'ㄋㄢ', 'nen': 'ㄋㄣ', 'nang': 'ㄋㄤ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nie': 'ㄋㄧㄝ', 'niao': 'ㄋㄧㄠ', 'niu': 'ㄋㄧㄡ', 'nian': 'ㄋㄧㄢ', 'nin': 'ㄋㄧㄣ', 'niang': 'ㄋㄧㄤ', 'ning': 'ㄋㄧㄥ', 'nu': 'ㄋㄨ', 'nuo': 'ㄋㄨㄛ', 'nuan': 'ㄋㄨㄢ', 'nong': 'ㄋㄨㄥ',
+      'la': 'ㄌㄚ', 'le': 'ㄌㄜ', 'lai': 'ㄌㄞ', 'lei': 'ㄌㄟ', 'lao': 'ㄌㄠ', 'lou': 'ㄌㄡ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lie': 'ㄌㄧㄝ', 'liao': 'ㄌㄧㄠ', 'liu': 'ㄌㄧㄡ', 'lian': 'ㄌㄧㄢ', 'lin': 'ㄌㄧㄣ', 'liang': 'ㄌㄧㄤ', 'ling': 'ㄌㄧㄥ', 'lu': 'ㄌㄨ', 'luo': 'ㄌㄨㄛ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'long': 'ㄌㄨㄥ',
       'ga': 'ㄍㄚ', 'ge': 'ㄍㄜ', 'gai': 'ㄍㄞ', 'gei': 'ㄍㄟ', 'gao': 'ㄍㄠ', 'gou': 'ㄍㄡ', 'gan': 'ㄍㄢ', 'gen': 'ㄍㄣ', 'gang': 'ㄍㄤ', 'geng': 'ㄍㄥ', 'gu': 'ㄍㄨ', 'gua': 'ㄍㄨㄚ', 'guo': 'ㄍㄨㄛ', 'guai': 'ㄍㄨㄞ', 'gui': 'ㄍㄨㄟ', 'guan': 'ㄍㄨㄢ', 'gun': 'ㄍㄨㄣ', 'guang': 'ㄍㄨㄤ', 'gong': 'ㄍㄨㄥ',
       'ka': 'ㄎㄚ', 'ke': 'ㄎㄜ', 'kai': 'ㄎㄞ', 'kei': 'ㄎㄟ', 'kao': 'ㄎㄠ', 'kou': 'ㄎㄡ', 'kan': 'ㄎㄢ', 'ken': 'ㄎㄣ', 'kang': 'ㄎㄤ', 'keng': 'ㄎㄥ', 'ku': 'ㄎㄨ', 'kua': 'ㄎㄨㄚ', 'kuo': 'ㄎㄨㄛ', 'kuai': 'ㄎㄨㄞ', 'kui': 'ㄎㄨㄟ', 'kuan': 'ㄎㄨㄢ', 'kun': 'ㄎㄨㄣ', 'kuang': 'ㄎㄨㄤ', 'kong': 'ㄎㄨㄥ',
       'ha': 'ㄏㄚ', 'he': 'ㄏㄜ', 'hai': 'ㄏㄞ', 'hei': 'ㄏㄟ', 'hao': 'ㄏㄠ', 'hou': 'ㄏㄡ', 'han': 'ㄏㄢ', 'hen': 'ㄏㄣ', 'hang': 'ㄏㄤ', 'heng': 'ㄏㄥ', 'hu': 'ㄏㄨ', 'hua': 'ㄏㄨㄚ', 'huo': 'ㄏㄨㄛ', 'huai': 'ㄏㄨㄞ', 'hui': 'ㄏㄨㄟ', 'huan': 'ㄏㄨㄢ', 'hun': 'ㄏㄨㄣ', 'huang': 'ㄏㄨㄤ', 'hong': 'ㄏㄨㄥ',
@@ -1210,30 +1139,20 @@
         const tones = [];
         for (let i = 0; i < word.length; i++) {
           const ch = word[i];
-          if (TONE_CHAR_MAP[ch]) {
-            plain += TONE_CHAR_MAP[ch][0];
-            tones.push({ pos: plain.length - 1, mark: TONE_CHAR_MAP[ch][1] });
-          } else {
-            plain += ch;
-          }
+          if (TONE_CHAR_MAP[ch]) { plain += TONE_CHAR_MAP[ch][0]; tones.push({ pos: plain.length - 1, mark: TONE_CHAR_MAP[ch][1] }); }
+          else plain += ch;
         }
         const out = [];
         let i = 0;
         while (i < plain.length) {
           if (/[.,?!。，？！、]/.test(plain[i])) { out.push(plain[i]); i++; continue; }
-          const slice = plain.slice(i);
-          const match = PINYIN_KEYS_DESC.find(k => slice.startsWith(k));
+          const match = PINYIN_KEYS_DESC.find(k => plain.slice(i).startsWith(k));
           if (!match) { out.push(plain[i]); i++; continue; }
           const end = i + match.length;
           const toneHit = tones.find(t => t.pos >= i && t.pos < end);
           let mark = toneHit ? toneHit.mark : '˙';
-          if (plain[end] && /^[1-5]$/.test(plain[end])) {
-            const n = plain[end];
-            mark = n === '1' ? '' : n === '2' ? 'ˊ' : n === '3' ? 'ˇ' : n === '4' ? 'ˋ' : '˙';
-            i = end + 1;
-          } else {
-            i = end;
-          }
+          if (plain[end] && /^[1-5]$/.test(plain[end])) { const n = plain[end]; mark = n === '1' ? '' : n === '2' ? 'ˊ' : n === '3' ? 'ˇ' : n === '4' ? 'ˋ' : '˙'; i = end + 1; }
+          else i = end;
           const bpmf = PINYIN_TO_BPMF[match];
           out.push(mark === '˙' ? `˙${bpmf}` : `${bpmf}${mark}`);
         }
@@ -1250,17 +1169,8 @@
     let selectedChunks = [];
     let poolChunks = [];
 
-    function rebuildVocabSegmentCache() {
-      sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length);
-    }
-
-    function loadAttemptLog() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(ATTEMPT_LOG_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
-    }
-
+    function rebuildVocabSegmentCache() { sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length); }
+    function loadAttemptLog() { try { const p = JSON.parse(localStorage.getItem(ATTEMPT_LOG_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch { return []; } }
     function appendAttemptLog(entry) {
       try {
         const log = loadAttemptLog();
@@ -1270,729 +1180,326 @@
       } catch (e) { console.error(e); }
       updateCountsUI();
     }
-
     function downloadTextFile(filename, content, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
-
     function buildGeminiFreeFocusReport() {
       const log = loadAttemptLog();
-      const freeWordRows = log.filter(r => r.kind === 'word' && r.mode === 'free');
+      const freeRows = log.filter(r => r.kind === 'word' && r.mode === 'free');
       const byWord = new Map();
-      freeWordRows.forEach(r => {
-        const key = `${r.zh}__${r.routeId}`;
-        if (!byWord.has(key)) byWord.set(key, { zh: r.zh, py: r.py, en: r.en, routeId: r.routeId, total: 0, misses: 0, samples: [] });
-        const item = byWord.get(key);
-        item.total++;
-        if (!r.correct) {
-          item.misses++;
-          if (r.userVal && item.samples.length < 3) item.samples.push(r.userVal);
-        }
+      freeRows.forEach(r => {
+        const k = `${r.zh}__${r.routeId}`;
+        if (!byWord.has(k)) byWord.set(k, { zh: r.zh, py: r.py, en: r.en, routeId: r.routeId, total: 0, misses: 0, samples: [] });
+        const item = byWord.get(k); item.total++;
+        if (!r.correct) { item.misses++; if (r.userVal && item.samples.length < 3) item.samples.push(r.userVal); }
       });
       const ranked = [...byWord.values()].filter(x => x.misses > 0).sort((a, b) => (b.misses - a.misses) || (b.total - a.total));
-      const lines = [
-        '# Mandarin Free-Recall Focus Export (Taiwan Traditional)',
-        `Generated: ${new Date().toISOString().slice(0, 10)}`,
-        `Total Free Attempts: ${freeWordRows.length} | Misses: ${freeWordRows.filter(r => !r.correct).length}`,
-        '',
-        '## Repeated Free-Recall Misses',
-        '| Traditional | Pinyin | English | Route | Misses / Attempts | Sample Wrong Answers |',
-        '| --- | --- | --- | --- | --- | --- |'
-      ];
-      ranked.slice(0, 150).forEach(item => {
-        lines.push(`| ${item.zh} | ${item.py} | ${item.en} | ${item.routeId} | ${item.misses}/${item.total} | ${item.samples.join(' / ').replace(/\|/g, '/') || '—'} |`);
-      });
-      if (!ranked.length) lines.push('| — | — | No Free-recall misses logged yet | — | 0/0 | — |');
+      const lines = ['# Mandarin Free-Recall Focus Export (Taiwan Traditional)', `Generated: ${new Date().toISOString().slice(0,10)}`, '', '| Traditional | Pinyin | English | Route | Misses | Samples |', '| --- | --- | --- | --- | --- | --- |'];
+      ranked.slice(0, 150).forEach(x => lines.push(`| ${x.zh} | ${x.py} | ${x.en} | ${x.routeId} | ${x.misses}/${x.total} | ${x.samples.join(' / ').replace(/\|/g,'/') || '—'} |`));
       return lines.join('\n');
     }
 
-    function clampLevel(val) {
-      if (typeof val !== 'number' || Number.isNaN(val)) return 0;
-      return Math.max(0, Math.min(3, Math.round(val)));
-    }
-
-    function createEmptyMatrix() {
-      const m = {};
-      ROUTES.forEach(rt => { m[rt.id] = { level: 0, intervalIdx: 0, nextReview: 0, modes: { mc: 0, free: 0, tone: 0, sentence: 0 } }; });
-      return m;
-    }
-
-    function normalizeImportedWord(rawWord) {
-      if (!rawWord || typeof rawWord !== 'object') return null;
-      const zh = String(rawWord.zh || rawWord.traditional || rawWord.hanzi || rawWord.word || '').trim();
-      const py = String(rawWord.py || rawWord.pinyin || '').trim();
-      const en = String(rawWord.en || rawWord.english || rawWord.meaning || '').trim();
-      const theme = String(rawWord.theme || rawWord.category || 'General').trim() || 'General';
+    function clampLevel(v) { return (typeof v !== 'number' || Number.isNaN(v)) ? 0 : Math.max(0, Math.min(3, Math.round(v))); }
+    function createEmptyMatrix() { const m = {}; ROUTES.forEach(rt => { m[rt.id] = { level: 0, intervalIdx: 0, nextReview: 0, modes: { mc: 0, free: 0, tone: 0, sentence: 0 } }; }); return m; }
+    function normalizeImportedWord(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const zh = String(raw.zh || raw.traditional || raw.hanzi || raw.word || '').trim();
+      const py = String(raw.py || raw.pinyin || '').trim();
+      const en = String(raw.en || raw.english || raw.meaning || '').trim();
+      const theme = String(raw.theme || raw.category || 'General').trim() || 'General';
       if (!zh || !py || !en) return null;
-      return ensureWordTracking({
-        id: rawWord.id || (Date.now() + Math.random()),
-        zh, py, en, theme,
-        etymology: Array.isArray(rawWord.etymology) ? rawWord.etymology : null,
-        example: rawWord.example && rawWord.example.zh ? rawWord.example : null,
-        attempts: typeof rawWord.attempts === 'number' ? rawWord.attempts : 0,
-        matrix: rawWord.matrix
-      });
+      return ensureWordTracking({ id: raw.id || (Date.now() + Math.random()), zh, py, en, theme, etymology: Array.isArray(raw.etymology) ? raw.etymology : null, example: raw.example && raw.example.zh ? raw.example : null, attempts: typeof raw.attempts === 'number' ? raw.attempts : 0, matrix: raw.matrix });
     }
-
     function ensureWordTracking(word) {
-      if (!word.matrix || typeof word.matrix !== 'object') {
-        word.matrix = createEmptyMatrix();
-      } else {
-        ROUTES.forEach(rt => {
-          if (!word.matrix[rt.id]) word.matrix[rt.id] = { level: 0, intervalIdx: 0, nextReview: 0, modes: { mc: 0, free: 0, tone: 0, sentence: 0 } };
-          if (!word.matrix[rt.id].modes) word.matrix[rt.id].modes = { mc: 0, free: 0, tone: 0, sentence: 0 };
-          MODES_META.forEach(m => { word.matrix[rt.id].modes[m.id] = clampLevel(word.matrix[rt.id].modes[m.id]); });
-          word.matrix[rt.id].level = clampLevel(word.matrix[rt.id].level);
-        });
-      }
+      if (!word.matrix || typeof word.matrix !== 'object') word.matrix = createEmptyMatrix();
+      else ROUTES.forEach(rt => {
+        if (!word.matrix[rt.id]) word.matrix[rt.id] = { level: 0, intervalIdx: 0, nextReview: 0, modes: { mc: 0, free: 0, tone: 0, sentence: 0 } };
+        if (!word.matrix[rt.id].modes) word.matrix[rt.id].modes = { mc: 0, free: 0, tone: 0, sentence: 0 };
+        MODES_META.forEach(m => { word.matrix[rt.id].modes[m.id] = clampLevel(word.matrix[rt.id].modes[m.id]); });
+      });
       if (typeof word.attempts !== 'number') word.attempts = countCorrectEngagements(word) > 0 ? 1 : 0;
       return word;
     }
+    function getBoxLevel(w, rId, mId) { return clampLevel(w.matrix?.[rId]?.modes?.[mId]); }
+    function countCompletedBoxes(w) { let d = 0; ROUTES.forEach(rt => { const m = w.matrix?.[rt.id]?.modes; if (!m) return; ['mc','free','tone','sentence'].forEach(k => { if (m[k] >= 3) d++; }); }); return d; }
+    function countCorrectEngagements(w) { let t = 0; ROUTES.forEach(rt => { const m = w.matrix?.[rt.id]?.modes; if (!m) return; t += clampLevel(m.mc)+clampLevel(m.free)+clampLevel(m.tone)+clampLevel(m.sentence); }); return t; }
+    function isWordTouched(w) { return (w.attempts || 0) > 0 || countCorrectEngagements(w) > 0; }
+    function hasGoldStar(w) { return countCompletedBoxes(w) >= TOTAL_BOXES; }
+    function getMaxMatchLevel(w) { return Math.max(0, ...ROUTES.map(rt => getBoxLevel(w, rt.id, 'mc'))); }
+    function getTotalMatchPoints(w) { return ROUTES.reduce((s, rt) => s + getBoxLevel(w, rt.id, 'mc'), 0); }
+    function getMaxFreeLevel(w) { return Math.max(0, ...ROUTES.map(rt => getBoxLevel(w, rt.id, 'free'))); }
 
-    function getBoxLevel(word, routeId, modeId) { return clampLevel(word.matrix?.[routeId]?.modes?.[modeId]); }
-    function countCompletedBoxes(word) {
-      let done = 0;
-      ROUTES.forEach(rt => {
-        const modes = word.matrix?.[rt.id]?.modes;
-        if (!modes) return;
-        if (modes.mc >= 3) done++;
-        if (modes.free >= 3) done++;
-        if (modes.tone >= 3) done++;
-        if (modes.sentence >= 3) done++;
-      });
-      return done;
-    }
-    function countCorrectEngagements(word) {
-      let total = 0;
-      ROUTES.forEach(rt => {
-        const modes = word.matrix?.[rt.id]?.modes;
-        if (!modes) return;
-        total += clampLevel(modes.mc) + clampLevel(modes.free) + clampLevel(modes.tone) + clampLevel(modes.sentence);
-      });
-      return total;
-    }
-    function isWordTouched(word) { return (word.attempts || 0) > 0 || countCorrectEngagements(word) > 0; }
-    function hasGoldStar(word) { return countCompletedBoxes(word) >= TOTAL_BOXES; }
-    function getMaxMatchLevel(word) { return Math.max(0, ...ROUTES.map(rt => getBoxLevel(word, rt.id, 'mc'))); }
-    function getTotalMatchPoints(word) { return ROUTES.reduce((s, rt) => s + getBoxLevel(word, rt.id, 'mc'), 0); }
-    function getMaxFreeLevel(word) { return Math.max(0, ...ROUTES.map(rt => getBoxLevel(word, rt.id, 'free'))); }
+    function isToneUnlockedForWord(w, rc = 'mixed') { return rc !== 'mixed' ? (getBoxLevel(w, rc, 'mc') >= TONE_UNLOCK_LEVEL || getBoxLevel(w, rc, 'tone') > 0) : (getMaxMatchLevel(w) >= TONE_UNLOCK_LEVEL || getMaxFreeLevel(w) > 0); }
+    function isWordFreeReady(w, rc = 'mixed') { return rc !== 'mixed' ? (getBoxLevel(w, rc, 'mc') >= FREE_UNLOCK_LEVEL || getBoxLevel(w, rc, 'free') > 0) : (getMaxMatchLevel(w) >= FREE_UNLOCK_LEVEL || getMaxFreeLevel(w) > 0); }
+    function isModeUnlockedForWord(w, mode, rc = 'mixed') { return mode === 'mc' ? true : mode === 'tone' ? isToneUnlockedForWord(w, rc) : mode === 'free' ? isWordFreeReady(w, rc) : true; }
 
-    function isToneUnlockedForWord(word, routeChoice = 'mixed') {
-      if (routeChoice && routeChoice !== 'mixed') return getBoxLevel(word, routeChoice, 'mc') >= TONE_UNLOCK_LEVEL || getBoxLevel(word, routeChoice, 'tone') > 0;
-      return getMaxMatchLevel(word) >= TONE_UNLOCK_LEVEL || getMaxFreeLevel(word) > 0;
-    }
-
-    function isWordFreeReady(word, routeChoice = 'mixed') {
-      if (routeChoice && routeChoice !== 'mixed') return getBoxLevel(word, routeChoice, 'mc') >= FREE_UNLOCK_LEVEL || getBoxLevel(word, routeChoice, 'free') > 0;
-      return getMaxMatchLevel(word) >= FREE_UNLOCK_LEVEL || getMaxFreeLevel(word) > 0;
-    }
-
-    function isModeUnlockedForWord(word, mode, routeChoice = 'mixed') {
-      if (mode === 'mc') return true;
-      if (mode === 'tone') return isToneUnlockedForWord(word, routeChoice);
-      if (mode === 'free') return isWordFreeReady(word, routeChoice);
-      return true;
-    }
-
-    function getActiveFreeBatch(pool, routeChoice = 'mixed') {
-      const ready = pool.filter(w => isWordFreeReady(w, routeChoice));
+    function getActiveFreeBatch(pool, rc = 'mixed') {
+      const ready = pool.filter(w => isWordFreeReady(w, rc));
       if (!ready.length) return [];
-      const inTraining = ready.filter(w => routeChoice !== 'mixed' ? getBoxLevel(w, routeChoice, 'free') < 2 : getMaxFreeLevel(w) < 2);
-      const candidates = inTraining.length ? inTraining : ready;
-      return [...candidates].sort((a, b) => (getTotalMatchPoints(b) - getTotalMatchPoints(a)) || (state.words.indexOf(a) - state.words.indexOf(b))).slice(0, FREE_BATCH_CAP);
+      const inTraining = ready.filter(w => rc !== 'mixed' ? getBoxLevel(w, rc, 'free') < 2 : getMaxFreeLevel(w) < 2);
+      return [...(inTraining.length ? inTraining : ready)].sort((a, b) => (getTotalMatchPoints(b) - getTotalMatchPoints(a)) || (state.words.indexOf(a) - state.words.indexOf(b))).slice(0, FREE_BATCH_CAP);
     }
 
     function getFreeGatedSentenceWords() { return state.words.filter(w => getMaxFreeLevel(w) >= 1); }
     function getActiveSentenceWords() {
-      const freeWords = getFreeGatedSentenceWords();
-      if (freeWords.length >= 3) return freeWords.sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
-      return state.words.filter(isWordTouched).sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
+      const fw = getFreeGatedSentenceWords();
+      return (fw.length >= 3 ? fw : state.words.filter(isWordTouched)).sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
     }
-
     function getMasteryTierInfo() {
       const active = getActiveSentenceWords();
       const strongWords = active.filter(w => countCorrectEngagements(w) >= 3);
-      const knowledgeWords = active.filter(w => countCompletedBoxes(w) >= 1);
-      if (knowledgeWords.length >= 25 || strongWords.length >= 60) {
-        return { tier: 3, label: 'Tier 3 · Connected (8–14 chars)', lengthGuide: '8 to 14 characters each', active, strongWords };
-      }
-      if (strongWords.length >= 15 || active.length >= 50) {
-        return { tier: 2, label: 'Tier 2 · Everyday (6–10 chars)', lengthGuide: '6 to 10 characters each', active, strongWords };
-      }
-      return { tier: 1, label: 'Tier 1 · Core Phrases (4–7 chars)', lengthGuide: '4 to 7 characters each', active, strongWords };
+      const kw = active.filter(w => countCompletedBoxes(w) >= 1);
+      if (kw.length >= 25 || strongWords.length >= 60) return { label: 'Tier 3 · Connected (8–14 chars)', lengthGuide: '8 to 14 characters each', active, strongWords };
+      if (strongWords.length >= 15 || active.length >= 50) return { label: 'Tier 2 · Everyday (6–10 chars)', lengthGuide: '6 to 10 characters each', active, strongWords };
+      return { label: 'Tier 1 · Core Phrases (4–7 chars)', lengthGuide: '4 to 7 characters each', active, strongWords };
     }
-
-    function buildAllowedActiveChars() {
-      const allowed = new Set(BASE_GLUE_CHARS);
-      getActiveSentenceWords().forEach(w => [...w.zh].forEach(ch => allowed.add(ch)));
-      return allowed;
+    function buildAllowedActiveChars() { const a = new Set(BASE_GLUE_CHARS); getActiveSentenceWords().forEach(w => [...w.zh].forEach(c => a.add(c))); return a; }
+    function isSentenceUnlockedByMastery(s) {
+      const active = getActiveSentenceWords(); if (!active.length) return false;
+      const allowed = buildAllowedActiveChars();
+      const chars = [...String(s.zh || '')].filter(c => /[\u4e00-\u9fff]/.test(c));
+      return chars.length > 0 && chars.every(c => allowed.has(c));
     }
-
-    function isSentenceUnlockedByMastery(sentence) {
-      const activeWords = getActiveSentenceWords();
-      if (!activeWords.length) return false;
-      const allowedChars = buildAllowedActiveChars();
-      const chars = [...String(sentence.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
-      return chars.length > 0 && chars.every(ch => allowedChars.has(ch));
-    }
-
     function getSentencePoolForCurrentFilter() {
       if (document.getElementById('filterSelect').value === 'all') return state.sentences;
-      const freeWords = getFreeGatedSentenceWords();
-      if (freeWords.length > 0) {
-        const freeChars = new Set(BASE_GLUE_CHARS);
-        freeWords.forEach(w => [...w.zh].forEach(ch => freeChars.add(ch)));
-        const strictlyFree = state.sentences.filter(s => {
-          const chars = [...String(s.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
-          return chars.length > 0 && chars.every(ch => freeChars.has(ch));
-        });
-        if (strictlyFree.length > 0) return strictlyFree;
+      const fw = getFreeGatedSentenceWords();
+      if (fw.length) {
+        const fc = new Set(BASE_GLUE_CHARS); fw.forEach(w => [...w.zh].forEach(c => fc.add(c)));
+        const sf = state.sentences.filter(s => { const cs = [...String(s.zh || '')].filter(c => /[\u4e00-\u9fff]/.test(c)); return cs.length && cs.every(c => fc.has(c)); });
+        if (sf.length) return sf;
       }
       return state.sentences.filter(isSentenceUnlockedByMastery);
     }
-
-    function findExampleSentence(word) {
-      if (word.example && word.example.zh) return { ...word.example, source: 'cached' };
-      const repoMatch = state.sentences.find(s => s.zh && s.zh.includes(word.zh));
-      if (repoMatch) return { zh: repoMatch.zh, py: repoMatch.py, en: repoMatch.en, source: 'repository' };
-      return { zh: '', py: '', en: '', source: 'pending' };
+    function findExampleSentence(w) {
+      if (w.example && w.example.zh) return { ...w.example, source: 'cached' };
+      const rm = state.sentences.find(s => s.zh && s.zh.includes(w.zh));
+      return rm ? { zh: rm.zh, py: rm.py, en: rm.en, source: 'repository' } : { zh: '', py: '', en: '', source: 'pending' };
     }
 
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', Boolean(isDark));
-      const btn = document.getElementById('themeToggleBtn');
-      if (btn) btn.classList.toggle('on', Boolean(isDark));
+      const b = document.getElementById('themeToggleBtn'); if (b) b.classList.toggle('on', Boolean(isDark));
     }
-
     function initTheme() {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === '1' || saved === '0') applyTheme(saved === '1');
-      else applyTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const s = localStorage.getItem(THEME_KEY);
+      applyTheme(s === '1' || s === '0' ? s === '1' : Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
     }
-
     function syncModeTabs() {
-      document.querySelectorAll('.mode-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === (state.mode || 'free'));
-      });
+      const m = state.mode || 'free';
+      document.querySelectorAll('.mode-tab[data-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === m));
+      const sf = document.getElementById('sentenceFormatSelect');
+      if (sf) sf.style.display = m === 'sentence' ? 'inline-block' : 'none';
     }
-
-    window.setModeTab = function(mode) {
-      state.mode = mode;
-      syncModeTabs();
-      pickNextCard();
-    };
-
-    function setTopNextVisible(visible, targetClass = '') {
-      const btn = document.getElementById('topNextBtn');
-      if (!btn) return;
-      btn.className = 'top-next-btn';
-      if (visible) {
-        btn.classList.add('show');
-        if (targetClass) btn.classList.add(targetClass);
-      }
-    }
+    window.setModeTab = function(mode) { state.mode = mode; syncModeTabs(); pickNextCard(); };
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state.words = (Array.isArray(parsed.words) ? parsed.words : []).map(normalizeImportedWord).filter(Boolean);
-          state.sentences = Array.isArray(parsed.sentences) ? parsed.sentences : [];
-          state.apiKey = parsed.apiKey || '';
-          if (parsed.mode && MODES_META.some(m => m.id === parsed.mode)) state.mode = parsed.mode;
+          const p = JSON.parse(raw);
+          state.words = (Array.isArray(p.words) ? p.words : []).map(normalizeImportedWord).filter(Boolean);
+          state.sentences = Array.isArray(p.sentences) ? p.sentences : [];
+          state.apiKey = p.apiKey || '';
+          if (p.mode && MODES_META.some(m => m.id === p.mode)) state.mode = p.mode;
         }
       } catch (e) { console.error(e); }
       rebuildVocabSegmentCache();
       if (state.apiKey) document.getElementById('geminiKeyInput').value = state.apiKey;
       syncModeTabs();
     }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
-      updateCountsUI();
-      updateProgressBar();
-    }
-
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} updateCountsUI(); updateProgressBar(); }
     function updateCountsUI() {
-      const wc = document.getElementById('menuWordCount');
-      const sc = document.getElementById('menuSentenceCount');
-      const ac = document.getElementById('attemptLogCount');
-      const ak = document.getElementById('apiKeyStatus');
-      if (wc) wc.textContent = String(state.words.length);
-      if (sc) sc.textContent = String(state.sentences.length);
-      if (ac) ac.textContent = String(loadAttemptLog().length);
-      if (ak) ak.textContent = state.apiKey ? 'Saved ›' : '›';
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('menuWordCount', String(state.words.length));
+      set('menuSentenceCount', String(state.sentences.length));
+      set('attemptLogCount', String(loadAttemptLog().length));
+      set('apiKeyStatus', state.apiKey ? 'Saved ›' : '›');
     }
-
     function updateProgressBar() {
-      const viewPool = getFilteredWords();
-      const total = viewPool.length;
-      let touched = 0;
-      for (let i = 0; i < total; i++) if (isWordTouched(viewPool[i])) touched++;
-      const pct = total > 0 ? Math.round((touched / total) * 100) : 0;
+      const pool = getFilteredWords(); const total = pool.length;
+      let touched = 0; for (let i = 0; i < total; i++) if (isWordTouched(pool[i])) touched++;
       document.getElementById('progressLabel').textContent = `${touched} of ${total}`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
     }
 
     function getFilteredWords() {
-      const f = document.getElementById('filterSelect').value;
-      const mode = state.mode || 'free';
-      const routeChoice = document.getElementById('routeSelect').value;
-      const now = Date.now();
+      const f = document.getElementById('filterSelect').value, mode = state.mode || 'free', rc = document.getElementById('routeSelect').value, now = Date.now();
       if (f === 'all') return state.words;
-      let basePool;
-      if (f === 'free_batch') basePool = getActiveFreeBatch(state.words, routeChoice);
-      else if (f === 'weekly_free') basePool = state.words.filter(w => isWordFreeReady(w, routeChoice));
-      else if (f === 'graduated') basePool = state.words.filter(hasGoldStar);
-      else {
-        basePool = state.words.filter(w => {
-          if (!hasGoldStar(w)) return true;
-          return ROUTES.some(rt => {
-            const r = w.matrix?.[rt.id];
-            return r && r.nextReview && r.nextReview <= now;
-          });
-        });
-      }
-      if (f !== 'graduated' && mode !== 'mc') basePool = basePool.filter(w => isModeUnlockedForWord(w, mode, routeChoice));
-      return basePool;
+      let base = f === 'free_batch' ? getActiveFreeBatch(state.words, rc) : f === 'weekly_free' ? state.words.filter(w => isWordFreeReady(w, rc)) : f === 'graduated' ? state.words.filter(hasGoldStar) : state.words.filter(w => !hasGoldStar(w) || ROUTES.some(rt => { const r = w.matrix?.[rt.id]; return r && r.nextReview && r.nextReview <= now; }));
+      if (f !== 'graduated' && mode !== 'mc') base = base.filter(w => isModeUnlockedForWord(w, mode, rc));
+      return base;
     }
 
     function selectWordFromPool(pool, mode) {
-      const orderMode = document.getElementById('orderSelect').value;
-      const filterMode = document.getElementById('filterSelect').value;
-      const routeChoice = document.getElementById('routeSelect').value;
-      if (mode === 'free' && filterMode !== 'all' && filterMode !== 'weekly_free') {
-        const batch = getActiveFreeBatch(pool, routeChoice);
-        if (batch.length > 0) pool = batch;
-        else return null;
-      }
-      if (orderMode === 'random') return pool[Math.floor(Math.random() * pool.length)];
-      const scored = pool.map(w => {
-        const touched = isWordTouched(w);
-        const eng = countCorrectEngagements(w);
-        let p = (touched ? 1000 : 0) + eng;
-        if (orderMode === 'unseen') p = (touched ? 10000 : 0) + eng;
-        else if (orderMode === 'weakest') p = touched ? (eng === 0 ? -100 : eng * 10) : 500;
-        return { word: w, p, jitter: Math.random() };
-      });
-      scored.sort((a, b) => (a.p - b.p) || (a.jitter - b.jitter));
-      return scored[0].word;
+      const order = document.getElementById('orderSelect').value, fm = document.getElementById('filterSelect').value, rc = document.getElementById('routeSelect').value;
+      if (mode === 'free' && fm !== 'all' && fm !== 'weekly_free') { const b = getActiveFreeBatch(pool, rc); if (!b.length) return null; pool = b; }
+      if (order === 'random') return pool[Math.floor(Math.random() * pool.length)];
+      return [...pool].map(w => {
+        const t = isWordTouched(w), e = countCorrectEngagements(w);
+        const p = order === 'unseen' ? ((t ? 10000 : 0) + e) : order === 'weakest' ? (t ? (e === 0 ? -100 : e * 10) : 500) : ((t ? 1000 : 0) + e);
+        return { w, p, j: Math.random() };
+      }).sort((a, b) => (a.p - b.p) || (a.j - b.j))[0].w;
     }
 
     function pickNextCard() {
-      answered = false;
-      setTopNextVisible(false);
-      updateProgressBar();
-      const mode = state.mode || 'free';
-      const routeChoice = document.getElementById('routeSelect').value;
-
+      answered = false; syncModeTabs(); updateProgressBar();
+      const mode = state.mode || 'free', rc = document.getElementById('routeSelect').value;
       if (mode === 'sentence') {
-        const sentencePool = getSentencePoolForCurrentFilter();
-        if (!sentencePool.length) {
-          currentCard = { type: 'empty_sentences' };
-          renderCard();
-          return;
-        }
-        const s = sentencePool[Math.floor(Math.random() * sentencePool.length)];
-        const routeObj = routeChoice !== 'mixed' ? (ROUTES.find(r => r.id === routeChoice) || ROUTES[0]) : ROUTES[Math.floor(Math.random() * ROUTES.length)];
-        const fmtChoice = document.getElementById('sentenceFormatSelect').value;
-        const useBlocks = fmtChoice === 'blocks' ? true : fmtChoice === 'type' ? false : ((s.chunkStreak || 0) < 2 && routeObj.target === 'char');
-        currentCard = { type: 'sentence', sentence: s, route: routeObj, useBlocks };
-        if (useBlocks) {
-          selectedChunks = [];
-          poolChunks = shuffle(routeObj.target === 'char' ? segmentSentence(s.zh) : routeObj.target === 'py' ? segmentPinyin(s.py) : segmentEnglish(s.en));
-        }
-        renderCard();
-        return;
+        const pool = getSentencePoolForCurrentFilter();
+        if (!pool.length) { currentCard = { type: 'empty_sentences' }; renderCard(); return; }
+        const s = pool[Math.floor(Math.random() * pool.length)];
+        const rt = rc !== 'mixed' ? (ROUTES.find(r => r.id === rc) || ROUTES[0]) : ROUTES[Math.floor(Math.random() * ROUTES.length)];
+        const fmt = document.getElementById('sentenceFormatSelect').value;
+        const useBlocks = fmt === 'blocks' ? true : fmt === 'type' ? false : ((s.chunkStreak || 0) < 2 && rt.target === 'char');
+        currentCard = { type: 'sentence', sentence: s, route: rt, useBlocks };
+        if (useBlocks) { selectedChunks = []; poolChunks = shuffle(rt.target === 'char' ? segmentSentence(s.zh) : rt.target === 'py' ? segmentPinyin(s.py) : segmentEnglish(s.en)); }
+        renderCard(); return;
       }
-
-      const pool = getFilteredWords();
-      const filterMode = document.getElementById('filterSelect').value;
-      if (!pool.length) {
-        currentCard = { type: (filterMode !== 'all' && (mode === 'free' || mode === 'tone')) ? 'need_match_warmup' : 'empty_words', mode };
-        renderCard();
-        return;
-      }
-
+      const pool = getFilteredWords(), fm = document.getElementById('filterSelect').value;
+      if (!pool.length) { currentCard = { type: (fm !== 'all' && (mode === 'free' || mode === 'tone')) ? 'need_match_warmup' : 'empty_words', mode }; renderCard(); return; }
       const word = selectWordFromPool(pool, mode);
-      if (!word) {
-        currentCard = { type: 'need_match_warmup', mode };
-        renderCard();
-        return;
-      }
-
-      let routeObj;
-      if (mode === 'tone') routeObj = ROUTES.find(r => r.id === 'char_to_py');
-      else if (routeChoice !== 'mixed') routeObj = ROUTES.find(r => r.id === routeChoice) || ROUTES[0];
-      else {
-        const unmastered = ROUTES.filter(rt => MODES_META.some(m => getBoxLevel(word, rt.id, m.id) < 3));
-        const cands = unmastered.length ? unmastered : ROUTES;
-        routeObj = cands[Math.floor(Math.random() * cands.length)];
-      }
-
-      const options = mode === 'mc' ? buildMcOptions(word, routeObj) : mode === 'tone' ? buildToneOptions(word.py) : [];
-      currentCard = { type: 'word', mode, word, route: routeObj, options };
+      if (!word) { currentCard = { type: 'need_match_warmup', mode }; renderCard(); return; }
+      let rt = mode === 'tone' ? ROUTES.find(r => r.id === 'char_to_py') : rc !== 'mixed' ? (ROUTES.find(r => r.id === rc) || ROUTES[0]) : (() => { const u = ROUTES.filter(r => MODES_META.some(m => getBoxLevel(word, r.id, m.id) < 3)); const c = u.length ? u : ROUTES; return c[Math.floor(Math.random() * c.length)]; })();
+      const options = mode === 'mc' ? buildMcOptions(word, rt) : mode === 'tone' ? buildToneOptions(word.py) : [];
+      currentCard = { type: 'word', mode, word, route: rt, options };
       renderCard();
     }
 
-    function buildMcOptions(targetWord, routeObj) {
-      const others = shuffle(state.words.filter(w => w.id !== targetWord.id)).slice(0, 3);
-      return shuffle([targetWord, ...others]).map(w => ({
-        id: w.id,
-        label: routeObj.target === 'char' ? w.zh : routeObj.target === 'py' ? w.py : w.en
-      }));
+    function buildMcOptions(tw, rt) { return shuffle([tw, ...shuffle(state.words.filter(w => w.id !== tw.id)).slice(0, 3)]).map(w => ({ id: w.id, label: rt.target === 'char' ? w.zh : rt.target === 'py' ? w.py : w.en })); }
+    function buildToneOptions(cp) {
+      const tm = { 'a':['ā','á','ǎ','à','a'],'e':['ē','é','ě','è','e'],'i':['ī','í','ǐ','ì','i'],'o':['ō','ó','ǒ','ò','o'],'u':['ū','ú','ǔ','ù','u'],'ü':['ǖ','ǘ','ǚ','ǜ','ü'] };
+      const v = new Set([cp]), base = stripTones(cp);
+      for (let t = 0; t < 5 && v.size < 4; t++) { let m = base; for (const k of ['a','e','o','i','u','ü']) if (m.includes(k)) { m = m.replace(k, tm[k][t]); break; } if (m !== cp) v.add(m); }
+      while (v.size < 4 && state.words.length > 1) v.add(state.words[Math.floor(Math.random() * state.words.length)].py);
+      return shuffle([...v]).map(py => ({ id: py, label: py }));
     }
 
-    function buildToneOptions(correctPy) {
-      const toneMap = { 'a': ['ā','á','ǎ','à','a'], 'e': ['ē','é','ě','è','e'], 'i': ['ī','í','ǐ','ì','i'], 'o': ['ō','ó','ǒ','ò','o'], 'u': ['ū','ú','ǔ','ù','u'], 'ü': ['ǖ','ǘ','ǚ','ǜ','ü'] };
-      const variants = new Set([correctPy]);
-      const base = stripTones(correctPy);
-      for (let t = 0; t < 5 && variants.size < 4; t++) {
-        let m = base;
-        for (const v of ['a','e','o','i','u','ü']) { if (m.includes(v)) { m = m.replace(v, toneMap[v][t]); break; } }
-        if (m !== correctPy) variants.add(m);
+    function renderTargetStrip(rt) {
+      const cls = rt.target === 'char' ? 'target-char' : rt.target === 'py' ? 'target-py' : 'target-en';
+      const lbl = rt.target === 'char' ? 'Target: Characters' : rt.target === 'py' ? 'Target: Pinyin' : 'Target: English';
+      return `<div class="target-strip ${cls}"><span>${lbl}</span><span class="target-route-inline">${rt.label}</span></div>`;
+    }
+
+    function renderExampleHtml(w) {
+      const ex = findExampleSentence(w);
+      if (ex.source === 'pending') return `<div class="example-block" id="exampleBox-${w.id}"><span style="font-size:13.5px;color:var(--muted);">${state.apiKey ? 'Loading example sentence…' : 'Add your API key in Menu for example sentences.'}</span></div>`;
+      return `<div class="example-block" id="exampleBox-${w.id}"><div class="example-zh">${escapeHtml(ex.zh)}</div><div class="example-py">${escapeHtml(ex.py)}</div><div class="example-en">${escapeHtml(ex.en)}</div></div>`;
+    }
+
+    function renderEtymologyHtml(w) {
+      const chars = [...String(w.zh || '')].filter(c => /[\u4e00-\u9fff]/.test(c));
+      if (Array.isArray(w.etymology) && w.etymology.length) {
+        return w.etymology.map(it => `<div class="etym-entry"><div class="etym-title">${escapeHtml(it.char || '')} · <span class="etym-type">${escapeHtml(it.type || 'Component')}</span></div><ul class="etym-list"><li><strong>Components:</strong> ${escapeHtml(it.meaning || '')}${it.sound ? ` + ${escapeHtml(it.sound)}` : ''}</li>${it.origin ? `<li><strong>Origin &amp; Evolution:</strong> ${escapeHtml(it.origin)}</li>` : ''}</ul></div>`).join('');
       }
-      while (variants.size < 4 && state.words.length > 1) variants.add(state.words[Math.floor(Math.random() * state.words.length)].py);
-      return shuffle([...variants]).map(py => ({ id: py, label: py }));
-    }
-
-    function renderTargetStrip(route) {
-      const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
-      const label = route.target === 'char' ? 'Target: Characters' : route.target === 'py' ? 'Target: Pinyin' : 'Target: English';
-      return `<div class="target-strip ${cls}"><span>${label}</span><span class="target-route-inline">${route.label}</span></div>`;
-    }
-
-    function renderExampleHtml(word) {
-      const ex = findExampleSentence(word);
-      if (ex.source === 'pending') {
-        const hasKey = Boolean(state.apiKey && state.apiKey.trim());
-        return `<div class="example-block" id="exampleBox-${word.id}"><span style="font-size:13.5px;color:var(--muted);">${hasKey ? 'Loading example sentence…' : 'Add your API key in Menu for example sentences.'}</span></div>`;
-      }
-      return `
-        <div class="example-block" id="exampleBox-${word.id}">
-          <div class="example-zh">${escapeHtml(ex.zh)}</div>
-          <div class="example-py">${escapeHtml(ex.py)}</div>
-          <div class="example-en">${escapeHtml(ex.en)}</div>
-        </div>
-      `;
-    }
-
-    function renderEtymologyHtml(word) {
-      const chars = [...String(word.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
-      if (Array.isArray(word.etymology) && word.etymology.length > 0) {
-        return word.etymology.map(item => `
-          <div class="etym-entry">
-            <div class="etym-title">${escapeHtml(item.char || '')} · <span class="etym-type">${escapeHtml(item.type || 'Component')}</span></div>
-            <ul class="etym-list">
-              <li><strong>Components:</strong> ${escapeHtml(item.meaning || '')}${item.sound ? ` + ${escapeHtml(item.sound)}` : ''}</li>
-              ${item.origin ? `<li><strong>Origin &amp; Evolution:</strong> ${escapeHtml(item.origin)}</li>` : ''}
-            </ul>
-          </div>
-        `).join('');
-      }
-      const rows = chars.map(ch => {
-        if (CHAR_BREAKDOWNS[ch]) {
-          const info = CHAR_BREAKDOWNS[ch];
-          return `
-            <div class="etym-entry">
-              <div class="etym-title">${escapeHtml(ch)} · <span class="etym-type">${escapeHtml(info.type)}</span></div>
-              <ul class="etym-list">
-                <li><strong>Components:</strong> ${escapeHtml(info.meaning)} + ${escapeHtml(info.sound)}</li>
-                <li><strong>Origin &amp; Evolution:</strong> ${escapeHtml(info.origin)}</li>
-              </ul>
-            </div>
-          `;
-        }
-        if (RADICAL_HOOKS[ch]) {
-          const r = RADICAL_HOOKS[ch];
-          return `
-            <div class="etym-entry">
-              <div class="etym-title">${escapeHtml(ch)} · <span class="etym-type">Radical Component</span></div>
-              <ul class="etym-list">
-                <li><strong>Components:</strong> ${escapeHtml(r.visual)} → ${escapeHtml(r.hook)}</li>
-              </ul>
-            </div>
-          `;
-        }
+      const rows = chars.map(c => {
+        if (CHAR_BREAKDOWNS[c]) { const i = CHAR_BREAKDOWNS[c]; return `<div class="etym-entry"><div class="etym-title">${escapeHtml(c)} · <span class="etym-type">${escapeHtml(i.type)}</span></div><ul class="etym-list"><li><strong>Components:</strong> ${escapeHtml(i.meaning)} + ${escapeHtml(i.sound)}</li><li><strong>Origin &amp; Evolution:</strong> ${escapeHtml(i.origin)}</li></ul></div>`; }
+        if (RADICAL_HOOKS[c]) { const r = RADICAL_HOOKS[c]; return `<div class="etym-entry"><div class="etym-title">${escapeHtml(c)} · <span class="etym-type">Radical Component</span></div><ul class="etym-list"><li><strong>Components:</strong> ${escapeHtml(r.visual)} → ${escapeHtml(r.hook)}</li></ul></div>`; }
         return null;
       }).filter(Boolean);
-      const hasKey = Boolean(state.apiKey && state.apiKey.trim());
-      const note = hasKey
-        ? `<div id="etymFetchStatus-${word.id}" style="font-size:12.5px;color:var(--py-accent);">Loading detailed etymology…</div>`
-        : `<div style="font-size:12.5px;color:var(--muted);">Add your Gemini API key in Menu to fetch full historical etymologies for every character.</div>`;
-      return (rows.length ? rows.join('') : `<div style="font-size:13.5px;color:var(--ink);"><strong>${escapeHtml(word.zh)}</strong> (${escapeHtml(word.py)}) — ${escapeHtml(word.en)}.</div>`) + note;
+      const tail = state.apiKey ? `<div id="etymFetchStatus-${w.id}" style="font-size:12.5px;color:var(--py-accent);">Loading detailed etymology…</div>` : `<div style="font-size:12.5px;color:var(--muted);">Add your Gemini API key in Menu for full etymologies.</div>`;
+      return (rows.length ? rows.join('') : `<div style="font-size:13.5px;"><strong>${escapeHtml(w.zh)}</strong> (${escapeHtml(w.py)}) — ${escapeHtml(w.en)}.</div>`) + tail;
     }
 
-    async function requestWordExample(wordId) {
-      const word = state.words.find(w => String(w.id) === String(wordId));
-      if (!word || !state.apiKey || !state.apiKey.trim() || exampleInFlight.has(word.id)) return false;
-      exampleInFlight.add(word.id);
+    async function requestWordExample(wId) {
+      const w = state.words.find(x => String(x.id) === String(wId));
+      if (!w || !state.apiKey || exampleInFlight.has(w.id)) return false;
+      exampleInFlight.add(w.id);
       try {
-        const prompt = `Write 1 real, natural Taiwan Mandarin example sentence using the Traditional Chinese word "${word.zh}" (${word.py}, meaning: "${word.en}"). Traditional Chinese (繁體字) only. Return JSON with "zh", "py" (Pinyin with tone marks), and "en".`;
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { zh: { type: 'STRING' }, py: { type: 'STRING' }, en: { type: 'STRING' } }, required: ['zh', 'py', 'en'] } }
-          })
+          body: JSON.stringify({ contents: [{ parts: [{ text: `Write 1 real Taiwan Mandarin example sentence using "${w.zh}" (${w.py}, "${w.en}"). Traditional Chinese only. Return JSON {zh, py, en}.` }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { zh: { type: 'STRING' }, py: { type: 'STRING' }, en: { type: 'STRING' } }, required: ['zh','py','en'] } } })
         });
-        const data = await res.json();
-        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-        if (parsed.zh && parsed.py && parsed.en) {
-          word.example = { zh: parsed.zh.trim(), py: parsed.py.trim(), en: parsed.en.trim() };
-          saveState();
-          const liveBox = document.getElementById(`exampleBox-${word.id}`);
-          if (liveBox) liveBox.outerHTML = renderExampleHtml(word);
-          return true;
-        }
-      } catch (err) { console.error(err); }
-      finally { exampleInFlight.delete(word.id); }
+        const p = JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (p.zh && p.py && p.en) { w.example = { zh: p.zh.trim(), py: p.py.trim(), en: p.en.trim() }; saveState(); const el = document.getElementById(`exampleBox-${w.id}`); if (el) el.outerHTML = renderExampleHtml(w); return true; }
+      } catch (e) {} finally { exampleInFlight.delete(w.id); }
       return false;
     }
 
-    async function fetchAndCacheWordEtymology(word, rerenderSlot = true) {
-      if (!word || !state.apiKey || !state.apiKey.trim()) return false;
-      if (Array.isArray(word.etymology) && word.etymology.length > 0) return true;
-      if (etymInFlight.has(word.id)) return false;
-      etymInFlight.add(word.id);
+    async function fetchAndCacheWordEtymology(w, rerender = true) {
+      if (!w || !state.apiKey || etymInFlight.has(w.id)) return false;
+      if (Array.isArray(w.etymology) && w.etymology.length) return true;
+      etymInFlight.add(w.id);
       try {
-        const prompt = `Provide a rich, scholarly character-by-character etymology of the Traditional Chinese word "${word.zh}" (${word.py}, meaning: "${word.en}"). For each character return: "char", "type" (e.g. Phono-semantic compound, Ideographic compound, Pictograph), "meaning" (semantic radical & role), "sound" (phonetic component & sound shift), and "origin" (2 concise sentences covering historical origin, evolution, and any cultural/usage note). Return a JSON array in character order.`;
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: 'ARRAY',
-                items: { type: 'OBJECT', properties: { char: { type: 'STRING' }, type: { type: 'STRING' }, meaning: { type: 'STRING' }, sound: { type: 'STRING' }, origin: { type: 'STRING' } }, required: ['char', 'type', 'meaning', 'sound', 'origin'] }
-              }
-            }
-          })
+          body: JSON.stringify({ contents: [{ parts: [{ text: `Provide a rich character-by-character etymology of "${w.zh}" (${w.py}, "${w.en}"). Return JSON array of {char, type, meaning, sound, origin}.` }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'ARRAY', items: { type: 'OBJECT', properties: { char: { type: 'STRING' }, type: { type: 'STRING' }, meaning: { type: 'STRING' }, sound: { type: 'STRING' }, origin: { type: 'STRING' } }, required: ['char','type','meaning','sound','origin'] } } } })
         });
-        const data = await res.json();
-        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          word.etymology = parsed;
-          saveState();
-          if (rerenderSlot && currentCard?.word?.id === word.id) {
-            const box = document.getElementById('activeEtymologyContainer');
-            if (box) box.innerHTML = renderEtymologyHtml(word);
-          }
-          return true;
-        }
-      } catch (err) {
-        const statusEl = document.getElementById(`etymFetchStatus-${word.id}`);
-        if (statusEl) { statusEl.style.color = 'var(--bad)'; statusEl.textContent = `Etymology unavailable: ${err.message}`; }
-      } finally { etymInFlight.delete(word.id); }
+        const p = JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+        if (Array.isArray(p) && p.length) { w.etymology = p; saveState(); if (rerender && currentCard?.word?.id === w.id) { const el = document.getElementById('activeEtymologyContainer'); if (el) el.innerHTML = renderEtymologyHtml(w); } return true; }
+      } catch (e) {} finally { etymInFlight.delete(w.id); }
       return false;
     }
 
     function renderCard() {
       const stage = document.getElementById('mainStage');
-
-      if (!currentCard || currentCard.type === 'empty_words') {
-        stage.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div>
-            <div style="font-size:14.5px;color:var(--muted);max-width:290px;">${state.words.length ? 'Every card in this filter is complete.' : 'Open the menu to import your Traditional Mandarin vocabulary list.'}</div>
-            <button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (currentCard.type === 'need_match_warmup') {
-        const label = currentCard.mode === 'tone' ? 'Tone' : 'Free';
-        stage.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:20px;font-weight:700;">Warm up in Match first</div>
-            <div style="font-size:14.5px;color:var(--muted);max-width:290px;">Get ${currentCard.mode === 'tone' ? '1' : '2'} right in Match to unlock ${label}, or switch Filter to All (Ungated).</div>
-            <button class="primary-btn" style="max-width:220px;" onclick="setModeTab('mc')">Go to Match</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (currentCard.type === 'empty_sentences') {
-        stage.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:20px;font-weight:700;">No sentences unlocked</div>
-            <div style="font-size:14.5px;color:var(--muted);max-width:290px;">Practice a few words in Free first, or add sentences in the menu.</div>
-            <button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('sentences');">Open Sentences</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (currentCard.type === 'sentence') {
-        renderSentenceCard(stage);
-        return;
-      }
+      if (!currentCard || currentCard.type === 'empty_words') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button></div>`; return; }
+      if (currentCard.type === 'need_match_warmup') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Warm up in Match first</div><div style="font-size:14.5px;color:var(--muted);">Get ${currentCard.mode === 'tone' ? '1' : '2'} right in Match, or switch Filter to All (Ungated).</div><button class="primary-btn" style="max-width:220px;" onclick="setModeTab('mc')">Go to Match</button></div>`; return; }
+      if (currentCard.type === 'empty_sentences') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">No sentences unlocked</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('sentences');">Open Sentences</button></div>`; return; }
+      if (currentCard.type === 'sentence') { renderSentenceCard(stage); return; }
 
       const { word, route, mode, options } = currentCard;
-      const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
-      const promptVal = route.promptType === 'char' ? word.zh : route.promptType === 'py' ? word.py : word.en;
-      const placeholder = route.target === 'char' ? 'Type Traditional 漢字' : route.target === 'py' ? 'Type pinyin here' : 'Type English meaning';
+      const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
+      const prompt = route.promptType === 'char' ? word.zh : route.promptType === 'py' ? word.py : word.en;
+      const ph = route.target === 'char' ? 'Type Traditional 漢字' : route.target === 'py' ? 'Type pinyin here' : 'Type English meaning';
 
       let inputHtml = '';
       if (!answered) {
-        if (mode === 'mc' || mode === 'tone') {
-          inputHtml = `
-            <div class="options-grid">
-              ${options.map(opt => `<button class="opt-btn" onclick="submitChoice('${escapeAttr(String(opt.id))}')">${escapeHtml(opt.label)}</button>`).join('')}
-            </div>
-            <button class="text-link-btn" onclick="revealUnknown()">Reveal</button>
-          `;
-        } else {
-          inputHtml = `
-            <input id="freeAnswerInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}" />
-            <button class="primary-btn ${targetClass}" onclick="submitFreeAnswer()">Check</button>
-            <button class="text-link-btn" onclick="revealUnknown()">Reveal</button>
-          `;
-        }
+        if (mode === 'mc' || mode === 'tone') inputHtml = `<div class="options-grid">${options.map(o => `<button class="opt-btn" onclick="submitChoice('${escapeAttr(String(o.id))}')">${escapeHtml(o.label)}</button>`).join('')}</div><button class="text-link-btn" onclick="revealUnknown()">Reveal</button>`;
+        else inputHtml = `<input id="freeAnswerInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" /><button class="primary-btn ${cls}" onclick="submitFreeAnswer()">Check</button><button class="text-link-btn" onclick="revealUnknown()">Reveal</button>`;
       }
 
-      stage.innerHTML = `
-        <div class="${targetClass}">
-          ${renderTargetStrip(route)}
-          <div class="study-surface" id="cardPromptArea">
-            <h1 class="exhibit-prompt ${route.promptType === 'en' ? 'serif' : ''} ${promptVal.length > 14 ? 'medium' : ''}">${escapeHtml(promptVal)}</h1>
-            ${inputHtml}
-          </div>
-          <div id="feedbackSlot"></div>
-        </div>
-      `;
-
-      const inp = document.getElementById('freeAnswerInput');
-      if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitFreeAnswer(); });
+      stage.innerHTML = `<div class="${cls}">${renderTargetStrip(route)}<div class="study-surface" id="cardPromptArea"><h1 class="exhibit-prompt ${route.promptType === 'en' ? 'serif' : ''} ${prompt.length > 14 ? 'medium' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div><div id="feedbackSlot"></div></div>`;
+      const inp = document.getElementById('freeAnswerInput'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitFreeAnswer(); });
     }
 
     function renderSentenceCard(stage) {
       const { sentence, route, useBlocks } = currentCard;
-      const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
-      const promptText = route.promptType === 'char' ? sentence.zh : route.promptType === 'py' ? sentence.py : sentence.en;
-      const chipClass = route.target === 'py' ? 'chunk-chip py-chip' : 'chunk-chip';
+      const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
+      const prompt = route.promptType === 'char' ? sentence.zh : route.promptType === 'py' ? sentence.py : sentence.en;
+      const chipCls = route.target === 'py' ? 'chunk-chip py-chip' : 'chunk-chip';
 
       let inputHtml = '';
       if (!answered) {
-        if (useBlocks) {
-          inputHtml = `
-            <div class="chunk-tray">
-              ${selectedChunks.length ? selectedChunks.map((c, idx) => `<button class="${chipClass}" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('') : '<span style="font-size:13.5px;color:var(--muted);">Tap blocks in order</span>'}
-            </div>
-            <div class="chunk-pool">
-              ${poolChunks.map((c, idx) => `<button class="${chipClass}" onclick="pickChunk(${idx})">${escapeHtml(c)}</button>`).join('')}
-            </div>
-            <button class="primary-btn ${targetClass}" onclick="submitSentenceChunks()">Check</button>
-            <button class="text-link-btn" onclick="revealSentence()">Reveal</button>
-          `;
-        } else {
-          const ph = route.target === 'char' ? 'Type Traditional sentence' : route.target === 'py' ? 'Type pinyin here' : 'Type English translation';
-          inputHtml = `
-            <input id="sentenceFreeInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" />
-            <button class="primary-btn ${targetClass}" onclick="submitSentenceFree()">Check</button>
-            <button class="text-link-btn" onclick="revealSentence()">Reveal</button>
-          `;
-        }
+        if (useBlocks) inputHtml = `<div class="chunk-tray">${selectedChunks.length ? selectedChunks.map((c,i)=>`<button class="${chipCls}" onclick="removeChunk(${i})">${escapeHtml(c)}</button>`).join('') : '<span style="font-size:13.5px;color:var(--muted);">Tap blocks in order</span>'}</div><div class="chunk-pool">${poolChunks.map((c,i)=>`<button class="${chipCls}" onclick="pickChunk(${i})">${escapeHtml(c)}</button>`).join('')}</div><button class="primary-btn ${cls}" onclick="submitSentenceChunks()">Check</button><button class="text-link-btn" onclick="revealSentence()">Reveal</button>`;
+        else inputHtml = `<input id="sentenceFreeInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type answer" /><button class="primary-btn ${cls}" onclick="submitSentenceFree()">Check</button><button class="text-link-btn" onclick="revealSentence()">Reveal</button>`;
       }
-
-      stage.innerHTML = `
-        <div class="${targetClass}">
-          ${renderTargetStrip(route)}
-          <div class="study-surface" id="cardPromptArea">
-            <h1 class="exhibit-prompt medium ${route.promptType === 'en' ? 'serif' : ''}">${escapeHtml(promptText)}</h1>
-            ${inputHtml}
-          </div>
-          <div id="feedbackSlot"></div>
-        </div>
-      `;
-
-      const inp = document.getElementById('sentenceFreeInput');
-      if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitSentenceFree(); });
+      stage.innerHTML = `<div class="${cls}">${renderTargetStrip(route)}<div class="study-surface" id="cardPromptArea"><h1 class="exhibit-prompt medium ${route.promptType === 'en' ? 'serif' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div><div id="feedbackSlot"></div></div>`;
+      const inp = document.getElementById('sentenceFreeInput'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitSentenceFree(); });
     }
 
-    document.getElementById('mainStage').addEventListener('focusin', e => {
-      if (!e.target.matches('.answer-input')) return;
-      setTimeout(() => { e.target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 120);
-    });
+    document.getElementById('mainStage').addEventListener('focusin', e => { if (e.target.matches('.answer-input')) setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120); });
+    window.pickChunk = i => { poolChunks.splice(i, 1); selectedChunks.push(poolChunks[i] ?? ''); renderCard(); };
+    window.removeChunk = i => { selectedChunks.splice(i, 1); renderCard(); };
 
-    window.pickChunk = function(idx) { const [item] = poolChunks.splice(idx, 1); selectedChunks.push(item); renderCard(); };
-    window.removeChunk = function(idx) { const [item] = selectedChunks.splice(idx, 1); poolChunks.push(item); renderCard(); };
-
-    window.submitChoice = function(chosenId) {
-      if (answered) return;
-      const { word, mode, options } = currentCard;
-      const picked = options.find(o => String(o.id) === String(chosenId));
-      const isCorrect = mode === 'tone' ? normalizePy(chosenId) === normalizePy(word.py) : String(chosenId) === String(word.id);
-      gradeWord(isCorrect, picked ? picked.label : String(chosenId));
-    };
-
-    window.submitFreeAnswer = function() {
-      if (answered) return;
-      const inp = document.getElementById('freeAnswerInput');
-      const userVal = (inp ? inp.value : '').trim();
-      if (!userVal) return;
-      if (inp) inp.blur();
-      const { word, route } = currentCard;
-      const isCorrect = route.target === 'char' ? cleanZh(userVal) === cleanZh(word.zh) : route.target === 'py' ? normalizePy(userVal) === normalizePy(word.py) : checkEnglishMatch(userVal, word.en);
-      gradeWord(isCorrect, userVal);
-    };
-
-    window.revealUnknown = function() {
-      if (answered) return;
-      const inp = document.getElementById('freeAnswerInput');
-      if (inp) inp.blur();
-      gradeWord(false, '(Revealed)');
-    };
+    window.submitChoice = id => { if (answered) return; const { word, mode, options } = currentCard; const p = options.find(o => String(o.id) === String(id)); gradeWord(mode === 'tone' ? normalizePy(id) === normalizePy(word.py) : String(id) === String(word.id), p ? p.label : String(id)); };
+    window.submitFreeAnswer = () => { if (answered) return; const inp = document.getElementById('freeAnswerInput'); const v = (inp?.value || '').trim(); if (!v) return; inp?.blur(); const { word, route } = currentCard; gradeWord(route.target === 'char' ? cleanZh(v) === cleanZh(word.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(word.py) : checkEnglishMatch(v, word.en), v); };
+    window.revealUnknown = () => { if (answered) return; document.getElementById('freeAnswerInput')?.blur(); gradeWord(false, '(Revealed)'); };
 
     function gradeWord(isCorrect, userVal) {
       answered = true;
       const { word, route, mode } = currentCard;
-      ensureWordTracking(word);
-      word.attempts = (word.attempts || 0) + 1;
+      ensureWordTracking(word); word.attempts = (word.attempts || 0) + 1;
+      const rEntry = word.matrix[route.id], prev = getBoxLevel(word, route.id, mode);
+      if (isCorrect) { const n = Math.min(3, prev + 1); rEntry.modes[mode] = n; rEntry.level = n; if (n === 3) { rEntry.intervalIdx = Math.min((rEntry.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1); rEntry.nextReview = Date.now() + INTERVAL_DAYS[rEntry.intervalIdx] * DAY_MS; } }
+      else { rEntry.modes[mode] = 0; rEntry.level = 0; rEntry.intervalIdx = 0; rEntry.nextReview = 0; if (mode === 'free' && rEntry.modes.mc >= FREE_UNLOCK_LEVEL) rEntry.modes.mc = 1; }
 
-      const rEntry = word.matrix[route.id];
-      const prevBoxLvl = getBoxLevel(word, route.id, mode);
-      if (isCorrect) {
-        const nextLvl = Math.min(3, prevBoxLvl + 1);
-        rEntry.modes[mode] = nextLvl;
-        rEntry.level = nextLvl;
-        if (nextLvl === 3) {
-          rEntry.intervalIdx = Math.min((rEntry.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1);
-          rEntry.nextReview = Date.now() + INTERVAL_DAYS[rEntry.intervalIdx] * DAY_MS;
-        }
-      } else {
-        rEntry.modes[mode] = 0;
-        rEntry.level = 0;
-        rEntry.intervalIdx = 0;
-        rEntry.nextReview = 0;
-        if (mode === 'free' && rEntry.modes.mc >= FREE_UNLOCK_LEVEL) rEntry.modes.mc = 1;
-      }
-
-      appendAttemptLog({ kind: 'word', zh: word.zh, py: word.py, en: word.en, mode, routeId: route.id, target: route.target, correct: Boolean(isCorrect), userVal: String(userVal || ''), prevBoxLvl, nextBoxLvl: rEntry.modes[mode] });
+      appendAttemptLog({ kind: 'word', zh: word.zh, py: word.py, en: word.en, mode, routeId: route.id, target: route.target, correct: Boolean(isCorrect), userVal: String(userVal || ''), prevBoxLvl: prev, nextBoxLvl: rEntry.modes[mode] });
       saveState();
 
-      const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
-      setTopNextVisible(true, targetClass);
-
-      const promptArea = document.getElementById('cardPromptArea');
-      if (promptArea) promptArea.style.display = 'none';
-
+      const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
+      const pa = document.getElementById('cardPromptArea'); if (pa) pa.style.display = 'none';
       const bpmf = pinyinToZhuyin(word.py);
-      const slot = document.getElementById('feedbackSlot');
-      slot.innerHTML = `
+      document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
-          <div class="result-line">
-            <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
-            ${userVal ? `<span class="result-sub">You wrote: ${escapeHtml(userVal)}</span>` : ''}
+          <div class="result-bar">
+            <div class="result-line">
+              <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
+              ${userVal ? `<span class="result-sub">You wrote: ${escapeHtml(userVal)}</span>` : ''}
+            </div>
+            <button class="inline-next-btn ${cls}" onclick="pickNextCard()">Next →</button>
           </div>
           <div class="reveal-hero">
             <div class="reveal-zh">${escapeHtml(word.zh)}</div>
@@ -2009,65 +1516,34 @@
           </div>
         </div>
       `;
-
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (!word.example || !word.example.zh) requestWordExample(word.id);
       if (!Array.isArray(word.etymology) || !word.etymology.length) fetchAndCacheWordEtymology(word, true);
     }
 
-    window.submitSentenceChunks = function() {
-      if (answered) return;
-      const { sentence, route } = currentCard;
-      const joined = selectedChunks.join(' ');
-      const ok = route.target === 'char' ? cleanZh(selectedChunks.join('')) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(joined) === normalizePy(sentence.py) : cleanEnglishSentence(joined) === cleanEnglishSentence(sentence.en);
-      gradeSentence(ok, joined || '(Empty)');
-    };
-
-    window.submitSentenceFree = function() {
-      if (answered) return;
-      const inp = document.getElementById('sentenceFreeInput');
-      const val = (inp ? inp.value : '').trim();
-      if (!val) return;
-      if (inp) inp.blur();
-      const { sentence, route } = currentCard;
-      const ok = route.target === 'char' ? cleanZh(val) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(val) === normalizePy(sentence.py) : checkEnglishMatch(val, sentence.en);
-      gradeSentence(ok, val);
-    };
-
-    window.revealSentence = function() {
-      if (answered) return;
-      const inp = document.getElementById('sentenceFreeInput');
-      if (inp) inp.blur();
-      gradeSentence(false, '(Revealed)');
-    };
+    window.submitSentenceChunks = () => { if (answered) return; const { sentence, route } = currentCard; const j = selectedChunks.join(' '); gradeSentence(route.target === 'char' ? cleanZh(selectedChunks.join('')) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(j) === normalizePy(sentence.py) : cleanEnglishSentence(j) === cleanEnglishSentence(sentence.en), j || '(Empty)'); };
+    window.submitSentenceFree = () => { if (answered) return; const inp = document.getElementById('sentenceFreeInput'); const v = (inp?.value || '').trim(); if (!v) return; inp?.blur(); const { sentence, route } = currentCard; gradeSentence(route.target === 'char' ? cleanZh(v) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(sentence.py) : checkEnglishMatch(v, sentence.en), v); };
+    window.revealSentence = () => { if (answered) return; document.getElementById('sentenceFreeInput')?.blur(); gradeSentence(false, '(Revealed)'); };
 
     function gradeSentence(isCorrect, userVal) {
       answered = true;
       const { sentence, route } = currentCard;
       sentence.chunkStreak = isCorrect ? (sentence.chunkStreak || 0) + 1 : 0;
-      state.words.forEach(w => {
-        if (w.zh && sentence.zh.includes(w.zh)) {
-          ensureWordTracking(w);
-          const prev = getBoxLevel(w, route.id, 'sentence');
-          w.matrix[route.id].modes.sentence = isCorrect ? Math.min(3, prev + 1) : 0;
-        }
-      });
-
+      state.words.forEach(w => { if (w.zh && sentence.zh.includes(w.zh)) { ensureWordTracking(w); w.matrix[route.id].modes.sentence = isCorrect ? Math.min(3, getBoxLevel(w, route.id, 'sentence') + 1) : 0; } });
       appendAttemptLog({ kind: 'sentence', zh: sentence.zh, py: sentence.py, en: sentence.en, mode: 'sentence', routeId: route.id, target: route.target, correct: Boolean(isCorrect), userVal: String(userVal || ''), chunkStreak: sentence.chunkStreak });
       saveState();
 
-      const targetClass = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
-      setTopNextVisible(true, targetClass);
-
-      const promptArea = document.getElementById('cardPromptArea');
-      if (promptArea) promptArea.style.display = 'none';
-
+      const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
+      const pa = document.getElementById('cardPromptArea'); if (pa) pa.style.display = 'none';
       const bpmf = pinyinToZhuyin(sentence.py);
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
-          <div class="result-line">
-            <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
-            ${userVal ? `<span class="result-sub">You wrote: ${escapeHtml(userVal)}</span>` : ''}
+          <div class="result-bar">
+            <div class="result-line">
+              <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
+              ${userVal ? `<span class="result-sub">You wrote: ${escapeHtml(userVal)}</span>` : ''}
+            </div>
+            <button class="inline-next-btn ${cls}" onclick="pickNextCard()">Next →</button>
           </div>
           <div class="reveal-hero">
             <div class="reveal-zh sentence">${escapeHtml(sentence.zh)}</div>
@@ -2080,393 +1556,92 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    /* Drawer Navigation */
     window.showMenuSub = function(name) {
       document.getElementById('menuHome').style.display = name ? 'none' : 'flex';
-      ['words', 'sentences', 'import', 'data', 'backup', 'api'].forEach(id => {
-        const el = document.getElementById(`sub-${id}`);
-        if (el) el.style.display = id === name ? 'flex' : 'none';
-      });
-      const titles = { words: 'Words', sentences: 'Sentences', import: 'Import Words', data: 'AI Export', backup: 'Backup & Restore', api: 'API Key' };
+      ['words','sentences','import','data','backup','api'].forEach(id => { const el = document.getElementById(`sub-${id}`); if (el) el.style.display = id === name ? 'flex' : 'none'; });
+      const titles = { words:'Words', sentences:'Sentences', import:'Import Words', data:'AI Export', backup:'Backup & Restore', api:'API Key' };
       document.getElementById('drawerTitle').textContent = name ? titles[name] : 'Menu';
       if (name === 'words') renderSavedWords();
-      if (name === 'sentences') {
-        const info = getMasteryTierInfo();
-        document.getElementById('masteryTierBanner').textContent = `Active pool: ${info.active.length} words · ${info.label}`;
-      }
+      if (name === 'sentences') document.getElementById('masteryTierBanner').textContent = `Active pool: ${getMasteryTierInfo().active.length} words · ${getMasteryTierInfo().label}`;
     };
-
-    window.openDrawer = function() {
-      updateCountsUI();
-      showMenuSub(null);
-      document.getElementById('drawerBackdrop').classList.add('open');
-    };
-
+    window.openDrawer = function() { updateCountsUI(); showMenuSub(null); document.getElementById('drawerBackdrop').classList.add('open'); };
     document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
-    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
-      document.getElementById('drawerBackdrop').classList.remove('open');
-      pickNextCard();
-    });
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => { document.getElementById('drawerBackdrop').classList.remove('open'); pickNextCard(); });
+    document.getElementById('themeToggleBtn').addEventListener('click', () => { const n = !document.body.classList.contains('dark'); localStorage.setItem(THEME_KEY, n ? '1' : '0'); applyTheme(n); });
+    document.getElementById('geminiKeyInput').addEventListener('change', e => { state.apiKey = e.target.value.trim(); saveState(); });
 
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      const next = !document.body.classList.contains('dark');
-      localStorage.setItem(THEME_KEY, next ? '1' : '0');
-      applyTheme(next);
-    });
-
-    document.getElementById('geminiKeyInput').addEventListener('change', e => {
-      state.apiKey = e.target.value.trim();
-      saveState();
-    });
-
-    document.getElementById('batchExampleBtn').addEventListener('click', async () => {
-      const msg = document.getElementById('exampleBatchMsg');
-      if (!state.apiKey) { msg.style.color = 'var(--bad)'; msg.textContent = 'Add API key in Menu first.'; return; }
-      const missing = state.words.filter(w => !w.example || !w.example.zh).slice(0, 20);
-      let done = 0;
-      for (const w of missing) { if (await requestWordExample(w.id)) done++; msg.textContent = `Cached ${done}/${missing.length} examples…`; }
-      msg.style.color = 'var(--ok)'; msg.textContent = `Done: ${done} examples cached.`;
-    });
-
-    document.getElementById('batchEtymBtn').addEventListener('click', async () => {
-      const msg = document.getElementById('etymBatchMsg');
-      if (!state.apiKey) { msg.style.color = 'var(--bad)'; msg.textContent = 'Add API key in Menu first.'; return; }
-      const missing = state.words.filter(w => !Array.isArray(w.etymology) || !w.etymology.length).slice(0, 20);
-      let done = 0;
-      for (const w of missing) { if (await fetchAndCacheWordEtymology(w, false)) done++; msg.textContent = `Cached ${done}/${missing.length} etymologies…`; }
-      msg.style.color = 'var(--ok)'; msg.textContent = `Done: ${done} etymologies cached.`;
-    });
-
-    document.getElementById('importWordsBtn').addEventListener('click', () => {
-      const lines = document.getElementById('bulkWordInput').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let added = 0;
-      lines.forEach(line => {
-        if (!/[\u4e00-\u9fff]/.test(line)) return;
-        let zh = '', py = '', en = '', theme = 'General';
-        if (line.includes('|')) { const p = line.split('|').map(x => x.trim()); zh = p[0]; py = p[1]; en = p[2]; theme = p[3] || 'General'; }
-        else { const c1 = line.indexOf(','), c2 = c1 !== -1 ? line.indexOf(',', c1 + 1) : -1; if (c1 !== -1 && c2 !== -1) { zh = line.slice(0, c1).trim(); py = line.slice(c1 + 1, c2).trim(); en = line.slice(c2 + 1).trim(); } }
-        if (zh && py && en && !state.words.some(w => w.zh === zh && w.py === py)) {
-          state.words.push(ensureWordTracking({ id: Date.now() + Math.random(), zh, py, en, theme, attempts: 0, matrix: createEmptyMatrix() }));
-          added++;
-        }
-      });
-      rebuildVocabSegmentCache();
-      document.getElementById('bulkWordInput').value = '';
-      document.getElementById('importMsg').textContent = `Added ${added} words.`;
-      saveState();
-    });
-
-    document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      if (state.words.length && confirm('Reset all progress back to 0?')) {
-        state.words.forEach(w => { w.attempts = 0; w.matrix = createEmptyMatrix(); });
-        state.sentences.forEach(s => { s.chunkStreak = 0; });
-        saveState();
-        document.getElementById('importMsg').textContent = 'Progress reset.';
-      }
-    });
-
-    document.getElementById('clearAllWordsBtn').addEventListener('click', () => {
-      if (state.words.length && confirm(`Delete all ${state.words.length} words?`)) {
-        state.words = [];
-        rebuildVocabSegmentCache();
-        saveState();
-        document.getElementById('importMsg').textContent = 'Cleared.';
-      }
-    });
-
-    document.getElementById('importSentencesBtn').addEventListener('click', () => {
-      const lines = document.getElementById('bulkSentenceInput').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let added = 0;
-      lines.forEach(line => {
-        const p = line.split('|').map(x => x.trim());
-        if (p.length >= 3 && !state.sentences.some(s => cleanZh(s.zh) === cleanZh(p[0]))) {
-          state.sentences.push({ id: Date.now() + Math.random(), zh: p[0], py: p[1], en: p[2], chunkStreak: 0 });
-          added++;
-        }
-      });
-      document.getElementById('bulkSentenceInput').value = '';
-      document.getElementById('sentenceMsg').textContent = `Added ${added} sentences.`;
-      saveState();
-    });
-
-    document.getElementById('clearSentencesBtn').addEventListener('click', () => {
-      if (state.sentences.length && confirm('Clear all sentences?')) { state.sentences = []; saveState(); document.getElementById('sentenceMsg').textContent = 'Cleared.'; }
-    });
-
-    document.getElementById('genLocalSentencesBtn').addEventListener('click', () => {
-      const active = getActiveSentenceWords();
-      const byZh = new Map(active.map(w => [w.zh, w]));
-      const templates = [['我','喜歡','喝','茶'], ['我','喜歡','喝','咖啡'], ['今天','很','好'], ['我','不','懂']];
-      let added = 0;
-      templates.forEach(tokens => {
-        if (tokens.every(t => byZh.has(t))) {
-          const zh = tokens.join('') + '。';
-          if (!state.sentences.some(s => cleanZh(s.zh) === cleanZh(zh))) {
-            state.sentences.push({ id: Date.now() + Math.random(), zh, py: tokens.map(t => byZh.get(t).py).join(' '), en: tokens.map(t => byZh.get(t).en.split(';')[0]).join(' '), chunkStreak: 0 });
-            added++;
-          }
-        }
-      });
-      saveState();
-      document.getElementById('sentenceMsg').textContent = `Added ${added} starter sentences.`;
-    });
-
-    document.getElementById('genAiSentencesBtn').addEventListener('click', async () => {
-      const msg = document.getElementById('sentenceMsg');
-      if (!state.apiKey) { msg.textContent = 'Add your Gemini API key in Menu first.'; return; }
-      const info = getMasteryTierInfo();
-      if (info.active.length < 3) { msg.textContent = 'Practice at least 3 words first.'; return; }
-      const allowedChars = buildAllowedActiveChars();
-      const allowedList = [...allowedChars].filter(ch => /[\u4e00-\u9fff]/.test(ch)).join('');
-      msg.textContent = 'Generating 10 sentences…';
-      try {
-        const prompt = `Create 10 distinct Taiwan Mandarin sentences (${info.lengthGuide}) in Traditional Chinese using ONLY characters from [${allowedList}]. Return JSON array of {zh, py, en}.`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
-        });
-        const data = await res.json();
-        const items = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
-        let kept = 0;
-        (Array.isArray(items) ? items : []).forEach(item => {
-          if (item.zh && item.py && item.en && !state.sentences.some(s => cleanZh(s.zh) === cleanZh(item.zh))) {
-            state.sentences.push({ id: Date.now() + Math.random(), zh: item.zh.trim(), py: item.py.trim(), en: item.en.trim(), chunkStreak: 0 });
-            kept++;
-          }
-        });
-        saveState();
-        msg.textContent = `Added ${kept} sentences.`;
-      } catch (e) { msg.textContent = `Error: ${e.message}`; }
-    });
-
-    document.getElementById('exportGeminiReportBtn').addEventListener('click', () => {
-      downloadTextFile(`gemini-free-focus-${new Date().toISOString().slice(0,10)}.md`, buildGeminiFreeFocusReport(), 'text/markdown;charset=utf-8;');
-      document.getElementById('dataMsg').textContent = 'Exported Markdown report for Gemini.';
-    });
-
-    document.getElementById('exportFreeMissesCsvBtn').addEventListener('click', () => {
-      const misses = loadAttemptLog().filter(r => r.kind === 'word' && r.mode === 'free' && !r.correct);
-      const rows = [['ts', 'zh', 'py', 'en', 'routeId', 'userVal'], ...misses.map(r => [r.ts, r.zh, r.py, r.en, r.routeId, r.userVal || ''])];
-      downloadTextFile(`free-misses-${new Date().toISOString().slice(0,10)}.csv`, rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv;charset=utf-8;');
-      document.getElementById('dataMsg').textContent = `Exported ${misses.length} Free misses.`;
-    });
-
-    document.getElementById('exportAttemptLogJsonBtn').addEventListener('click', () => {
-      const log = loadAttemptLog();
-      downloadTextFile(`chinese-attempt-log-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(log, null, 2), 'application/json');
-      document.getElementById('dataMsg').textContent = `Exported ${log.length} attempts.`;
-    });
-
-    document.getElementById('clearAttemptLogBtn').addEventListener('click', () => {
-      if (confirm('Clear attempt log?')) { localStorage.removeItem(ATTEMPT_LOG_KEY); updateCountsUI(); document.getElementById('dataMsg').textContent = 'Log cleared.'; }
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      downloadTextFile(`chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(state, null, 2), 'application/json');
-      document.getElementById('backupMsg').textContent = `Exported ${state.words.length} words.`;
-    });
-
-    document.getElementById('copyWordsTextBtn').addEventListener('click', async () => {
-      const text = state.words.map(w => `${w.zh} | ${w.py} | ${w.en} | ${w.theme || 'General'}`).join('\n');
-      try { await navigator.clipboard.writeText(text); document.getElementById('backupMsg').textContent = 'Copied to clipboard.'; }
-      catch { document.getElementById('backupMsg').textContent = 'Copy unavailable.'; }
-    });
-
-    document.getElementById('importJsonFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
-          const rawList = Array.isArray(parsed) ? parsed : (parsed.words || parsed.vocab || null);
-          if (!rawList) return;
-          state.words = rawList.map(normalizeImportedWord).filter(Boolean);
-          if (!Array.isArray(parsed) && Array.isArray(parsed.sentences)) state.sentences = parsed.sentences;
-          rebuildVocabSegmentCache();
-          saveState();
-          document.getElementById('backupMsg').textContent = `Restored ${state.words.length} words.`;
-        } catch (err) { document.getElementById('backupMsg').textContent = `Invalid JSON: ${err.message}`; }
-        finally { e.target.value = ''; }
-      };
-      reader.readAsText(file);
-    });
-
+    document.getElementById('batchExampleBtn').addEventListener('click', async () => { const m = document.getElementById('exampleBatchMsg'); if (!state.apiKey) { m.textContent = 'Add API key first.'; return; } const list = state.words.filter(w => !w.example?.zh).slice(0,20); let d = 0; for (const w of list) { if (await requestWordExample(w.id)) d++; m.textContent = `Cached ${d}/${list.length}…`; } });
+    document.getElementById('batchEtymBtn').addEventListener('click', async () => { const m = document.getElementById('etymBatchMsg'); if (!state.apiKey) { m.textContent = 'Add API key first.'; return; } const list = state.words.filter(w => !w.etymology?.length).slice(0,20); let d = 0; for (const w of list) { if (await fetchAndCacheWordEtymology(w,false)) d++; m.textContent = `Cached ${d}/${list.length}…`; } });
+    document.getElementById('importWordsBtn').addEventListener('click', () => { const lines = document.getElementById('bulkWordInput').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); let a=0; lines.forEach(l=>{ if(!/[\u4e00-\u9fff]/.test(l)) return; const p=l.split('|').map(x=>x.trim()); if(p.length>=3 && !state.words.some(w=>w.zh===p[0]&&w.py===p[1])){ state.words.push(ensureWordTracking({id:Date.now()+Math.random(),zh:p[0],py:p[1],en:p[2],theme:p[3]||'General',attempts:0,matrix:createEmptyMatrix()})); a++; } }); rebuildVocabSegmentCache(); document.getElementById('bulkWordInput').value=''; document.getElementById('importMsg').textContent=`Added ${a}.`; saveState(); });
+    document.getElementById('resetProgressBtn').addEventListener('click', () => { if(confirm('Reset progress?')){ state.words.forEach(w=>{w.attempts=0;w.matrix=createEmptyMatrix();}); state.sentences.forEach(s=>s.chunkStreak=0); saveState(); document.getElementById('importMsg').textContent='Reset.'; } });
+    document.getElementById('clearAllWordsBtn').addEventListener('click', () => { if(confirm('Delete all words?')){ state.words=[]; rebuildVocabSegmentCache(); saveState(); } });
+    document.getElementById('importSentencesBtn').addEventListener('click', () => { const lines=document.getElementById('bulkSentenceInput').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); let a=0; lines.forEach(l=>{const p=l.split('|').map(x=>x.trim()); if(p.length>=3 && !state.sentences.some(s=>cleanZh(s.zh)===cleanZh(p[0]))){state.sentences.push({id:Date.now()+Math.random(),zh:p[0],py:p[1],en:p[2],chunkStreak:0}); a++;}}); document.getElementById('bulkSentenceInput').value=''; document.getElementById('sentenceMsg').textContent=`Added ${a}.`; saveState(); });
+    document.getElementById('clearSentencesBtn').addEventListener('click', () => { if(confirm('Clear sentences?')){state.sentences=[]; saveState();} });
+    document.getElementById('genLocalSentencesBtn').addEventListener('click', () => { const act=getActiveSentenceWords(), map=new Map(act.map(w=>[w.zh,w])); let a=0; [['我','喜歡','喝','茶'],['我','喜歡','喝','咖啡']].forEach(t=>{if(t.every(x=>map.has(x))){const zh=t.join('')+'。'; if(!state.sentences.some(s=>cleanZh(s.zh)===cleanZh(zh))){state.sentences.push({id:Date.now()+Math.random(),zh,py:t.map(x=>map.get(x).py).join(' '),en:t.map(x=>map.get(x).en.split(';')[0]).join(' '),chunkStreak:0}); a++;}}}); saveState(); document.getElementById('sentenceMsg').textContent=`Added ${a}.`; });
+    document.getElementById('genAiSentencesBtn').addEventListener('click', async () => { const m=document.getElementById('sentenceMsg'); if(!state.apiKey){m.textContent='Add API key first.';return;} const info=getMasteryTierInfo(), list=[...buildAllowedActiveChars()].filter(c=>/[\u4e00-\u9fff]/.test(c)).join(''); m.textContent='Generating…'; try{ const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`Create 10 Taiwan Mandarin sentences (${info.lengthGuide}) in Traditional Chinese using ONLY [${list}]. JSON [{zh,py,en}].`}]}],generationConfig:{responseMimeType:'application/json'}})}); const items=JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text||'[]'); let k=0; items.forEach(i=>{if(i.zh&&i.py&&i.en&&!state.sentences.some(s=>cleanZh(s.zh)===cleanZh(i.zh))){state.sentences.push({id:Date.now()+Math.random(),zh:i.zh.trim(),py:i.py.trim(),en:i.en.trim(),chunkStreak:0});k++;}}); saveState(); m.textContent=`Added ${k}.`; }catch(e){m.textContent=e.message;} });
+    document.getElementById('exportGeminiReportBtn').addEventListener('click', () => { downloadTextFile(`gemini-free-focus-${new Date().toISOString().slice(0,10)}.md`, buildGeminiFreeFocusReport(), 'text/markdown;charset=utf-8;'); document.getElementById('dataMsg').textContent='Exported.'; });
+    document.getElementById('exportFreeMissesCsvBtn').addEventListener('click', () => { const misses=loadAttemptLog().filter(r=>r.kind==='word'&&r.mode==='free'&&!r.correct); const rows=[['ts','zh','py','en','routeId','userVal'],...misses.map(r=>[r.ts,r.zh,r.py,r.en,r.routeId,r.userVal||''])]; downloadTextFile(`free-misses-${new Date().toISOString().slice(0,10)}.csv`,rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv;charset=utf-8;'); });
+    document.getElementById('exportAttemptLogJsonBtn').addEventListener('click', () => { const log=loadAttemptLog(); downloadTextFile(`chinese-attempt-log-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(log,null,2),'application/json'); });
+    document.getElementById('clearAttemptLogBtn').addEventListener('click', () => { if(confirm('Clear log?')){localStorage.removeItem(ATTEMPT_LOG_KEY);updateCountsUI();} });
+    document.getElementById('exportJsonBtn').addEventListener('click', () => { downloadTextFile(`chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(state,null,2),'application/json'); });
+    document.getElementById('copyWordsTextBtn').addEventListener('click', async () => { try{await navigator.clipboard.writeText(state.words.map(w=>`${w.zh} | ${w.py} | ${w.en} | ${w.theme||'General'}`).join('\n'));document.getElementById('backupMsg').textContent='Copied.';}catch{} });
+    document.getElementById('importJsonFile').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(String(ev.target.result||'').replace(/^\uFEFF/,'').trim()); const list=Array.isArray(p)?p:(p.words||p.vocab); if(!list) return; state.words=list.map(normalizeImportedWord).filter(Boolean); if(!Array.isArray(p)&&Array.isArray(p.sentences)) state.sentences=p.sentences; rebuildVocabSegmentCache(); saveState(); document.getElementById('backupMsg').textContent=`Restored ${state.words.length}.`; }catch(err){document.getElementById('backupMsg').textContent=err.message;} finally{e.target.value='';} }; r.readAsText(f); });
     document.getElementById('searchWordInput').addEventListener('input', renderSavedWords);
     document.getElementById('vocabFilterSelect').addEventListener('change', renderSavedWords);
 
     function renderSavedWords() {
-      const q = document.getElementById('searchWordInput').value.trim().toLowerCase();
-      const vf = document.getElementById('vocabFilterSelect').value;
-      const list = state.words.filter(w => {
-        if (vf === 'untouched' && isWordTouched(w)) return false;
-        if (vf === 'free_ready' && !isWordFreeReady(w, 'mixed')) return false;
-        if (vf === 'unfamiliar' && (hasGoldStar(w) || countCorrectEngagements(w) >= 6)) return false;
-        return !q || w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q);
-      });
-      const el = document.getElementById('savedWordList');
-      if (!list.length) { el.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:14px;">No matches</div>`; return; }
-      el.innerHTML = list.slice(0, 80).map(w => `
-        <div class="word-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <strong style="font-size:19px;">${escapeHtml(w.zh)}</strong>
-              <span style="color:var(--py-accent);font-size:14px;margin-left:6px;">${escapeHtml(w.py)}</span>
-              <span style="color:var(--zhuyin-ink);font-size:13px;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span>
-              <div style="font-size:13.5px;color:var(--muted);">${escapeHtml(w.en)}</div>
-            </div>
-            <button class="icon-btn" style="width:28px;height:28px;font-size:14px;" onclick="deleteWord(${w.id})">×</button>
-          </div>
-          <table class="matrix-table">
-            <thead><tr><th style="text-align:left;padding-left:6px;">Route</th><th>Match</th><th>Free</th><th>Tone</th><th>Sent</th></tr></thead>
-            <tbody>
-              ${ROUTES.map(rt => `<tr><td class="dir-cell">${rt.label}</td>${['mc','free','tone','sentence'].map(m => { const l = getBoxLevel(w, rt.id, m); return `<td class="lvl-${l}">${l}</td>`; }).join('')}</tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      `).join('');
+      const q = document.getElementById('searchWordInput').value.trim().toLowerCase(), vf = document.getElementById('vocabFilterSelect').value;
+      const list = state.words.filter(w => { if(vf==='untouched'&&isWordTouched(w))return false; if(vf==='free_ready'&&!isWordFreeReady(w,'mixed'))return false; if(vf==='unfamiliar'&&(hasGoldStar(w)||countCorrectEngagements(w)>=6))return false; return !q||w.zh.includes(q)||w.py.toLowerCase().includes(q)||w.en.toLowerCase().includes(q); });
+      document.getElementById('savedWordList').innerHTML = list.slice(0,80).map(w => `<div class="word-item"><div style="display:flex;justify-content:space-between;"><div><strong style="font-size:19px;">${escapeHtml(w.zh)}</strong><span style="color:var(--py-accent);margin-left:6px;">${escapeHtml(w.py)}</span><span style="color:var(--zhuyin-ink);margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span><div style="font-size:13px;color:var(--muted);">${escapeHtml(w.en)}</div></div><button class="icon-btn" style="width:28px;height:28px;font-size:14px;" onclick="deleteWord(${w.id})">×</button></div><table class="matrix-table"><thead><tr><th style="text-align:left;padding-left:6px;">Route</th><th>Match</th><th>Free</th><th>Tone</th><th>Sent</th></tr></thead><tbody>${ROUTES.map(rt=>`<tr><td class="dir-cell">${rt.label}</td>${['mc','free','tone','sentence'].map(m=>{const l=getBoxLevel(w,rt.id,m);return`<td class="lvl-${l}">${l}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`).join('') || `<div style="padding:18px;text-align:center;color:var(--muted);">No matches</div>`;
     }
-
-    window.deleteWord = function(id) {
-      state.words = state.words.filter(w => w.id !== id);
-      rebuildVocabSegmentCache();
-      saveState();
-      renderSavedWords();
-    };
+    window.deleteWord = id => { state.words = state.words.filter(w => w.id !== id); rebuildVocabSegmentCache(); saveState(); renderSavedWords(); };
 
     /* Speed Round */
-    let speedStats = {};
-    let speedSession = null;
-    let speedInterval = null;
-
+    let speedStats = {}, speedSession = null, speedInterval = null;
     function openSpeedLobby() {
       document.getElementById('drawerBackdrop').classList.remove('open');
       clearInterval(speedInterval);
       try { speedStats = JSON.parse(localStorage.getItem(SPEED_STATS_KEY) || '{}'); } catch { speedStats = {}; }
       const r = document.getElementById('routeSelect').value === 'mixed' ? 'en_to_py' : document.getElementById('routeSelect').value;
       document.getElementById('speedBackdrop').classList.add('open');
-      document.getElementById('speedStage').innerHTML = `
-        <div class="grouped-list">
-          <div class="subpanel-pad">
-            <select id="speedRouteSelect" style="width:100%;padding:10px;border:1px solid var(--hairline);border-radius:var(--radius-md);background:var(--surface-alt);color:var(--ink);">
-              ${ROUTES.map(rt => `<option value="${rt.id}" ${rt.id === r ? 'selected' : ''}>${rt.label}</option>`).join('')}
-            </select>
-            <button class="pill-action primary" onclick="startSpeedRound('mc')">Start Match (Best: ${speedStats[r+'__mc']?.bestScore || 0})</button>
-            <button class="pill-action" onclick="startSpeedRound('free')">Start Free (Best: ${speedStats[r+'__free']?.bestScore || 0})</button>
-          </div>
-        </div>
-      `;
+      document.getElementById('speedStage').innerHTML = `<div class="grouped-list"><div class="subpanel-pad"><select id="speedRouteSelect" style="width:100%;padding:10px;border:1px solid var(--hairline);border-radius:var(--radius-md);background:var(--surface-alt);color:var(--ink);">${ROUTES.map(rt=>`<option value="${rt.id}" ${rt.id===r?'selected':''}>${rt.label}</option>`).join('')}</select><button class="pill-action primary" onclick="startSpeedRound('mc')">Start Match (Best: ${speedStats[r+'__mc']?.bestScore||0})</button><button class="pill-action" onclick="startSpeedRound('free')">Start Free (Best: ${speedStats[r+'__free']?.bestScore||0})</button></div></div>`;
     }
-
     window.startSpeedRound = function(format) {
-      const routeId = document.getElementById('speedRouteSelect')?.value || 'en_to_py';
-      const route = ROUTES.find(r => r.id === routeId) || ROUTES[0];
-      let pool = format === 'free' ? state.words.filter(w => isWordFreeReady(w, routeId)) : [...state.words];
-      if (!pool.length) pool = state.words.filter(isWordTouched);
-      if (!pool.length) return;
+      const routeId = document.getElementById('speedRouteSelect')?.value || 'en_to_py', route = ROUTES.find(r=>r.id===routeId)||ROUTES[0];
+      let pool = format==='free' ? state.words.filter(w=>isWordFreeReady(w,routeId)) : [...state.words];
+      if(!pool.length) pool = state.words.filter(isWordTouched); if(!pool.length) return;
       speedSession = { format, route, pool, timeLeft: SPEED_DURATION_SEC, score: 0, attempts: 0, streak: 0, bestStreak: 0, misses: [], currentWord: null, options: [] };
       clearInterval(speedInterval);
-      speedInterval = setInterval(() => {
-        if (!speedSession) return;
-        speedSession.timeLeft--;
-        const t = document.getElementById('speedTimerVal');
-        if (t) t.textContent = `${speedSession.timeLeft}s`;
-        if (speedSession.timeLeft <= 0) finishSpeedRound();
-      }, 1000);
+      speedInterval = setInterval(() => { if(!speedSession)return; speedSession.timeLeft--; const t=document.getElementById('speedTimerVal'); if(t)t.textContent=`${speedSession.timeLeft}s`; if(speedSession.timeLeft<=0)finishSpeedRound(); }, 1000);
       nextSpeedCard();
     };
-
     function nextSpeedCard() {
-      const s = speedSession;
-      if (!s) return;
-      s.currentWord = s.pool[Math.floor(Math.random() * s.pool.length)];
-      s.options = s.format === 'mc' ? buildMcOptions(s.currentWord, s.route) : [];
-      const prompt = s.route.promptType === 'char' ? s.currentWord.zh : s.route.promptType === 'py' ? s.currentWord.py : s.currentWord.en;
-      document.getElementById('speedStage').innerHTML = `
-        <div class="speed-bar"><span class="speed-timer" id="speedTimerVal">${s.timeLeft}s</span><span>${s.score}/${s.attempts}</span><span>Streak ${s.streak}</span></div>
-        <div class="study-surface" style="padding:24px 0;">
-          <h2 class="exhibit-prompt ${prompt.length > 14 ? 'medium' : ''}">${escapeHtml(prompt)}</h2>
-          ${s.format === 'mc'
-            ? `<div class="options-grid">${s.options.map(o => `<button class="opt-btn" onclick="answerSpeedChoice('${escapeAttr(String(o.id))}')">${escapeHtml(o.label)}</button>`).join('')}</div>`
-            : `<input id="speedFreeInput" class="answer-input" placeholder="Type & press Enter" /><button class="primary-btn" onclick="submitSpeedFree()">Check</button>`
-          }
-        </div>
-      `;
-      const inp = document.getElementById('speedFreeInput');
-      if (inp) { inp.focus(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitSpeedFree(); }); }
+      const s = speedSession; if(!s) return; s.currentWord = s.pool[Math.floor(Math.random()*s.pool.length)]; s.options = s.format==='mc'?buildMcOptions(s.currentWord,s.route):[];
+      const prompt = s.route.promptType==='char'?s.currentWord.zh:s.route.promptType==='py'?s.currentWord.py:s.currentWord.en;
+      document.getElementById('speedStage').innerHTML = `<div class="speed-bar"><span class="speed-timer" id="speedTimerVal">${s.timeLeft}s</span><span>${s.score}/${s.attempts}</span><span>Streak ${s.streak}</span></div><div class="study-surface" style="padding:24px 0;"><h2 class="exhibit-prompt ${prompt.length>14?'medium':''}">${escapeHtml(prompt)}</h2>${s.format==='mc'?`<div class="options-grid">${s.options.map(o=>`<button class="opt-btn" onclick="answerSpeedChoice('${escapeAttr(String(o.id))}')">${escapeHtml(o.label)}</button>`).join('')}</div>`:`<input id="speedFreeInput" class="answer-input" placeholder="Type & press Enter" /><button class="primary-btn" onclick="submitSpeedFree()">Check</button>`}</div>`;
+      const inp = document.getElementById('speedFreeInput'); if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')submitSpeedFree();});}
     }
-
-    function recordSpeed(ok) {
-      const s = speedSession; if (!s) return;
-      s.attempts++;
-      if (ok) { s.score++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); }
-      else { s.streak = 0; if (!s.misses.some(m => m.id === s.currentWord.id)) s.misses.push(s.currentWord); }
-      nextSpeedCard();
-    }
-
-    window.answerSpeedChoice = id => recordSpeed(String(id) === String(speedSession.currentWord.id));
-    window.submitSpeedFree = () => {
-      const v = (document.getElementById('speedFreeInput')?.value || '').trim();
-      if (!v) return;
-      const w = speedSession.currentWord, rt = speedSession.route;
-      recordSpeed(rt.target === 'char' ? cleanZh(v) === cleanZh(w.zh) : rt.target === 'py' ? normalizePy(v) === normalizePy(w.py) : checkEnglishMatch(v, w.en));
-    };
-
-    function finishSpeedRound() {
-      clearInterval(speedInterval);
-      const s = speedSession; speedSession = null; if (!s) return;
-      const k = `${s.route.id}__${s.format}`;
-      const prev = speedStats[k] || { bestScore: 0, bestStreak: 0 };
-      speedStats[k] = { bestScore: Math.max(prev.bestScore, s.score), bestStreak: Math.max(prev.bestStreak, s.bestStreak) };
-      localStorage.setItem(SPEED_STATS_KEY, JSON.stringify(speedStats));
-      document.getElementById('speedStage').innerHTML = `
-        <div class="grouped-list"><div class="subpanel-pad" style="text-align:center;">
-          <div style="font-size:24px;font-weight:700;">${s.score} correct</div>
-          <div style="font-size:14px;color:var(--muted);">Best: ${speedStats[k].bestScore} · Best streak: ${speedStats[k].bestStreak}</div>
-          <button class="pill-action primary" onclick="openSpeedLobby()">Play Again</button>
-        </div></div>
-      `;
-    }
-
+    function recordSpeed(ok) { const s=speedSession; if(!s)return; s.attempts++; if(ok){s.score++;s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);}else{s.streak=0;if(!s.misses.some(m=>m.id===s.currentWord.id))s.misses.push(s.currentWord);} nextSpeedCard(); }
+    window.answerSpeedChoice = id => recordSpeed(String(id)===String(speedSession.currentWord.id));
+    window.submitSpeedFree = () => { const v=(document.getElementById('speedFreeInput')?.value||'').trim(); if(!v)return; const w=speedSession.currentWord,rt=speedSession.route; recordSpeed(rt.target==='char'?cleanZh(v)===cleanZh(w.zh):rt.target==='py'?normalizePy(v)===normalizePy(w.py):checkEnglishMatch(v,w.en)); };
+    function finishSpeedRound() { clearInterval(speedInterval); const s=speedSession; speedSession=null; if(!s)return; const k=`${s.route.id}__${s.format}`, prev=speedStats[k]||{bestScore:0,bestStreak:0}; speedStats[k]={bestScore:Math.max(prev.bestScore,s.score),bestStreak:Math.max(prev.bestStreak,s.bestStreak)}; localStorage.setItem(SPEED_STATS_KEY,JSON.stringify(speedStats)); document.getElementById('speedStage').innerHTML=`<div class="grouped-list"><div class="subpanel-pad" style="text-align:center;"><div style="font-size:24px;font-weight:700;">${s.score} correct</div><button class="pill-action primary" onclick="openSpeedLobby()">Play Again</button></div></div>`; }
     document.getElementById('openSpeedBtn').addEventListener('click', openSpeedLobby);
-    document.getElementById('closeSpeedBtn').addEventListener('click', () => { clearInterval(speedInterval); speedSession = null; document.getElementById('speedBackdrop').classList.remove('open'); });
+    document.getElementById('closeSpeedBtn').addEventListener('click', () => { clearInterval(speedInterval); speedSession=null; document.getElementById('speedBackdrop').classList.remove('open'); });
 
-    function cleanZh(s) { return s.replace(/[\s，。？！、；：""''（）()]/g, ''); }
-    function cleanEnglishSentence(s) { return s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); }
-    function stripTones(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-    function normalizePy(s) { return s.trim().toLowerCase().replace(/[\s.,?!。，？！]+/g, ''); }
-    function checkEnglishMatch(uStr, tEn) {
-      const u = uStr.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-      if (!u) return false;
-      return tEn.toLowerCase().split(/[;,/]/).map(p => p.replace(/[^a-z0-9\s]/g, '').trim()).filter(Boolean).some(p => {
-        const bare = p.replace(/^to\s+/, ''), ub = u.replace(/^to\s+/, '');
-        return u === p || ub === bare || (ub.length >= 3 && bare.includes(ub));
-      });
-    }
-    function segmentSentence(zh) {
-      const c = zh.replace(/[。？！，、]/g, ''), out = [];
-      let i = 0;
-      while (i < c.length) {
-        const m = sortedVocabCache.find(w => c.startsWith(w, i));
-        if (m) { out.push(m); i += m.length; } else { out.push(c[i]); i++; }
-      }
-      return out;
-    }
-    function segmentPinyin(py) { return py.replace(/[.?!。？！,，]/g, '').trim().split(/\s+/).filter(Boolean); }
-    function segmentEnglish(en) { return en.replace(/[.?!]/g, '').trim().split(/\s+/).filter(Boolean); }
-    function shuffle(a) { const arr = [...a]; for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+    function cleanZh(s) { return s.replace(/[\s，。？！、；：""''（）()]/g,''); }
+    function cleanEnglishSentence(s) { return s.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim(); }
+    function stripTones(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+    function normalizePy(s) { return s.trim().toLowerCase().replace(/[\s.,?!。，？！]+/g,''); }
+    function checkEnglishMatch(uStr,tEn){const u=uStr.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim();if(!u)return false;return tEn.toLowerCase().split(/[;,/]/).map(p=>p.replace(/[^a-z0-9\s]/g,'').trim()).filter(Boolean).some(p=>{const b=p.replace(/^to\s+/,''),ub=u.replace(/^to\s+/,'');return u===p||ub===b||(ub.length>=3&&b.includes(ub));});}
+    function segmentSentence(zh){const c=zh.replace(/[。？！，、]/g,''),out=[];let i=0;while(i<c.length){const m=sortedVocabCache.find(w=>c.startsWith(w,i));if(m){out.push(m);i+=m.length;}else{out.push(c[i]);i++;}}return out;}
+    function segmentPinyin(py){return py.replace(/[.?!。？！,，]/g,'').trim().split(/\s+/).filter(Boolean);}
+    function segmentEnglish(en){return en.replace(/[.?!]/g,'').trim().split(/\s+/).filter(Boolean);}
+    function shuffle(a){const arr=[...a];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+    function escapeAttr(s){return String(s).replace(/'/g,"\\'");}
 
-    ['filterSelect', 'orderSelect', 'routeSelect', 'sentenceFormatSelect'].forEach(id => {
-      document.getElementById(id).addEventListener('change', pickNextCard);
-    });
-
-    initTheme();
-    loadState();
-    updateCountsUI();
-    updateProgressBar();
-    pickNextCard();
+    ['filterSelect','orderSelect','routeSelect','sentenceFormatSelect'].forEach(id=>document.getElementById(id).addEventListener('change',pickNextCard));
+    initTheme(); loadState(); updateCountsUI(); updateProgressBar(); pickNextCard();
   </script>
 </body>
 </html>
