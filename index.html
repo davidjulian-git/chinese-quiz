@@ -351,7 +351,7 @@
       color: var(--py-accent);
     }
 
-    /* Feedback View — Target Bar, Dedicated Result/Next Bar, then Hero */
+    /* Feedback View — Single Target Bar, Dedicated Result/Next Bar, then Hero */
     .feedback-view {
       display: flex;
       flex-direction: column;
@@ -365,7 +365,7 @@
       align-items: center;
       gap: 12px;
       padding: 11px 14px;
-      margin-top: 8px;
+      margin-top: 4px;
       border-radius: var(--radius-md);
       background: var(--surface);
       border: 1px solid var(--hairline);
@@ -469,7 +469,7 @@
     .example-block {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       padding: 2px 0;
     }
 
@@ -490,6 +490,21 @@
       font-size: 14.5px;
       color: var(--ink);
       line-height: 1.45;
+    }
+
+    .retry-link {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0;
+      align-self: flex-start;
     }
 
     .etym-section {
@@ -848,7 +863,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.3</span>
+      <span class="version-footnote" id="versionFootnote">v9.4</span>
     </footer>
   </div>
 
@@ -1050,7 +1065,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.3' };
+    const BUILD_INFO = { version: 'v9.4' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1163,7 +1178,7 @@
       'ma': 'ㄇㄚ', 'mo': 'ㄇㄛ', 'me': 'ㄇㄜ', 'mai': 'ㄇㄞ', 'mei': 'ㄇㄟ', 'mao': 'ㄇㄠ', 'mou': 'ㄇㄡ', 'man': 'ㄇㄢ', 'men': 'ㄇㄣ', 'mang': 'ㄇㄤ', 'meng': 'ㄇㄥ', 'mi': 'ㄇㄧ', 'mie': 'ㄇㄧㄝ', 'miao': 'ㄇㄧㄠ', 'miu': 'ㄇㄧㄡ', 'mian': 'ㄇㄧㄢ', 'min': 'ㄇㄧㄣ', 'ming': 'ㄇㄧㄥ', 'mu': 'ㄇㄨ',
       'fa': 'ㄈㄚ', 'fo': 'ㄈㄛ', 'fei': 'ㄈㄟ', 'fou': 'ㄈㄡ', 'fan': 'ㄈㄢ', 'fen': 'ㄈㄣ', 'fang': 'ㄈㄤ', 'feng': 'ㄈㄥ', 'fu': 'ㄈㄨ',
       'da': 'ㄉㄚ', 'de': 'ㄉㄜ', 'dai': 'ㄉㄞ', 'dei': 'ㄉㄟ', 'dao': 'ㄉㄠ', 'dou': 'ㄉㄡ', 'dan': 'ㄉㄢ', 'den': 'ㄉㄣ', 'dang': 'ㄉㄤ', 'deng': 'ㄉㄥ', 'di': 'ㄉㄧ', 'die': 'ㄉㄧㄝ', 'diao': 'ㄉㄧㄠ', 'diu': 'ㄉㄧㄡ', 'dian': 'ㄉㄧㄢ', 'ding': 'ㄉㄧㄥ', 'du': 'ㄉㄨ', 'duo': 'ㄉㄨㄛ', 'dui': 'ㄉㄨㄟ', 'duan': 'ㄉㄨㄢ', 'dun': 'ㄉㄨㄣ', 'dong': 'ㄉㄨㄥ',
-      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄊㄨㄢ', 'tun': 'ㄊㄨㄣ', 'tong': 'ㄊㄨㄥ',
+      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄊㄨㄢ', 'tun': 'ㄉㄨㄣ', 'tong': 'ㄊㄨㄥ',
       'na': 'ㄋㄚ', 'ne': 'ㄋㄜ', 'nai': 'ㄋㄞ', 'nei': 'ㄋㄟ', 'nao': 'ㄋㄠ', 'nou': 'ㄋㄡ', 'nan': 'ㄋㄢ', 'nen': 'ㄋㄣ', 'nang': 'ㄋㄤ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nie': 'ㄋㄧㄝ', 'niao': 'ㄋㄧㄠ', 'niu': 'ㄋㄧㄡ', 'nian': 'ㄋㄧㄢ', 'nin': 'ㄋㄧㄣ', 'niang': 'ㄋㄧㄤ', 'ning': 'ㄋㄧㄥ', 'nu': 'ㄋㄨ', 'nuo': 'ㄋㄨㄛ', 'nuan': 'ㄋㄨㄢ', 'nong': 'ㄋㄨㄥ',
       'la': 'ㄌㄚ', 'le': 'ㄌㄜ', 'lai': 'ㄌㄞ', 'lei': 'ㄌㄟ', 'lao': 'ㄌㄠ', 'lou': 'ㄌㄡ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lie': 'ㄌㄧㄝ', 'liao': 'ㄌㄧㄠ', 'liu': 'ㄌㄧㄡ', 'lian': 'ㄌㄧㄢ', 'lin': 'ㄌㄧㄣ', 'liang': 'ㄌㄧㄤ', 'ling': 'ㄌㄧㄥ', 'lu': 'ㄌㄨ', 'luo': 'ㄌㄨㄛ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'long': 'ㄌㄨㄥ',
       'ga': 'ㄍㄚ', 'ge': 'ㄍㄜ', 'gai': 'ㄍㄞ', 'gei': 'ㄍㄟ', 'gao': 'ㄍㄠ', 'gou': 'ㄍㄡ', 'gan': 'ㄍㄢ', 'gen': 'ㄍㄣ', 'gang': 'ㄍㄤ', 'geng': 'ㄍㄥ', 'gu': 'ㄍㄨ', 'gua': 'ㄍㄨㄚ', 'guo': 'ㄍㄨㄛ', 'guai': 'ㄍㄨㄞ', 'gui': 'ㄍㄨㄟ', 'guan': 'ㄍㄨㄢ', 'gun': 'ㄍㄨㄣ', 'guang': 'ㄍㄨㄤ', 'gong': 'ㄍㄨㄥ',
@@ -1463,9 +1478,17 @@
       return `<div class="target-strip ${cls}"><span>${lbl}</span><span class="target-route-inline">${rt.label}</span></div>`;
     }
 
+    function isTransientGeminiError(msg) {
+      return /high demand|overloaded|unavailable|503|429|quota|try again/i.test(String(msg || ''));
+    }
+
     function renderExampleHtml(w) {
       const ex = findExampleSentence(w);
-      if (ex.source === 'pending') return `<div class="example-block" id="exampleBox-${w.id}"><span style="font-size:13.5px;color:var(--muted);">${state.apiKey ? 'Loading example sentence…' : 'Add your API key in Menu for example sentences.'}</span></div>`;
+      if (ex.source === 'pending') {
+        const label = state.apiKey ? 'Example sentence pending.' : 'Add your API key in Menu for example sentences.';
+        const retry = state.apiKey ? `<button class="retry-link" onclick="requestWordExample('${escapeAttr(String(w.id))}')">Retry</button>` : '';
+        return `<div class="example-block" id="exampleBox-${w.id}"><span style="font-size:13.5px;color:var(--muted);">${label}</span>${retry}</div>`;
+      }
       return `<div class="example-block" id="exampleBox-${w.id}"><div class="example-zh">${escapeHtml(ex.zh)}</div><div class="example-py">${escapeHtml(ex.py)}</div><div class="example-en">${escapeHtml(ex.en)}</div></div>`;
     }
 
@@ -1479,7 +1502,9 @@
         if (RADICAL_HOOKS[c]) { const r = RADICAL_HOOKS[c]; return `<div class="etym-entry"><div class="etym-title">${escapeHtml(c)} · <span class="etym-type">Radical Component</span></div><ul class="etym-list"><li><strong>Components:</strong> ${escapeHtml(r.visual)} → ${escapeHtml(r.hook)}</li></ul></div>`; }
         return null;
       }).filter(Boolean);
-      const tail = state.apiKey ? `<div id="etymFetchStatus-${w.id}" style="font-size:12.5px;color:var(--py-accent);">Loading detailed etymology…</div>` : `<div style="font-size:12.5px;color:var(--muted);">Add your Gemini API key in Menu for full etymologies.</div>`;
+      const tail = state.apiKey
+        ? `<div id="etymFetchStatus-${w.id}" style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);"><span>Expanded etymology pending.</span><button class="retry-link" onclick="fetchAndCacheWordEtymology(state.words.find(x=>String(x.id)==='${escapeAttr(String(w.id))}'),true)">Retry</button></div>`
+        : `<div style="font-size:12.5px;color:var(--muted);">Add your Gemini API key in Menu for full etymologies.</div>`;
       return (rows.length ? rows.join('') : `<div style="font-size:13.5px;"><strong>${escapeHtml(w.zh)}</strong> (${escapeHtml(w.py)}) — ${escapeHtml(w.en)}.</div>`) + tail;
     }
 
@@ -1498,7 +1523,9 @@
         if (p.zh && p.py && p.en) { w.example = { zh: p.zh.trim(), py: p.py.trim(), en: p.en.trim() }; saveState(); const el = document.getElementById(`exampleBox-${w.id}`); if (el) el.outerHTML = renderExampleHtml(w); return true; }
       } catch (e) {
         const el = document.getElementById(`exampleBox-${w.id}`);
-        if (el) el.innerHTML = `<span style="font-size:12.5px;color:var(--bad);">Example error: ${escapeHtml(e.message)}</span>`;
+        if (el && !isTransientGeminiError(e.message)) {
+          el.innerHTML = `<span style="font-size:12.5px;color:var(--bad);">Example error: ${escapeHtml(e.message)}</span>`;
+        }
       } finally { exampleInFlight.delete(w.id); }
       return false;
     }
@@ -1518,7 +1545,10 @@
         if (Array.isArray(p) && p.length) { w.etymology = p; saveState(); if (rerender && currentCard?.word?.id === w.id) { const el = document.getElementById('activeEtymologyContainer'); if (el) el.innerHTML = renderEtymologyHtml(w); } return true; }
       } catch (e) {
         const el = document.getElementById(`etymFetchStatus-${w.id}`);
-        if (el) { el.style.color = 'var(--bad)'; el.textContent = `Etymology error: ${e.message}`; }
+        if (el && !isTransientGeminiError(e.message)) {
+          el.style.color = 'var(--bad)';
+          el.innerHTML = `<span>Etymology error: ${escapeHtml(e.message)}</span>`;
+        }
       } finally { etymInFlight.delete(w.id); }
       return false;
     }
@@ -1541,7 +1571,7 @@
         else inputHtml = `<input id="freeAnswerInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" /><button class="primary-btn ${cls}" onclick="submitFreeAnswer()">Check</button><button class="text-link-btn" onclick="revealUnknown()">Reveal</button>`;
       }
 
-      stage.innerHTML = `<div class="${cls}">${renderTargetStrip(route)}<div class="study-surface" id="cardPromptArea"><h1 class="exhibit-prompt ${route.promptType === 'en' ? 'serif' : ''} ${prompt.length > 14 ? 'medium' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div><div id="feedbackSlot"></div></div>`;
+      stage.innerHTML = `<div class="${cls}"><div id="cardPromptArea">${renderTargetStrip(route)}<div class="study-surface"><h1 class="exhibit-prompt ${route.promptType === 'en' ? 'serif' : ''} ${prompt.length > 14 ? 'medium' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div></div><div id="feedbackSlot"></div></div>`;
       const inp = document.getElementById('freeAnswerInput'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitFreeAnswer(); });
     }
 
@@ -1556,7 +1586,7 @@
         if (useBlocks) inputHtml = `<div class="chunk-tray">${selectedChunks.length ? selectedChunks.map((c,i)=>`<button class="${chipCls}" onclick="removeChunk(${i})">${escapeHtml(c)}</button>`).join('') : '<span style="font-size:13.5px;color:var(--muted);">Tap blocks in order</span>'}</div><div class="chunk-pool">${poolChunks.map((c,i)=>`<button class="${chipCls}" onclick="pickChunk(${i})">${escapeHtml(c)}</button>`).join('')}</div><button class="primary-btn ${cls}" onclick="submitSentenceChunks()">Check</button><button class="text-link-btn" onclick="revealSentence()">Reveal</button>`;
         else inputHtml = `<input id="sentenceFreeInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type answer" /><button class="primary-btn ${cls}" onclick="submitSentenceFree()">Check</button><button class="text-link-btn" onclick="revealSentence()">Reveal</button>`;
       }
-      stage.innerHTML = `<div class="${cls}">${renderTargetStrip(route)}<div class="study-surface" id="cardPromptArea"><h1 class="exhibit-prompt medium ${route.promptType === 'en' ? 'serif' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div><div id="feedbackSlot"></div></div>`;
+      stage.innerHTML = `<div class="${cls}"><div id="cardPromptArea">${renderTargetStrip(route)}<div class="study-surface"><h1 class="exhibit-prompt medium ${route.promptType === 'en' ? 'serif' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div></div><div id="feedbackSlot"></div></div>`;
       const inp = document.getElementById('sentenceFreeInput'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitSentenceFree(); });
     }
 
