@@ -351,20 +351,34 @@
       color: var(--py-accent);
     }
 
-    /* Feedback View — Target Bar, then Result + Next Row */
+    /* Feedback View — Target Bar, Dedicated Result/Next Bar, then Hero */
     .feedback-view {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       text-align: left;
     }
 
     .result-bar {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
-      padding: 2px 0;
+      padding: 11px 14px;
+      margin-top: 8px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .result-bar.correct {
+      background: var(--ok-soft);
+      border-color: rgba(31, 122, 62, 0.22);
+    }
+
+    .result-bar.wrong {
+      background: var(--bad-soft);
+      border-color: rgba(197, 48, 48, 0.22);
     }
 
     .result-line {
@@ -375,7 +389,7 @@
     }
 
     .result-status {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
     }
 
@@ -383,7 +397,7 @@
     .result-status.wrong { color: var(--bad); }
 
     .result-sub {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
       word-break: break-word;
     }
@@ -834,7 +848,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.2</span>
+      <span class="version-footnote" id="versionFootnote">v9.3</span>
     </footer>
   </div>
 
@@ -1036,7 +1050,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.2' };
+    const BUILD_INFO = { version: 'v9.3' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1584,7 +1598,7 @@
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
           ${renderTargetStrip(route)}
-          <div class="result-bar">
+          <div class="result-bar ${isCorrect ? 'correct' : 'wrong'}">
             <div class="result-line">
               <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
               ${userVal ? `<span class="result-sub">You wrote: ${escapeHtml(userVal)}</span>` : ''}
@@ -1630,7 +1644,7 @@
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
           ${renderTargetStrip(route)}
-          <div class="result-bar">
+          <div class="result-bar ${isCorrect ? 'correct' : 'wrong'}">
             <div class="result-line">
               <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
               ${userVal ? `<span class="result-sub">You wrote: ${escapeHtml(userVal)}</span>` : ''}
