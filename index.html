@@ -295,6 +295,27 @@
       padding: 6px 12px;
     }
 
+    .ime-guard-note {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--zhuyin-ink);
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .ime-guard-actions {
+      display: flex;
+      gap: 8px;
+    }
+
     /* Options & Chunks */
     .options-grid {
       width: 100%;
@@ -863,7 +884,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.4</span>
+      <span class="version-footnote" id="versionFootnote">v9.5</span>
     </footer>
   </div>
 
@@ -1065,7 +1086,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.4' };
+    const BUILD_INFO = { version: 'v9.5' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1178,7 +1199,7 @@
       'ma': 'ㄇㄚ', 'mo': 'ㄇㄛ', 'me': 'ㄇㄜ', 'mai': 'ㄇㄞ', 'mei': 'ㄇㄟ', 'mao': 'ㄇㄠ', 'mou': 'ㄇㄡ', 'man': 'ㄇㄢ', 'men': 'ㄇㄣ', 'mang': 'ㄇㄤ', 'meng': 'ㄇㄥ', 'mi': 'ㄇㄧ', 'mie': 'ㄇㄧㄝ', 'miao': 'ㄇㄧㄠ', 'miu': 'ㄇㄧㄡ', 'mian': 'ㄇㄧㄢ', 'min': 'ㄇㄧㄣ', 'ming': 'ㄇㄧㄥ', 'mu': 'ㄇㄨ',
       'fa': 'ㄈㄚ', 'fo': 'ㄈㄛ', 'fei': 'ㄈㄟ', 'fou': 'ㄈㄡ', 'fan': 'ㄈㄢ', 'fen': 'ㄈㄣ', 'fang': 'ㄈㄤ', 'feng': 'ㄈㄥ', 'fu': 'ㄈㄨ',
       'da': 'ㄉㄚ', 'de': 'ㄉㄜ', 'dai': 'ㄉㄞ', 'dei': 'ㄉㄟ', 'dao': 'ㄉㄠ', 'dou': 'ㄉㄡ', 'dan': 'ㄉㄢ', 'den': 'ㄉㄣ', 'dang': 'ㄉㄤ', 'deng': 'ㄉㄥ', 'di': 'ㄉㄧ', 'die': 'ㄉㄧㄝ', 'diao': 'ㄉㄧㄠ', 'diu': 'ㄉㄧㄡ', 'dian': 'ㄉㄧㄢ', 'ding': 'ㄉㄧㄥ', 'du': 'ㄉㄨ', 'duo': 'ㄉㄨㄛ', 'dui': 'ㄉㄨㄟ', 'duan': 'ㄉㄨㄢ', 'dun': 'ㄉㄨㄣ', 'dong': 'ㄉㄨㄥ',
-      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄊㄨㄢ', 'tun': 'ㄉㄨㄣ', 'tong': 'ㄊㄨㄥ',
+      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄉㄨㄢ', 'tun': 'ㄉㄨㄣ', 'tong': 'ㄉㄨㄥ',
       'na': 'ㄋㄚ', 'ne': 'ㄋㄜ', 'nai': 'ㄋㄞ', 'nei': 'ㄋㄟ', 'nao': 'ㄋㄠ', 'nou': 'ㄋㄡ', 'nan': 'ㄋㄢ', 'nen': 'ㄋㄣ', 'nang': 'ㄋㄤ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nie': 'ㄋㄧㄝ', 'niao': 'ㄋㄧㄠ', 'niu': 'ㄋㄧㄡ', 'nian': 'ㄋㄧㄢ', 'nin': 'ㄋㄧㄣ', 'niang': 'ㄋㄧㄤ', 'ning': 'ㄋㄧㄥ', 'nu': 'ㄋㄨ', 'nuo': 'ㄋㄨㄛ', 'nuan': 'ㄋㄨㄢ', 'nong': 'ㄋㄨㄥ',
       'la': 'ㄌㄚ', 'le': 'ㄌㄜ', 'lai': 'ㄌㄞ', 'lei': 'ㄌㄟ', 'lao': 'ㄌㄠ', 'lou': 'ㄌㄡ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lie': 'ㄌㄧㄝ', 'liao': 'ㄌㄧㄠ', 'liu': 'ㄌㄧㄡ', 'lian': 'ㄌㄧㄢ', 'lin': 'ㄌㄧㄣ', 'liang': 'ㄌㄧㄤ', 'ling': 'ㄌㄧㄥ', 'lu': 'ㄌㄨ', 'luo': 'ㄌㄨㄛ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'long': 'ㄌㄨㄥ',
       'ga': 'ㄍㄚ', 'ge': 'ㄍㄜ', 'gai': 'ㄍㄞ', 'gei': 'ㄍㄟ', 'gao': 'ㄍㄠ', 'gou': 'ㄍㄡ', 'gan': 'ㄍㄢ', 'gen': 'ㄍㄣ', 'gang': 'ㄍㄤ', 'geng': 'ㄍㄥ', 'gu': 'ㄍㄨ', 'gua': 'ㄍㄨㄚ', 'guo': 'ㄍㄨㄛ', 'guai': 'ㄍㄨㄞ', 'gui': 'ㄍㄨㄟ', 'guan': 'ㄍㄨㄢ', 'gun': 'ㄍㄨㄣ', 'guang': 'ㄍㄨㄤ', 'gong': 'ㄍㄨㄥ',
@@ -1243,24 +1264,115 @@
     let answered = false;
     let selectedChunks = [];
     let poolChunks = [];
+    let promptRenderedAt = Date.now();
+    let pendingImeBypass = false;
 
     function rebuildVocabSegmentCache() { sortedVocabCache = [...state.words].map(w => w.zh).sort((a, b) => b.length - a.length); }
     function loadAttemptLog() { try { const p = JSON.parse(localStorage.getItem(ATTEMPT_LOG_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch { return []; } }
+
+    function formatLocalIso(date = new Date()) {
+      const offsetMin = -date.getTimezoneOffset();
+      const sign = offsetMin >= 0 ? '+' : '-';
+      const absMin = Math.abs(offsetMin);
+      const hh = String(Math.floor(absMin / 60)).padStart(2, '0');
+      const mm = String(absMin % 60).padStart(2, '0');
+      const local = new Date(date.getTime() + offsetMin * 60 * 1000);
+      return local.toISOString().replace('Z', `${sign}${hh}:${mm}`);
+    }
+
+    function detectImeDirty(val, inputKind) {
+      const s = String(val || '');
+      if (!s || inputKind === 'mc' || inputKind === 'tone' || inputKind === 'reveal') return false;
+      const hasBopomofo = /[\u3105-\u312f\u02ca\u02c7\u02cb\u02d9]/.test(s);
+      if (inputKind === 'free_char') {
+        const hasLatin = /[A-Za-z]/.test(s);
+        const hasEdgeOrDoubleSpace = /^\s|\s$|\s{2,}/.test(s);
+        return hasBopomofo || hasLatin || hasEdgeOrDoubleSpace;
+      }
+      if (inputKind === 'free_py') {
+        const hasCjk = /[\u4e00-\u9fff]/.test(s);
+        const hasEdgeOrDoubleSpace = /^\s|\s$|\s{2,}/.test(s);
+        return hasBopomofo || hasCjk || hasEdgeOrDoubleSpace;
+      }
+      return hasBopomofo || /\s{2,}/.test(s);
+    }
+
+    function classifyErrorBucket(isCorrect, userVal, inputKind, imeDirty, wordOrSentence, route) {
+      if (inputKind === 'reveal' || userVal === '(Revealed)') return 'reveal';
+      if (isCorrect) return 'none';
+      if (imeDirty) return 'typo_or_ime';
+      if (route?.target === 'py' && wordOrSentence?.py) {
+        const uBase = stripTones(userVal).replace(/\s+/g, '').toLowerCase();
+        const tBase = stripTones(wordOrSentence.py).replace(/\s+/g, '').toLowerCase();
+        if (uBase && uBase === tBase) return 'tone_only';
+      }
+      return 'wrong_word';
+    }
+
     function appendAttemptLog(entry) {
       try {
         const log = loadAttemptLog();
-        log.push({ ts: new Date().toISOString(), ...entry });
+        const now = new Date();
+        const latencyMs = Math.max(0, Date.now() - (promptRenderedAt || Date.now()));
+        log.push({
+          ts: now.toISOString(),
+          localTs: formatLocalIso(now),
+          tzOffsetMinutes: -now.getTimezoneOffset(),
+          latencyMs,
+          inputKind: 'mc',
+          imeDirty: false,
+          errorBucket: 'none',
+          ...entry
+        });
         if (log.length > ATTEMPT_LOG_MAX) log.splice(0, log.length - ATTEMPT_LOG_MAX);
         localStorage.setItem(ATTEMPT_LOG_KEY, JSON.stringify(log));
       } catch (e) { console.error(e); }
       updateCountsUI();
     }
+
+    function buildAttemptLogExportPayload(log) {
+      const totalAttempts = log.length;
+      const correctCount = log.filter(r => r.correct).length;
+      const accuracy = totalAttempts ? Number(((correctCount / totalAttempts) * 100).toFixed(1)) : 0;
+      const revealCount = log.filter(r => r.errorBucket === 'reveal' || r.inputKind === 'reveal' || r.userVal === '(Revealed)').length;
+      const imeDirtyCount = log.filter(r => Boolean(r.imeDirty)).length;
+
+      const missMap = new Map();
+      log.forEach(r => {
+        if (r.kind === 'word' && !r.correct && r.errorBucket !== 'reveal') {
+          const key = `${r.zh || ''}__${r.py || ''}`;
+          const cur = missMap.get(key) || { zh: r.zh, py: r.py, en: r.en, misses: 0 };
+          cur.misses++;
+          missMap.set(key, cur);
+        }
+      });
+      const topMissedWords = [...missMap.values()].sort((a, b) => b.misses - a.misses).slice(0, 10);
+
+      const localDates = log.map(r => r.localTs || r.ts).filter(Boolean).sort();
+      const dateRangeLocal = localDates.length
+        ? { start: localDates[0], end: localDates[localDates.length - 1] }
+        : { start: null, end: null };
+
+      return {
+        summary: {
+          totalAttempts,
+          accuracy,
+          revealCount,
+          imeDirtyCount,
+          topMissedWords,
+          dateRangeLocal
+        },
+        attempts: log
+      };
+    }
+
     function downloadTextFile(filename, content, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
+
     function buildGeminiFreeFocusReport() {
       const log = loadAttemptLog();
       const freeRows = log.filter(r => r.kind === 'word' && r.mode === 'free');
@@ -1555,9 +1667,9 @@
 
     function renderCard() {
       const stage = document.getElementById('mainStage');
-      if (!currentCard || currentCard.type === 'empty_words') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button></div>`; return; }
-      if (currentCard.type === 'need_match_warmup') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Warm up in Match first</div><div style="font-size:14.5px;color:var(--muted);">Get ${currentCard.mode === 'tone' ? '1' : '2'} right in Match, or switch Filter to All (Ungated).</div><button class="primary-btn" style="max-width:220px;" onclick="setModeTab('mc')">Go to Match</button></div>`; return; }
-      if (currentCard.type === 'empty_sentences') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">No sentences unlocked</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('sentences');">Open Sentences</button></div>`; return; }
+      if (!currentCard || currentCard.type === 'empty_words') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button></div>`; promptRenderedAt = Date.now(); pendingImeBypass = false; return; }
+      if (currentCard.type === 'need_match_warmup') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Warm up in Match first</div><div style="font-size:14.5px;color:var(--muted);">Get ${currentCard.mode === 'tone' ? '1' : '2'} right in Match, or switch Filter to All (Ungated).</div><button class="primary-btn" style="max-width:220px;" onclick="setModeTab('mc')">Go to Match</button></div>`; promptRenderedAt = Date.now(); pendingImeBypass = false; return; }
+      if (currentCard.type === 'empty_sentences') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">No sentences unlocked</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('sentences');">Open Sentences</button></div>`; promptRenderedAt = Date.now(); pendingImeBypass = false; return; }
       if (currentCard.type === 'sentence') { renderSentenceCard(stage); return; }
 
       const { word, route, mode, options } = currentCard;
@@ -1573,6 +1685,8 @@
 
       stage.innerHTML = `<div class="${cls}"><div id="cardPromptArea">${renderTargetStrip(route)}<div class="study-surface"><h1 class="exhibit-prompt ${route.promptType === 'en' ? 'serif' : ''} ${prompt.length > 14 ? 'medium' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div></div><div id="feedbackSlot"></div></div>`;
       const inp = document.getElementById('freeAnswerInput'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitFreeAnswer(); });
+      promptRenderedAt = Date.now();
+      pendingImeBypass = false;
     }
 
     function renderSentenceCard(stage) {
@@ -1588,15 +1702,71 @@
       }
       stage.innerHTML = `<div class="${cls}"><div id="cardPromptArea">${renderTargetStrip(route)}<div class="study-surface"><h1 class="exhibit-prompt medium ${route.promptType === 'en' ? 'serif' : ''}">${escapeHtml(prompt)}</h1>${inputHtml}</div></div><div id="feedbackSlot"></div></div>`;
       const inp = document.getElementById('sentenceFreeInput'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitSentenceFree(); });
+      promptRenderedAt = Date.now();
+      pendingImeBypass = false;
+    }
+
+    function showImeGuardNudge(userVal, onContinueWithoutPenalty) {
+      const area = document.getElementById('cardPromptArea');
+      if (!area) return;
+      let box = document.getElementById('imeGuardBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'imeGuardBox';
+        box.className = 'ime-guard-note';
+        area.appendChild(box);
+      }
+      box.innerHTML = `
+        <div><strong>Finish IME composition?</strong> Detected stray Zhuyin, spacing, or script artifacts in “${escapeHtml(userVal)}”.</div>
+        <div class="ime-guard-actions">
+          <button type="button" class="pill-action" style="flex:1;" onclick="document.getElementById('freeAnswerInput')?.focus()">Keep Typing</button>
+          <button type="button" class="pill-action primary" id="imeContinueBtn" style="flex:1;">Grade (No Penalty)</button>
+        </div>
+      `;
+      document.getElementById('imeContinueBtn').onclick = onContinueWithoutPenalty;
     }
 
     document.getElementById('mainStage').addEventListener('focusin', e => { if (e.target.matches('.answer-input')) setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120); });
     window.pickChunk = i => { const [item] = poolChunks.splice(i, 1); if (item !== undefined) selectedChunks.push(item); renderCard(); };
     window.removeChunk = i => { const [item] = selectedChunks.splice(i, 1); if (item !== undefined) poolChunks.push(item); renderCard(); };
 
-    window.submitChoice = id => { if (answered) return; const { word, mode, options } = currentCard; const p = options.find(o => String(o.id) === String(id)); gradeWord(mode === 'tone' ? normalizePy(id) === normalizePy(word.py) : String(id) === String(word.id), p ? p.label : String(id)); };
-    window.submitFreeAnswer = () => { if (answered) return; const inp = document.getElementById('freeAnswerInput'); const v = (inp?.value || '').trim(); if (!v) return; inp?.blur(); const { word, route } = currentCard; gradeWord(route.target === 'char' ? cleanZh(v) === cleanZh(word.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(word.py) : checkEnglishMatch(v, word.en), v); };
-    window.revealUnknown = () => { if (answered) return; document.getElementById('freeAnswerInput')?.blur(); gradeWord(false, '(Revealed)'); };
+    window.submitChoice = id => {
+      if (answered) return;
+      const { word, mode, options } = currentCard;
+      const p = options.find(o => String(o.id) === String(id));
+      const ok = mode === 'tone' ? normalizePy(id) === normalizePy(word.py) : String(id) === String(word.id);
+      gradeWord(ok, p ? p.label : String(id), { inputKind: mode === 'tone' ? 'tone' : 'mc', imeDirty: false });
+    };
+
+    window.submitFreeAnswer = () => {
+      if (answered) return;
+      const inp = document.getElementById('freeAnswerInput');
+      const v = (inp?.value || '').trim();
+      if (!v) return;
+      const { word, route } = currentCard;
+      const inputKind = route.target === 'char' ? 'free_char' : route.target === 'py' ? 'free_py' : 'free_en';
+      const imeDirty = detectImeDirty(v, inputKind);
+
+      if (imeDirty && (inputKind === 'free_char' || inputKind === 'free_py') && !pendingImeBypass) {
+        showImeGuardNudge(v, () => {
+          pendingImeBypass = true;
+          inp?.blur();
+          const ok = route.target === 'char' ? cleanZh(v) === cleanZh(word.zh) : normalizePy(v) === normalizePy(word.py);
+          gradeWord(ok, v, { inputKind, imeDirty: true, skipPenaltyOnMiss: true });
+        });
+        return;
+      }
+
+      inp?.blur();
+      const ok = route.target === 'char' ? cleanZh(v) === cleanZh(word.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(word.py) : checkEnglishMatch(v, word.en);
+      gradeWord(ok, v, { inputKind, imeDirty });
+    };
+
+    window.revealUnknown = () => {
+      if (answered) return;
+      document.getElementById('freeAnswerInput')?.blur();
+      gradeWord(false, '(Revealed)', { inputKind: 'reveal', imeDirty: false });
+    };
 
     function diagnoseWordNote(userVal, word, route) {
       if (route.target === 'char') {
@@ -1610,15 +1780,47 @@
       return '';
     }
 
-    function gradeWord(isCorrect, userVal) {
+    function gradeWord(isCorrect, userVal, meta = {}) {
       answered = true;
       const { word, route, mode } = currentCard;
       ensureWordTracking(word); word.attempts = (word.attempts || 0) + 1;
       const rEntry = word.matrix[route.id], prev = getBoxLevel(word, route.id, mode);
-      if (isCorrect) { const n = Math.min(3, prev + 1); rEntry.modes[mode] = n; rEntry.level = n; if (n === 3) { rEntry.intervalIdx = Math.min((rEntry.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1); rEntry.nextReview = Date.now() + INTERVAL_DAYS[rEntry.intervalIdx] * DAY_MS; } }
-      else { rEntry.modes[mode] = 0; rEntry.level = 0; rEntry.intervalIdx = 0; rEntry.nextReview = 0; if (mode === 'free' && rEntry.modes.mc >= FREE_UNLOCK_LEVEL) rEntry.modes.mc = 1; }
+      const inputKind = meta.inputKind || (mode === 'mc' ? 'mc' : mode === 'tone' ? 'tone' : 'free_en');
+      const imeDirty = Boolean(meta.imeDirty);
+      const errorBucket = classifyErrorBucket(isCorrect, userVal, inputKind, imeDirty, word, route);
 
-      appendAttemptLog({ kind: 'word', zh: word.zh, py: word.py, en: word.en, mode, routeId: route.id, target: route.target, correct: Boolean(isCorrect), userVal: String(userVal || ''), prevBoxLvl: prev, nextBoxLvl: rEntry.modes[mode] });
+      if (isCorrect) {
+        const n = Math.min(3, prev + 1);
+        rEntry.modes[mode] = n;
+        rEntry.level = n;
+        if (n === 3) {
+          rEntry.intervalIdx = Math.min((rEntry.intervalIdx || 0) + 1, INTERVAL_DAYS.length - 1);
+          rEntry.nextReview = Date.now() + INTERVAL_DAYS[rEntry.intervalIdx] * DAY_MS;
+        }
+      } else if (!meta.skipPenaltyOnMiss) {
+        rEntry.modes[mode] = 0;
+        rEntry.level = 0;
+        rEntry.intervalIdx = 0;
+        rEntry.nextReview = 0;
+        if (mode === 'free' && rEntry.modes.mc >= FREE_UNLOCK_LEVEL) rEntry.modes.mc = 1;
+      }
+
+      appendAttemptLog({
+        kind: 'word',
+        zh: word.zh,
+        py: word.py,
+        en: word.en,
+        mode,
+        routeId: route.id,
+        target: route.target,
+        correct: Boolean(isCorrect),
+        userVal: String(userVal || ''),
+        prevBoxLvl: prev,
+        nextBoxLvl: rEntry.modes[mode],
+        inputKind,
+        imeDirty,
+        errorBucket
+      });
       saveState();
 
       const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
@@ -1656,16 +1858,56 @@
       if (!Array.isArray(word.etymology) || !word.etymology.length) fetchAndCacheWordEtymology(word, true);
     }
 
-    window.submitSentenceChunks = () => { if (answered) return; const { sentence, route } = currentCard; const j = selectedChunks.join(' '); gradeSentence(route.target === 'char' ? cleanZh(selectedChunks.join('')) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(j) === normalizePy(sentence.py) : cleanEnglishSentence(j) === cleanEnglishSentence(sentence.en), j || '(Empty)'); };
-    window.submitSentenceFree = () => { if (answered) return; const inp = document.getElementById('sentenceFreeInput'); const v = (inp?.value || '').trim(); if (!v) return; inp?.blur(); const { sentence, route } = currentCard; gradeSentence(route.target === 'char' ? cleanZh(v) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(sentence.py) : checkEnglishMatch(v, sentence.en), v); };
-    window.revealSentence = () => { if (answered) return; document.getElementById('sentenceFreeInput')?.blur(); gradeSentence(false, '(Revealed)'); };
+    window.submitSentenceChunks = () => {
+      if (answered) return;
+      const { sentence, route } = currentCard;
+      const j = selectedChunks.join(' ');
+      const inputKind = route.target === 'char' ? 'free_char' : route.target === 'py' ? 'free_py' : 'free_en';
+      const ok = route.target === 'char' ? cleanZh(selectedChunks.join('')) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(j) === normalizePy(sentence.py) : cleanEnglishSentence(j) === cleanEnglishSentence(sentence.en);
+      gradeSentence(ok, j || '(Empty)', { inputKind, imeDirty: detectImeDirty(j, inputKind) });
+    };
 
-    function gradeSentence(isCorrect, userVal) {
+    window.submitSentenceFree = () => {
+      if (answered) return;
+      const inp = document.getElementById('sentenceFreeInput');
+      const v = (inp?.value || '').trim();
+      if (!v) return;
+      inp?.blur();
+      const { sentence, route } = currentCard;
+      const inputKind = route.target === 'char' ? 'free_char' : route.target === 'py' ? 'free_py' : 'free_en';
+      const ok = route.target === 'char' ? cleanZh(v) === cleanZh(sentence.zh) : route.target === 'py' ? normalizePy(v) === normalizePy(sentence.py) : checkEnglishMatch(v, sentence.en);
+      gradeSentence(ok, v, { inputKind, imeDirty: detectImeDirty(v, inputKind) });
+    };
+
+    window.revealSentence = () => {
+      if (answered) return;
+      document.getElementById('sentenceFreeInput')?.blur();
+      gradeSentence(false, '(Revealed)', { inputKind: 'reveal', imeDirty: false });
+    };
+
+    function gradeSentence(isCorrect, userVal, meta = {}) {
       answered = true;
       const { sentence, route } = currentCard;
       sentence.chunkStreak = isCorrect ? (sentence.chunkStreak || 0) + 1 : 0;
       state.words.forEach(w => { if (w.zh && sentence.zh.includes(w.zh)) { ensureWordTracking(w); w.matrix[route.id].modes.sentence = isCorrect ? Math.min(3, getBoxLevel(w, route.id, 'sentence') + 1) : 0; } });
-      appendAttemptLog({ kind: 'sentence', zh: sentence.zh, py: sentence.py, en: sentence.en, mode: 'sentence', routeId: route.id, target: route.target, correct: Boolean(isCorrect), userVal: String(userVal || ''), chunkStreak: sentence.chunkStreak });
+      const inputKind = meta.inputKind || 'free_en';
+      const imeDirty = Boolean(meta.imeDirty);
+      const errorBucket = classifyErrorBucket(isCorrect, userVal, inputKind, imeDirty, sentence, route);
+      appendAttemptLog({
+        kind: 'sentence',
+        zh: sentence.zh,
+        py: sentence.py,
+        en: sentence.en,
+        mode: 'sentence',
+        routeId: route.id,
+        target: route.target,
+        correct: Boolean(isCorrect),
+        userVal: String(userVal || ''),
+        chunkStreak: sentence.chunkStreak,
+        inputKind,
+        imeDirty,
+        errorBucket
+      });
       saveState();
 
       const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
@@ -1717,7 +1959,7 @@
     document.getElementById('genAiSentencesBtn').addEventListener('click', async () => { const m=document.getElementById('sentenceMsg'); if(!state.apiKey){m.textContent='Add API key first.';return;} const info=getMasteryTierInfo(), list=[...buildAllowedActiveChars()].filter(c=>/[\u4e00-\u9fff]/.test(c)).join(''); m.textContent='Generating…'; try{ const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`Create 10 Taiwan Mandarin sentences (${info.lengthGuide}) in Traditional Chinese using ONLY [${list}]. JSON [{zh,py,en}].`}]}],generationConfig:{responseMimeType:'application/json'}})}); const items=JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text||'[]'); let k=0; items.forEach(i=>{if(i.zh&&i.py&&i.en&&!state.sentences.some(s=>cleanZh(s.zh)===cleanZh(i.zh))){state.sentences.push({id:Date.now()+Math.random(),zh:i.zh.trim(),py:i.py.trim(),en:i.en.trim(),chunkStreak:0});k++;}}); saveState(); m.textContent=`Added ${k}.`; }catch(e){m.textContent=e.message;} });
     document.getElementById('exportGeminiReportBtn').addEventListener('click', () => { downloadTextFile(`gemini-free-focus-${new Date().toISOString().slice(0,10)}.md`, buildGeminiFreeFocusReport(), 'text/markdown;charset=utf-8;'); document.getElementById('dataMsg').textContent='Exported.'; });
     document.getElementById('exportFreeMissesCsvBtn').addEventListener('click', () => { const misses=loadAttemptLog().filter(r=>r.kind==='word'&&r.mode==='free'&&!r.correct); const rows=[['ts','zh','py','en','routeId','userVal'],...misses.map(r=>[r.ts,r.zh,r.py,r.en,r.routeId,r.userVal||''])]; downloadTextFile(`free-misses-${new Date().toISOString().slice(0,10)}.csv`,rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv;charset=utf-8;'); });
-    document.getElementById('exportAttemptLogJsonBtn').addEventListener('click', () => { const log=loadAttemptLog(); downloadTextFile(`chinese-attempt-log-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(log,null,2),'application/json'); });
+    document.getElementById('exportAttemptLogJsonBtn').addEventListener('click', () => { const log=loadAttemptLog(); const payload=buildAttemptLogExportPayload(log); downloadTextFile(`chinese-attempt-log-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(payload,null,2),'application/json'); document.getElementById('dataMsg').textContent=`Exported ${log.length} attempts.`; });
     document.getElementById('clearAttemptLogBtn').addEventListener('click', () => { if(confirm('Clear log?')){localStorage.removeItem(ATTEMPT_LOG_KEY);updateCountsUI();} });
     document.getElementById('exportJsonBtn').addEventListener('click', () => { downloadTextFile(`chinese-study-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(state,null,2),'application/json'); });
     document.getElementById('copyWordsTextBtn').addEventListener('click', async () => { try{await navigator.clipboard.writeText(state.words.map(w=>`${w.zh} | ${w.py} | ${w.en} | ${w.theme||'General'}`).join('\n'));document.getElementById('backupMsg').textContent='Copied.';}catch{} });
