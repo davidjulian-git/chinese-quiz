@@ -961,7 +961,7 @@
 
     <div id="mainStage"></div>
 
-    <footer class="version-footnote" id="versionFootnote">v8.5</footer>
+    <footer class="version-footnote" id="versionFootnote">v8.6</footer>
   </div>
 
   <!-- Speed Round Modal -->
@@ -1001,10 +1001,10 @@
             <div style="display:flex;flex-direction:column;gap:4px;">
               <label for="filterSelect" style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Deck Filter</label>
               <select id="filterSelect" aria-label="Filter deck">
-                <option value="due">Due</option>
+                <option value="due">Due (Gated)</option>
                 <option value="free_batch">Free Batch (15)</option>
                 <option value="weekly_free">Weekly Free Sweep</option>
-                <option value="all">All</option>
+                <option value="all">All (Ungated)</option>
                 <option value="graduated">Mastered ★</option>
               </select>
             </div>
@@ -1139,8 +1139,8 @@
 
   <script>
     const BUILD_INFO = {
-      version: 'v8.5',
-      uploadedAt: 'Attempt History + Gemini Free-Focus Export + Speed Round'
+      version: 'v8.6',
+      uploadedAt: 'Ladder Gating (Match -> Tone -> Free -> Sentence) + Attempt Log'
     };
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
@@ -1152,7 +1152,8 @@
     const ATTEMPT_LOG_MAX = 2000;
     const SPEED_DURATION_SEC = 60;
     const FREE_BATCH_CAP = 15;
-    const MATCH_UNLOCK_LEVEL = 2;
+    const TONE_UNLOCK_LEVEL = 1;
+    const FREE_UNLOCK_LEVEL = 2;
 
     const LEVEL_LABELS = {
       0: '0 · New',
@@ -1636,13 +1637,30 @@
       return maxLvl;
     }
 
+    /* === LADDER GATING HELPERS === */
+    function isToneUnlockedForWord(word, routeChoice = 'mixed') {
+      if (routeChoice && routeChoice !== 'mixed') {
+        const mc = getBoxLevel(word, routeChoice, 'mc');
+        const tn = getBoxLevel(word, routeChoice, 'tone');
+        return mc >= TONE_UNLOCK_LEVEL || tn > 0;
+      }
+      return getMaxMatchLevel(word) >= TONE_UNLOCK_LEVEL || getMaxFreeLevel(word) > 0;
+    }
+
     function isWordFreeReady(word, routeChoice = 'mixed') {
       if (routeChoice && routeChoice !== 'mixed') {
         const routeMatch = getBoxLevel(word, routeChoice, 'mc');
         const routeFree = getBoxLevel(word, routeChoice, 'free');
-        return routeMatch >= MATCH_UNLOCK_LEVEL || routeFree > 0 || getTotalMatchPoints(word) >= 3;
+        return routeMatch >= FREE_UNLOCK_LEVEL || routeFree > 0;
       }
-      return getMaxMatchLevel(word) >= MATCH_UNLOCK_LEVEL || getTotalMatchPoints(word) >= 3 || getMaxFreeLevel(word) > 0;
+      return getMaxMatchLevel(word) >= FREE_UNLOCK_LEVEL || getMaxFreeLevel(word) > 0;
+    }
+
+    function isModeUnlockedForWord(word, mode, routeChoice = 'mixed') {
+      if (mode === 'mc') return true;
+      if (mode === 'tone') return isToneUnlockedForWord(word, routeChoice);
+      if (mode === 'free') return isWordFreeReady(word, routeChoice);
+      return true;
     }
 
     function getActiveFreeBatch(pool, routeChoice = 'mixed') {
@@ -1666,7 +1684,15 @@
       return sorted.slice(0, FREE_BATCH_CAP);
     }
 
+    function getFreeGatedSentenceWords() {
+      return state.words.filter(w => getMaxFreeLevel(w) >= 1);
+    }
+
     function getActiveSentenceWords() {
+      const freeWords = getFreeGatedSentenceWords();
+      if (freeWords.length >= 3) {
+        return freeWords.sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
+      }
       return state.words
         .filter(isWordTouched)
         .sort((a, b) => countCorrectEngagements(b) - countCorrectEngagements(a));
@@ -1719,6 +1745,22 @@
       const chars = [...String(sentence.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
       if (!chars.length) return false;
       return chars.every(ch => allowedChars.has(ch));
+    }
+
+    function getSentencePoolForCurrentFilter() {
+      const filterMode = document.getElementById('filterSelect').value;
+      if (filterMode === 'all') return state.sentences;
+      const freeWords = getFreeGatedSentenceWords();
+      if (freeWords.length > 0) {
+        const freeChars = new Set(BASE_GLUE_CHARS);
+        freeWords.forEach(w => [...w.zh].forEach(ch => freeChars.add(ch)));
+        const strictlyFree = state.sentences.filter(s => {
+          const chars = [...String(s.zh || '')].filter(ch => /[\u4e00-\u9fff]/.test(ch));
+          return chars.length > 0 && chars.every(ch => freeChars.has(ch));
+        });
+        if (strictlyFree.length > 0) return strictlyFree;
+      }
+      return getUnlockedSentences();
     }
 
     function getUnlockedSentences() {
@@ -1826,7 +1868,7 @@
       const filterEl = document.getElementById('filterSelect');
       const orderEl = document.getElementById('orderSelect');
       const routeEl = document.getElementById('routeSelect');
-      const filterText = filterEl?.selectedOptions?.[0]?.textContent || 'Due';
+      const filterText = filterEl?.selectedOptions?.[0]?.textContent || 'Due (Gated)';
       const orderText = orderEl?.selectedOptions?.[0]?.textContent || 'Smart Queue';
       const routeText = routeEl?.selectedOptions?.[0]?.textContent || 'All Routes';
       const el = document.getElementById('sessionSummary');
@@ -1873,10 +1915,10 @@
       const prev = sel.value;
       const themes = [...new Set(state.words.map(w => w.theme).filter(Boolean))].sort();
       sel.innerHTML = `
-        <option value="due">Due</option>
+        <option value="due">Due (Gated)</option>
         <option value="free_batch">Free Batch (15)</option>
         <option value="weekly_free">Weekly Free Sweep</option>
-        <option value="all">All</option>
+        <option value="all">All (Ungated)</option>
         <option value="graduated">Mastered ★</option>
         ${themes.map(t => `<option value="theme:${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
       `;
@@ -1919,31 +1961,37 @@
 
     function getFilteredWords() {
       const f = document.getElementById('filterSelect').value;
+      const mode = state.mode || 'free';
       const routeChoice = document.getElementById('routeSelect').value;
       const now = Date.now();
 
       if (f === 'all') return state.words;
+
+      let basePool;
       if (f === 'free_batch') {
-        return getActiveFreeBatch(state.words, routeChoice);
-      }
-      if (f === 'weekly_free') {
-        return state.words.filter(w => isWordFreeReady(w, routeChoice));
-      }
-      if (f === 'graduated') {
-        return state.words.filter(hasGoldStar);
-      }
-      if (f.startsWith('theme:')) {
+        basePool = getActiveFreeBatch(state.words, routeChoice);
+      } else if (f === 'weekly_free') {
+        basePool = state.words.filter(w => isWordFreeReady(w, routeChoice));
+      } else if (f === 'graduated') {
+        basePool = state.words.filter(hasGoldStar);
+      } else if (f.startsWith('theme:')) {
         const th = f.slice(6);
-        return state.words.filter(w => w.theme === th);
-      }
-      return state.words.filter(w => {
-        if (!hasGoldStar(w)) return true;
-        const m = w.matrix || {};
-        return ROUTES.some(rt => {
-          const rEntry = m[rt.id];
-          return rEntry && rEntry.nextReview && rEntry.nextReview <= now;
+        basePool = state.words.filter(w => w.theme === th);
+      } else {
+        basePool = state.words.filter(w => {
+          if (!hasGoldStar(w)) return true;
+          const m = w.matrix || {};
+          return ROUTES.some(rt => {
+            const rEntry = m[rt.id];
+            return rEntry && rEntry.nextReview && rEntry.nextReview <= now;
+          });
         });
-      });
+      }
+
+      if (f !== 'graduated' && mode !== 'mc') {
+        basePool = basePool.filter(w => isModeUnlockedForWord(w, mode, routeChoice));
+      }
+      return basePool;
     }
 
     function selectWordFromPool(pool, mode) {
@@ -2005,19 +2053,18 @@
       const routeChoice = document.getElementById('routeSelect').value;
 
       if (mode === 'sentence') {
-        const activeWords = getActiveSentenceWords();
-        const unlocked = getUnlockedSentences();
-        if (!activeWords.length || !unlocked.length) {
+        const sentencePool = getSentencePoolForCurrentFilter();
+        if (!sentencePool.length) {
           currentCard = {
             type: 'empty_sentences',
-            activeCount: activeWords.length,
+            activeCount: getActiveSentenceWords().length,
             totalSentences: state.sentences.length
           };
           renderCard();
           return;
         }
 
-        const s = unlocked[Math.floor(Math.random() * unlocked.length)];
+        const s = sentencePool[Math.floor(Math.random() * sentencePool.length)];
         const routeObj = routeChoice !== 'mixed'
           ? (ROUTES.find(r => r.id === routeChoice) || ROUTES[0])
           : ROUTES[Math.floor(Math.random() * ROUTES.length)];
@@ -2035,7 +2082,7 @@
           sentence: s,
           route: routeObj,
           useBlocks,
-          unlockedCount: unlocked.length
+          unlockedCount: sentencePool.length
         };
 
         if (useBlocks) {
@@ -2053,15 +2100,20 @@
       }
 
       const pool = getFilteredWords();
+      const filterMode = document.getElementById('filterSelect').value;
       if (!pool.length) {
-        currentCard = { type: 'empty_words', mode };
+        if (filterMode !== 'all' && (mode === 'free' || mode === 'tone')) {
+          currentCard = { type: 'need_match_warmup', mode };
+        } else {
+          currentCard = { type: 'empty_words', mode };
+        }
         renderCard();
         return;
       }
 
       const word = selectWordFromPool(pool, mode);
       if (!word) {
-        currentCard = { type: 'need_match_warmup' };
+        currentCard = { type: 'need_match_warmup', mode };
         renderCard();
         return;
       }
@@ -2364,13 +2416,17 @@ Return a JSON array of objects in character order.`;
       const stage = document.getElementById('mainStage');
 
       if (currentCard && currentCard.type === 'need_match_warmup') {
+        const modeLabel = currentCard.mode === 'tone' ? 'Tone' : 'Free';
+        const reqText = currentCard.mode === 'tone'
+          ? 'Get 1 right in <strong>Match</strong> on a few words to unlock <strong>Tone</strong> (or switch Deck Filter to <strong>All (Ungated)</strong>).'
+          : 'Get 2 right in <strong>Match</strong> on a few words to unlock <strong>Free</strong> (or switch Deck Filter to <strong>All (Ungated)</strong>).';
         stage.innerHTML = `
           <div class="placard">
             <div class="placard-stripe"></div>
             <div class="empty-state">
-              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Warm Up in Match First</div>
+              <div style="font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">${modeLabel} Gated Behind Match</div>
               <div style="font-size:13.5px;color:var(--muted);max-width:310px;line-height:1.5;">
-                No words have reached <strong>Level 2 (Learning)</strong> in <strong>Match</strong> yet for this route. Get 2 right in <strong>Match</strong> on a few words and they will automatically unlock into your 15-word <strong>Free</strong> batch.
+                ${reqText}
               </div>
               <button class="pill-btn menu-btn" onclick="switchToMatchWarmup()">Start Match Warm-Up</button>
             </div>
@@ -2406,10 +2462,10 @@ Return a JSON array of objects in character order.`;
       if (currentCard.type === 'empty_sentences') {
         const { activeCount, totalSentences } = currentCard;
         const explanation = activeCount === 0
-          ? 'Review or practice a few words in <strong>Free</strong> or <strong>Match</strong> mode first so sentences only use words you are actively working on.'
+          ? 'Build some <strong>Match</strong> and <strong>Free</strong> progress first so sentences can unlock along your ladder.'
           : totalSentences > 0
-            ? `You have <strong>${activeCount}</strong> reviewed words, and ${totalSentences} sentences in your repository. Tap below to add 10 mastery-scaled sentences.`
-            : `You have <strong>${activeCount}</strong> reviewed words ready. Tap below to add your first 10 mastery-scaled sentences to the repository.`;
+            ? `You have <strong>${activeCount}</strong> pool words, and ${totalSentences} sentences in your repository. Tap below to add 10 mastery-scaled sentences.`
+            : `You have <strong>${activeCount}</strong> pool words ready. Tap below to add your first 10 mastery-scaled sentences to the repository.`;
         stage.innerHTML = `
           <div class="placard">
             <div class="placard-stripe"></div>
@@ -2520,7 +2576,7 @@ Return a JSON array of objects in character order.`;
       if (!answered) {
         if (useBlocks) {
           bodyHtml = `
-            <div class="route-caption">${route.label} · Blocks (${unlockedCount} in repository)</div>
+            <div class="route-caption">${route.label} · Blocks (${unlockedCount} in pool)</div>
             <div class="chunk-tray">
               ${selectedChunks.length
                 ? selectedChunks.map((c, idx) => `<button class="${chipClass}" onclick="removeChunk(${idx})">${escapeHtml(c)}</button>`).join('')
@@ -2539,7 +2595,7 @@ Return a JSON array of objects in character order.`;
                               route.target === 'py'   ? 'Type Pinyin with tone marks…' :
                                                         'Type English translation…';
           bodyHtml = `
-            <div class="route-caption">${route.label} · Write-In (${unlockedCount} in repository)</div>
+            <div class="route-caption">${route.label} · Write-In (${unlockedCount} in pool)</div>
             <input id="sentenceFreeInput" class="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${placeholder}" />
             <div class="btn-row">
               <button class="action secondary" onclick="revealSentence()">Reveal</button>
@@ -2656,7 +2712,7 @@ Return a JSON array of objects in character order.`;
           rEntry.intervalIdx = 0;
           rEntry.nextReview = Date.now() + INTERVAL_DAYS[0] * DAY_MS;
           statusBadge = `<span class="grad-pill up">3 · KNOWLEDGE (3D)</span>`;
-        } else if (mode === 'mc' && nextBoxLvl === MATCH_UNLOCK_LEVEL) {
+        } else if (mode === 'mc' && nextBoxLvl === FREE_UNLOCK_LEVEL) {
           statusBadge = `<span class="grad-pill up">2 · FREE UNLOCKED</span>`;
         } else {
           statusBadge = `<span class="grad-pill prog">${escapeHtml(LEVEL_LABELS[nextBoxLvl])}</span>`;
@@ -2672,7 +2728,7 @@ Return a JSON array of objects in character order.`;
         rEntry.level = 0;
         rEntry.intervalIdx = 0;
         rEntry.nextReview = 0;
-        if (mode === 'free' && rEntry.modes.mc >= MATCH_UNLOCK_LEVEL) {
+        if (mode === 'free' && rEntry.modes.mc >= FREE_UNLOCK_LEVEL) {
           rEntry.modes.mc = 1;
         }
         statusBadge = wasKnowledge
