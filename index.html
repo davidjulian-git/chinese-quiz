@@ -880,11 +880,11 @@
     <div id="mainStage"></div>
 
     <footer class="session-footer">
-      <span id="progressLabel">0 of 0</span>
+      <span id="progressLabel">0 words</span>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.5</span>
+      <span class="version-footnote" id="versionFootnote">v9.6</span>
     </footer>
   </div>
 
@@ -1086,7 +1086,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.5' };
+    const BUILD_INFO = { version: 'v9.6' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1199,7 +1199,7 @@
       'ma': 'ㄇㄚ', 'mo': 'ㄇㄛ', 'me': 'ㄇㄜ', 'mai': 'ㄇㄞ', 'mei': 'ㄇㄟ', 'mao': 'ㄇㄠ', 'mou': 'ㄇㄡ', 'man': 'ㄇㄢ', 'men': 'ㄇㄣ', 'mang': 'ㄇㄤ', 'meng': 'ㄇㄥ', 'mi': 'ㄇㄧ', 'mie': 'ㄇㄧㄝ', 'miao': 'ㄇㄧㄠ', 'miu': 'ㄇㄧㄡ', 'mian': 'ㄇㄧㄢ', 'min': 'ㄇㄧㄣ', 'ming': 'ㄇㄧㄥ', 'mu': 'ㄇㄨ',
       'fa': 'ㄈㄚ', 'fo': 'ㄈㄛ', 'fei': 'ㄈㄟ', 'fou': 'ㄈㄡ', 'fan': 'ㄈㄢ', 'fen': 'ㄈㄣ', 'fang': 'ㄈㄤ', 'feng': 'ㄈㄥ', 'fu': 'ㄈㄨ',
       'da': 'ㄉㄚ', 'de': 'ㄉㄜ', 'dai': 'ㄉㄞ', 'dei': 'ㄉㄟ', 'dao': 'ㄉㄠ', 'dou': 'ㄉㄡ', 'dan': 'ㄉㄢ', 'den': 'ㄉㄣ', 'dang': 'ㄉㄤ', 'deng': 'ㄉㄥ', 'di': 'ㄉㄧ', 'die': 'ㄉㄧㄝ', 'diao': 'ㄉㄧㄠ', 'diu': 'ㄉㄧㄡ', 'dian': 'ㄉㄧㄢ', 'ding': 'ㄉㄧㄥ', 'du': 'ㄉㄨ', 'duo': 'ㄉㄨㄛ', 'dui': 'ㄉㄨㄟ', 'duan': 'ㄉㄨㄢ', 'dun': 'ㄉㄨㄣ', 'dong': 'ㄉㄨㄥ',
-      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄊㄨ', 'tuo': 'ㄊㄨㄛ', 'tui': 'ㄊㄨㄟ', 'tuan': 'ㄉㄨㄢ', 'tun': 'ㄉㄨㄣ', 'tong': 'ㄉㄨㄥ',
+      'ta': 'ㄊㄚ', 'te': 'ㄊㄜ', 'tai': 'ㄊㄞ', 'tao': 'ㄊㄠ', 'tou': 'ㄊㄡ', 'tan': 'ㄊㄢ', 'tang': 'ㄊㄤ', 'teng': 'ㄊㄥ', 'ti': 'ㄊㄧ', 'tie': 'ㄊㄧㄝ', 'tiao': 'ㄊㄧㄠ', 'tian': 'ㄊㄧㄢ', 'ting': 'ㄊㄧㄥ', 'tu': 'ㄉㄨ', 'tuo': 'ㄉㄨㄛ', 'tui': 'ㄉㄨㄟ', 'tuan': 'ㄉㄨㄢ', 'tun': 'ㄉㄨㄣ', 'tong': 'ㄉㄨㄥ',
       'na': 'ㄋㄚ', 'ne': 'ㄋㄜ', 'nai': 'ㄋㄞ', 'nei': 'ㄋㄟ', 'nao': 'ㄋㄠ', 'nou': 'ㄋㄡ', 'nan': 'ㄋㄢ', 'nen': 'ㄋㄣ', 'nang': 'ㄋㄤ', 'neng': 'ㄋㄥ', 'ni': 'ㄋㄧ', 'nie': 'ㄋㄧㄝ', 'niao': 'ㄋㄧㄠ', 'niu': 'ㄋㄧㄡ', 'nian': 'ㄋㄧㄢ', 'nin': 'ㄋㄧㄣ', 'niang': 'ㄋㄧㄤ', 'ning': 'ㄋㄧㄥ', 'nu': 'ㄋㄨ', 'nuo': 'ㄋㄨㄛ', 'nuan': 'ㄋㄨㄢ', 'nong': 'ㄋㄨㄥ',
       'la': 'ㄌㄚ', 'le': 'ㄌㄜ', 'lai': 'ㄌㄞ', 'lei': 'ㄌㄟ', 'lao': 'ㄌㄠ', 'lou': 'ㄌㄡ', 'lan': 'ㄌㄢ', 'lang': 'ㄌㄤ', 'leng': 'ㄌㄥ', 'li': 'ㄌㄧ', 'lia': 'ㄌㄧㄚ', 'lie': 'ㄌㄧㄝ', 'liao': 'ㄌㄧㄠ', 'liu': 'ㄌㄧㄡ', 'lian': 'ㄌㄧㄢ', 'lin': 'ㄌㄧㄣ', 'liang': 'ㄌㄧㄤ', 'ling': 'ㄌㄧㄥ', 'lu': 'ㄌㄨ', 'luo': 'ㄌㄨㄛ', 'luan': 'ㄌㄨㄢ', 'lun': 'ㄌㄨㄣ', 'long': 'ㄌㄨㄥ',
       'ga': 'ㄍㄚ', 'ge': 'ㄍㄜ', 'gai': 'ㄍㄞ', 'gei': 'ㄍㄟ', 'gao': 'ㄍㄠ', 'gou': 'ㄍㄡ', 'gan': 'ㄍㄢ', 'gen': 'ㄍㄣ', 'gang': 'ㄍㄤ', 'geng': 'ㄍㄥ', 'gu': 'ㄍㄨ', 'gua': 'ㄍㄨㄚ', 'guo': 'ㄍㄨㄛ', 'guai': 'ㄍㄨㄞ', 'gui': 'ㄍㄨㄟ', 'guan': 'ㄍㄨㄢ', 'gun': 'ㄍㄨㄣ', 'guang': 'ㄍㄨㄤ', 'gong': 'ㄍㄨㄥ',
@@ -1520,11 +1520,43 @@
       set('attemptLogCount', String(loadAttemptLog().length));
       set('apiKeyStatus', state.apiKey ? 'Saved ›' : '›');
     }
+
     function updateProgressBar() {
-      const pool = getFilteredWords(); const total = pool.length;
-      let touched = 0; for (let i = 0; i < total; i++) if (isWordTouched(pool[i])) touched++;
-      document.getElementById('progressLabel').textContent = `${touched} of ${total}`;
-      document.getElementById('progressFill').style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
+      const mode = state.mode || 'free';
+      const rc = document.getElementById('routeSelect').value;
+      const labelEl = document.getElementById('progressLabel');
+      const fillEl = document.getElementById('progressFill');
+
+      if (mode === 'sentence') {
+        const total = state.sentences.length;
+        const unlocked = getSentencePoolForCurrentFilter().length;
+        labelEl.textContent = `${total} ${total === 1 ? 'sentence' : 'sentences'}`;
+        fillEl.style.width = `${total ? Math.round((unlocked / total) * 100) : 0}%`;
+        return;
+      }
+
+      if (mode === 'free') {
+        const qualified = state.words.filter(w => isWordFreeReady(w, rc));
+        const total = qualified.length;
+        const touched = qualified.filter(isWordTouched).length;
+        labelEl.textContent = `${total} Free-qualified`;
+        fillEl.style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
+        return;
+      }
+
+      if (mode === 'tone') {
+        const qualified = state.words.filter(w => isToneUnlockedForWord(w, rc));
+        const total = qualified.length;
+        const touched = qualified.filter(isWordTouched).length;
+        labelEl.textContent = `${total} Tone-qualified`;
+        fillEl.style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
+        return;
+      }
+
+      const total = state.words.length;
+      const touched = state.words.filter(isWordTouched).length;
+      labelEl.textContent = `${total} ${total === 1 ? 'word' : 'words'}`;
+      fillEl.style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
     }
 
     function getFilteredWords() {
