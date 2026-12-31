@@ -973,7 +973,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9.6</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.7</span>
     </footer>
   </div>
 
@@ -1207,9 +1207,9 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9.6' };
+    const BUILD_INFO = { version: 'v9.9.7' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const ETYM_SCHEMA_VERSION = 4;
+    const ETYM_SCHEMA_VERSION = 5;
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
     const SPEED_STATS_KEY = 'zh_study_speed_stats_v1';
@@ -1258,6 +1258,18 @@
     };
 
     const CHAR_BREAKDOWNS = {
+      '喜': {
+        shape: 'compound',
+        origin: 'Drum/stand (壴) over a mouth (口) — celebratory sound and joy.',
+        soundClue: 'Memorize xǐ (3rd tone dip); shares base with 嘻 (xī).',
+        hook: 'Drum + mouth = joy (xǐ).'
+      },
+      '歡': {
+        shape: 'compound',
+        origin: 'Meaning side 欠 (yawn/breath) + sound component 雚 (guàn) — shifted from heavy breathing to delight/joy.',
+        soundClue: '雚 is read guàn (4th tone); over time the initial shifted from g-/k- to h- and the vowel became uān (huān, 1st tone). 欠 is the meaning side, not a sound hint.',
+        hook: '雚 (guàn) → huān when paired with breathing/joy (欠).'
+      },
       '因': {
         shape: 'pictograph',
         origin: 'Mat/cushion (大) inside an enclosure (囗) — resting on a base shifted to relying on a cause (因為, 原因).',
@@ -1747,7 +1759,7 @@
 Rules:
 - "shape": "pictograph" or "compound" (no slashes).
 - "origin": what the glyph/radical actually depicts + how it shifted into modern Taiwan Mandarin.
-- "soundClue": give the character's OWN reading/tone. Name a real phonetic component or sound-mate only if it truly helps (note tone shifts); otherwise say to memorize that single syllable directly.
+- "soundClue": give the character's OWN reading/tone. If you name any phonetic component (like 雚 in 歡), ALWAYS include its Pinyin reading in parentheses (e.g. "雚 (guàn)") and briefly explain how the sound evolved to the target reading. Never claim a semantic-only radical like 欠 is a phonetic hint.
 - "hook": one short visual+sound memory bridge.
 - Never output "undefined", "unique phonetic development", "rime categories", or "no reliable sound-part clue".` }] }],
             generationConfig: { responseMimeType: 'application/json' }
