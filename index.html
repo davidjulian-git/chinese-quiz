@@ -597,10 +597,49 @@
       color: var(--ink);
     }
 
+    .etym-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .section-eyebrow {
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .etym-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .etym-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .etym-type {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .etym-list {
+      margin: 2px 0 0 18px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
     }
 
     /* Quiet Bottom Footer Progress */
@@ -934,7 +973,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9.1</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.2</span>
     </footer>
   </div>
 
@@ -1168,7 +1207,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9.1' };
+    const BUILD_INFO = { version: 'v9.9.2' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1215,6 +1254,39 @@
       '而且': { before: '這家咖啡便宜，', after: '很好喝。', hint: 'Additive detail' },
       '所以': { before: '外面在刮風，', after: '我待在家。', hint: 'Result / conclusion' },
       '反而': { before: '吃了藥之後，他沒有好轉，', after: '更累了。', hint: 'Opposite outcome' }
+    };
+
+    const CHAR_BREAKDOWNS = {
+      '但': { type: 'Phono-semantic compound', meaning: '亻 (person)', sound: '旦 (dàn)', origin: 'Originally meant honest or straightforward.' },
+      '是': { type: 'Ideographic compound', meaning: '日 (sun) + 正 (straight/true)', sound: 'shì', origin: 'To be right, true, or correct.' },
+      '可': { type: 'Pictograph / compound', meaning: '口 (mouth) + 丂', sound: 'kě', origin: 'Permitted, possible, or able.' },
+      '不': { type: 'Pictograph', meaning: 'bird / negation', sound: 'bù', origin: 'Standard negation particle.' },
+      '過': { type: 'Phono-semantic compound', meaning: '辶 (movement)', sound: '咼 (guō)', origin: 'To pass by or go over.' },
+      '如': { type: 'Phono-semantic compound', meaning: '女 (woman/person)', sound: '口 (kǒu)', origin: 'To follow, conform to, or be like.' },
+      '果': { type: 'Pictograph', meaning: '木 (tree) + 田 (fruit)', sound: 'guǒ', origin: 'Fruit on a tree; result or outcome.' },
+      '錯': { type: 'Phono-semantic compound', meaning: '釒/金 (metal)', sound: '昔 (xī)', origin: 'Grindstone / plating; mistaken or wrong.' },
+      '大': { type: 'Pictograph', meaning: 'person with outstretched arms', sound: 'dà', origin: 'Large, big, or adult.' },
+      '學': { type: 'Compound', meaning: 'hands/roof + 子 (child)', sound: 'xué', origin: 'To study or learn.' },
+      '生': { type: 'Pictograph', meaning: 'sprout emerging from soil', sound: 'shēng', origin: 'Life, birth, or student.' }
+    };
+
+    const RADICAL_HOOKS = {
+      '氵': { visual: 'three water droplets (氵)', hook: 'liquid/flow' },
+      '口': { visual: 'square mouth radical (口)', hook: 'voice/eating/transliteration' },
+      '言': { visual: 'speech radical (言)', hook: 'talking/asking/language' },
+      '亻': { visual: 'person radical (亻)', hook: 'person/role' },
+      '辶': { visual: 'road/movement radical (辶)', hook: 'motion/travel/advancing' },
+      '金': { visual: 'metal radical (金/釒)', hook: 'metals/tools/precision' },
+      '木': { visual: 'tree radical (木)', hook: 'wood/plants/structure' }
+    };
+
+    const LOOKALIKES = {
+      '買': '賣 (mài, to sell — has 士 on top)',
+      '賣': '買 (mǎi, to buy — no 士 on top)',
+      '請': '清 (qīng, clear — water radical 氵 vs speech radical 言)',
+      '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
+      '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)',
+      '錯': '借 (jiè, to borrow — 昔 vs 昔/乍)'
     };
 
     const TOTAL_BOXES = ROUTES.length * 4;
@@ -1292,6 +1364,7 @@
       deepDive: { enabled: false, ungated: true, wordIds: [], notes: {} }
     };
     let sortedVocabCache = [];
+    const etymInFlight = new Set();
     let currentCard = null;
     let answered = false;
     let selectedChunks = [];
@@ -1486,6 +1559,77 @@
       }
       const rm = state.sentences.find(s => s.zh && s.zh.includes(w.zh));
       return rm ? { zh: rm.zh, py: rm.py, en: rm.en, source: 'repository' } : { zh: '', py: '', en: '', source: 'pending' };
+    }
+
+    function buildEtymologySection(word) {
+      const chars = [...String(word.zh || '')].filter(c => /[\u4e00-\u9fff]/.test(c));
+      const cachedMap = new Map((Array.isArray(word.etymology) ? word.etymology : []).map(e => [e.char, e]));
+      const entries = chars.map(ch => {
+        const cached = cachedMap.get(ch);
+        const known = CHAR_BREAKDOWNS[ch];
+        const radHook = Object.entries(RADICAL_HOOKS).find(([k]) => ch.includes(k))?.[1];
+        const lookalike = LOOKALIKES[ch];
+
+        if (cached && (cached.type || cached.meaning || cached.sound || cached.origin)) {
+          const bullets = [];
+          if (cached.meaning) bullets.push(`Meaning component: ${cached.meaning}`);
+          if (cached.sound) bullets.push(`Phonetic component: ${cached.sound}`);
+          if (cached.origin) bullets.push(cached.origin);
+          if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
+          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${cached.type ? `<span class="etym-type">· ${escapeHtml(cached.type)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
+        }
+
+        if (known) {
+          const bullets = [
+            `Meaning component: ${known.meaning}`,
+            `Phonetic component: ${known.sound}`,
+            known.origin
+          ];
+          if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
+          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} <span class="etym-type">· ${escapeHtml(known.type)}</span></div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
+        }
+
+        const bullets = [];
+        if (radHook) bullets.push(`Radical cue: ${radHook.visual} (${radHook.hook})`);
+        if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
+        if (!bullets.length) bullets.push(state.apiKey ? 'Loading component breakdown…' : 'Add a Gemini API key in Menu for auto-generated component breakdowns.');
+        return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
+      });
+
+      return `<div class="etym-section" id="etymBox-${word.id}"><div class="section-eyebrow">Character Construction &amp; Etymology</div>${entries.join('')}</div>`;
+    }
+
+    async function maybeFetchEtymology(word) {
+      if (!state.apiKey || !word?.zh) return;
+      const chars = [...String(word.zh)].filter(c => /[\u4e00-\u9fff]/.test(c));
+      const cachedChars = new Set((Array.isArray(word.etymology) ? word.etymology : []).map(e => e.char));
+      const missing = chars.filter(c => !CHAR_BREAKDOWNS[c] && !cachedChars.has(c));
+      if (!missing.length) return;
+      const key = `${word.id}__${missing.join('')}`;
+      if (etymInFlight.has(key)) return;
+      etymInFlight.add(key);
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `For Traditional Chinese characters [${missing.join(', ')}] in word "${word.zh}" (${word.py}, ${word.en}), return JSON array [{"char":"","type":"","meaning":"","sound":"","origin":""}] with concise meaning and phonetic component explanations.` }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(rawText);
+        if (Array.isArray(parsed) && parsed.length) {
+          const merged = new Map((Array.isArray(word.etymology) ? word.etymology : []).map(e => [e.char, e]));
+          parsed.forEach(item => { if (item && item.char) merged.set(item.char, item); });
+          word.etymology = [...merged.values()];
+          saveState();
+          const box = document.getElementById(`etymBox-${word.id}`);
+          if (box) box.outerHTML = buildEtymologySection(word);
+        }
+      } catch (e) {}
+      finally { etymInFlight.delete(key); }
     }
 
     function applyTheme(isDark) {
@@ -1879,8 +2023,10 @@
             <div class="reveal-en">${escapeHtml(word.en)}</div>
           </div>
           ${note ? `<div class="nuance-box"><strong>Why it fits:</strong> ${escapeHtml(note)}</div>` : ''}
+          ${buildEtymologySection(word)}
         </div>
       `;
+      maybeFetchEtymology(word);
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -1930,8 +2076,10 @@
           ${ddNote ? `<div class="nuance-box"><strong>Usage note:</strong> ${escapeHtml(ddNote)}</div>` : ''}
           <div class="hairline"></div>
           ${exHtml}
+          ${buildEtymologySection(word)}
         </div>
       `;
+      maybeFetchEtymology(word);
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
