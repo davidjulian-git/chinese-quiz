@@ -973,7 +973,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9.5</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.6</span>
     </footer>
   </div>
 
@@ -1207,9 +1207,9 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9.5' };
+    const BUILD_INFO = { version: 'v9.9.6' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const ETYM_SCHEMA_VERSION = 3;
+    const ETYM_SCHEMA_VERSION = 4;
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
     const SPEED_STATS_KEY = 'zh_study_speed_stats_v1';
@@ -1260,108 +1260,129 @@
     const CHAR_BREAKDOWNS = {
       '因': {
         shape: 'pictograph',
-        origin: 'Mat/cushion (大) inside an enclosure (囗) → leaning on a base/cause (因為, 原因).',
-        soundClue: 'Sound-mates: 姻 / 茵 (yīn, 1st tone); watch out for 恩 shifting to ēn.'
+        origin: 'Mat/cushion (大) inside an enclosure (囗) — resting on a base shifted to relying on a cause (因為, 原因).',
+        soundClue: 'Memorize yīn (1st tone flat). No phonetic part inside; shares sound family with 姻/茵.',
+        hook: 'A mat inside four walls holds everything up — "the cause" (yīn).'
       },
       '然': {
         shape: 'compound',
-        origin: 'Meat (肉/月) + dog (犬) + fire dots (灬) → roasted/settled → connector (雖然, 然後).',
-        soundClue: 'Sound-mate: 燃 (rán, 2nd tone rising); anchor on 然→燃.'
+        origin: 'Meat (肉/月) + dog (犬) + fire dots (灬) — an old roasting/settled scene, later borrowed into Taiwan Mandarin as a connector ("so / thus" in 雖然, 然後, 突然).',
+        soundClue: 'Parts don’t spell rán. Memorize rán (2nd tone rising); anchor on 燃 (rán, to burn).',
+        hook: 'Picture fire dots (灬) heating a scene until it’s "settled/so" (rán).'
       },
       '後': {
         shape: 'compound',
-        origin: 'Stride (彳) + trailing foot (夂) → behind or later in time.',
-        soundClue: 'Pair with 前 (qián) for contrast; hòu is 4th tone falling.'
+        origin: 'Stride (彳) + trailing foot (夂) — someone walking along behind, extended to "after / later."',
+        soundClue: 'Memorize hòu (4th tone falling); pair directly with 前 (qián, front/before).',
+        hook: 'Trailing foot behind a stride = "later / behind" (hòu).'
       },
       '起': {
         shape: 'compound',
-        origin: 'Stride/run (走) + 己 → rising up from a seat or starting an action.',
-        soundClue: 'Sound-mate: 杞 (qǐ, 3rd tone); 己 is a visual/historical anchor, not a direct match.'
+        origin: 'Run/move (走) + 己 — pushing yourself up from a seat, shifted to standing up or initiating an action.',
+        soundClue: 'Memorize qǐ (3rd tone dip); 己 is a visual/historical anchor, not a modern sound match.',
+        hook: 'Legs (走) getting "yourself" (己) up = rise/start (qǐ).'
       },
       '來': {
         shape: 'pictograph',
-        origin: 'Wheat stalks with drooping heads → arrival/coming → directional complement (起來).',
-        soundClue: 'Sound-mates: 徠 / 萊 (lái, 2nd tone rising).'
+        origin: 'Drooping wheat plant — symbolized harvest arriving, shifting to "to come" and upward complements (起來).',
+        soundClue: 'Memorize lái (2nd tone rising); shares base with 萊/徠.',
+        hook: 'Wheat swaying toward you = coming/arriving (lái).'
       },
       '生': {
         shape: 'pictograph',
-        origin: 'Sprout pushing out of soil → life, birth, rawness, or student.',
-        soundClue: 'Sound-mates: 牲 / 甥 (shēng, 1st tone high flat).'
+        origin: 'Plant sprouting up out of soil — covers life, birth, rawness, and students.',
+        soundClue: 'Memorize shēng (1st tone high flat); shares base with 牲/甥.',
+        hook: 'A fresh sprout shooting straight up = flat 1st tone shēng.'
       },
       '病': {
         shape: 'compound',
-        origin: 'Sickbed enclosure (疒) + 丙 → illness or medical condition.',
-        soundClue: 'Sound-mate: 丙 (bǐng) — same initial b-, tone shifts to 4th (bìng).'
+        origin: 'Sickbed enclosure (疒) + 丙 — originally fever/illness, used broadly for sickness or medical conditions.',
+        soundClue: '丙 (bǐng) gives the b- onset and -ng ending; tone drops to 4th (bìng).',
+        hook: '丙 resting under a sickbed roof (疒) = bìng (4th tone drop).'
       },
       '休': {
         shape: 'compound',
-        origin: 'Person (亻) + tree (木) → leaning against a tree to rest.',
-        soundClue: 'Sound-mate: 咻 (xiū, 1st tone high flat).'
+        origin: 'Person (亻) + tree (木) — leaning against a tree in the shade to take a break.',
+        soundClue: 'Memorize xiū (1st tone high flat); anchor with 休息 (xiūxi).',
+        hook: 'One long, flat sigh leaning on a tree = xiū.'
       },
       '息': {
         shape: 'compound',
-        origin: 'Nose/self (自) + heart (心) → breath/pause → rest (休息).',
-        soundClue: 'Sound-mates: 熄 / 媳 (xí, 2nd tone rising; 2nd syllable in 休息 often light).'
+        origin: 'Nose (自) + heart (心) — breath moving to and from the heart, shifting to pausing and resting.',
+        soundClue: 'Base reading xí (2nd tone), often light/neutral in 休息 (xiūxi).',
+        hook: 'Nose (自) + heart (心) = catching your breath (息).'
       },
       '邊': {
         shape: 'compound',
-        origin: 'Movement/edge (辵/辶) + 扁 → border, side, or edge.',
-        soundClue: 'Sound-mates: 編 / 蝙 (biān, 1st tone high flat).'
+        origin: 'Road/movement (辶) + 扁 — originally a border or territory edge, extended to directions (旁邊, 後邊).',
+        soundClue: '扁 (biǎn) supplies the sound base; 邊 shifts up to 1st tone (biān).',
+        hook: 'Walking along a flat (扁) edge = biān.'
       },
       '旁': {
         shape: 'compound',
-        origin: 'Shelter/flank (方) + side mark → beside or next to.',
-        soundClue: 'Sound-mates: 磅 / 螃 (páng, 2nd tone rising).'
+        origin: 'Side/flank (方) under a shelter mark — standing beside the main structure.',
+        soundClue: '方 (fāng) shifted historically to páng (2nd tone rising); shares family with 磅/螃.',
+        hook: 'Beside the square shelter (方) = páng.'
       },
       '但': {
         shape: 'compound',
-        origin: 'Person (亻) + 旦 → plain/only → "but / however" (但是).',
-        soundClue: 'Sound-mates: 誕 / 蛋 (dàn, 4th tone falling).'
+        origin: 'Person (亻) + 旦 (dawn) — shifted from "plain/only" to the standard connector "but / however" (但是).',
+        soundClue: '旦 (dàn) is a direct sound match (4th tone falling).',
+        hook: 'Person + dawn (旦 = dàn) = "but" (dàn).'
       },
       '是': {
         shape: 'compound',
-        origin: 'Sun (日) + straight/true (正) → right/correct → copula "to be."',
-        soundClue: 'Sound-mates: 堤 / 題 (tí is different; shì is 4th tone falling).'
+        origin: 'Sun (日) aligned with upright/true (正) — originally "right/correct," later the copula "to be."',
+        soundClue: 'Memorize shì (4th tone crisp drop); don’t confuse with 日 (rì).',
+        hook: 'Sun straight overhead = sharp drop "is/true" (shì).'
       },
       '可': {
         shape: 'pictograph',
-        origin: 'Open mouth (口) + 丂 → approved, possible, or able.',
-        soundClue: 'Sound-mates: 柯 / 哥 (kē/gē; kě is 3rd tone).'
+        origin: 'Open mouth (口) + 丂 — giving verbal approval, shifted to "can / may / possible."',
+        soundClue: 'Memorize kě (3rd tone low dip); anchor on 可以 (kěyǐ).',
+        hook: 'Mouth (口) saying "ok" with a dip = kě.'
       },
       '不': {
         shape: 'pictograph',
-        origin: 'Negation glyph used directly to flip verbs/adjectives.',
-        soundClue: 'Base bù (4th tone); flips to bú before a 4th tone (不是, 不對).'
+        origin: 'Ancient negation glyph used directly before verbs/adjectives.',
+        soundClue: 'Base bù (4th tone); shifts to bú before another 4th tone (不是, 不對).',
+        hook: 'Think "bù drops, unless the next word drops too (bú)."'
       },
       '過': {
         shape: 'compound',
-        origin: 'Movement (辶) + 咼 → crossing over, passing time, or past experience.',
-        soundClue: 'Sound-mate: 鍋 (guō, 1st tone; 過 is 4th tone falling).'
+        origin: 'Movement (辶) + 咼 — crossing over, passing time, or marking past experience.',
+        soundClue: 'Memorize guò (4th tone); anchor with 鍋 (guō, 1st tone).',
+        hook: 'Walking past (辶) something = guò.'
       },
       '如': {
         shape: 'compound',
-        origin: 'Woman/person (女) + mouth (口) → matching/compliant → "if / as" (如果).',
-        soundClue: 'Sound-mates: 絮 / 茹 (rú, 2nd tone rising).'
+        origin: 'Woman/person (女) + mouth (口) — originally matching/complying, shifted to "if / as" (如果).',
+        soundClue: 'Memorize rú (2nd tone rising); anchor on 如果 (rúguǒ).',
+        hook: 'Rising "what if?" tone = rú.'
       },
       '果': {
         shape: 'pictograph',
-        origin: 'Fruit (田) on a tree (木) → fruit, result, or outcome.',
-        soundClue: 'Sound-mates: 裸 / 顆 (kē/luǒ; guǒ is 3rd tone).'
+        origin: 'Fruit (田) hanging on a tree (木) — extended from literal fruit to "result / outcome."',
+        soundClue: 'Memorize guǒ (3rd tone low dip).',
+        hook: 'Heavy fruit pulling a branch down = 3rd tone dip guǒ.'
       },
       '錯': {
         shape: 'compound',
-        origin: 'Metal (釒) + 昔 → grinding/rubbing → mistaken or wrong.',
-        soundClue: 'Sound-mates: 措 / 厝 (cuò, 4th tone falling).'
+        origin: 'Metal (釒) + 昔 — tied to grinding/scuffing metal, shifting to "mistaken / wrong."',
+        soundClue: '昔 (xī) does not give the sound; memorize cuò (4th tone, same as 措).',
+        hook: 'Scuffing metal = sharp "wrong!" drop (cuò).'
       },
       '大': {
         shape: 'pictograph',
-        origin: 'Person with arms stretched wide → big, large, or major.',
-        soundClue: 'Sound-mates: 達 (dá); dà is 4th tone (dài in 大夫).'
+        origin: 'Person stretching arms wide — means "big / large / major."',
+        soundClue: 'Memorize dà (4th tone; reads dài in 大夫).',
+        hook: 'Arms stretched wide, big bold drop = dà.'
       },
       '學': {
         shape: 'compound',
-        origin: 'Hands/roof + child (子) → guided study and learning.',
-        soundClue: 'Sound-mates: 覺 (jué/jiào); xué is 2nd tone rising.'
+        origin: 'Hands/roof guiding a child (子) — represents studying and learning.',
+        soundClue: 'Memorize xué (2nd tone rising); anchor on 學生 / 大學.',
+        hook: 'Rising question tone of a curious student = xué.'
       }
     };
 
@@ -1381,6 +1402,7 @@
       '請': '清 (qīng, clear — water 氵 vs speech 言)',
       '喝': '渴 (kě, thirsty — water 氵 vs mouth 口)',
       '渴': '喝 (hē, to drink — mouth 口 vs water 氵)',
+      '因': '恩 (ēn, grace — adds 心 below and shifts sound to ēn)',
       '錯': '借 (jiè, to borrow — different right-side component)'
     };
 
@@ -1672,7 +1694,7 @@
       const origin = String(entry.origin || '').trim();
       const soundClue = String(entry.soundClue || '').trim();
       if (!origin || !soundClue) return false;
-      const combined = `${entry.shape || ''} ${origin} ${soundClue}`.toLowerCase();
+      const combined = `${entry.shape || ''} ${origin} ${soundClue} ${entry.hook || ''}`.toLowerCase();
       return !BANNED_ETYM_FILLER.some(phrase => combined.includes(phrase));
     }
 
@@ -1688,18 +1710,19 @@
 
         if (entry) {
           const bullets = [
-            `History: ${entry.origin}`,
+            `Origin & shift: ${entry.origin}`,
             `Sound clue: ${entry.soundClue}`
           ];
-          if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
+          if (entry.hook) bullets.push(`Memory hook: ${entry.hook}`);
+          if (lookalike) bullets.push(`Watch out: ${lookalike}`);
           const shape = entry.shape || '';
           return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${shape ? `<span class="etym-type">· ${escapeHtml(shape)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
         }
 
         const bullets = [];
         if (radHook) bullets.push(`Visual hook: ${radHook.visual} (${radHook.hook})`);
-        if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-        bullets.push(state.apiKey ? 'Fetching origin & sound-mate clue…' : 'Add a Gemini API key in Menu for origin & sound-mate clues.');
+        if (lookalike) bullets.push(`Watch out: ${lookalike}`);
+        bullets.push(state.apiKey ? 'Fetching origin, sound clue & memory hook…' : 'Add a Gemini API key in Menu for origin, sound clue & memory hooks.');
         return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
       });
 
@@ -1720,11 +1743,13 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `For each Traditional Chinese character in [${missing.join(', ')}] (from word "${word.zh}", ${word.py}, ${word.en}), return JSON array [{"char":"","shape":"","origin":"","soundClue":""}].
+            contents: [{ parts: [{ text: `For each Traditional Chinese character in [${missing.join(', ')}] (from word "${word.zh}", ${word.py}, ${word.en}), return a JSON array [{"char":"","shape":"","origin":"","soundClue":"","hook":""}].
 Rules:
-- "shape": "pictograph" or "compound" (no slash tags).
-- "origin": concise historical picture + meaning shift to modern Taiwan Mandarin.
-- "soundClue": give real sound-mates / component-level phonetic anchors for THAT character (e.g. "Sound-mates: 編/蝙 (biān); watch tone"), or a concrete tone/pair contrast if no phonetic component exists. Never output "undefined" or "no reliable sound-part clue".` }] }],
+- "shape": "pictograph" or "compound" (no slashes).
+- "origin": what the glyph/radical actually depicts + how it shifted into modern Taiwan Mandarin.
+- "soundClue": give the character's OWN reading/tone. Name a real phonetic component or sound-mate only if it truly helps (note tone shifts); otherwise say to memorize that single syllable directly.
+- "hook": one short visual+sound memory bridge.
+- Never output "undefined", "unique phonetic development", "rime categories", or "no reliable sound-part clue".` }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
@@ -1740,6 +1765,7 @@ Rules:
               shape: String(item.shape || 'compound').trim(),
               origin: String(item.origin || '').trim(),
               soundClue: String(item.soundClue || '').trim(),
+              hook: String(item.hook || '').trim(),
               etymVersion: ETYM_SCHEMA_VERSION
             };
             if (isFreshValidEtymEntry(candidate)) merged.set(candidate.char, candidate);
