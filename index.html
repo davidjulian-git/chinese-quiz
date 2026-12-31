@@ -612,15 +612,15 @@
     .etym-entry {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 10px 12px;
+      gap: 5px;
+      padding: 11px 13px;
       border-radius: var(--radius-md);
       background: var(--surface);
       border: 1px solid var(--hairline);
     }
 
     .etym-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--ink);
     }
@@ -636,9 +636,9 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--ink);
     }
 
@@ -973,7 +973,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9.2</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.3</span>
     </footer>
   </div>
 
@@ -1207,7 +1207,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9.2' };
+    const BUILD_INFO = { version: 'v9.9.3' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1257,36 +1257,90 @@
     };
 
     const CHAR_BREAKDOWNS = {
-      '但': { type: 'Phono-semantic compound', meaning: '亻 (person)', sound: '旦 (dàn)', origin: 'Originally meant honest or straightforward.' },
-      '是': { type: 'Ideographic compound', meaning: '日 (sun) + 正 (straight/true)', sound: 'shì', origin: 'To be right, true, or correct.' },
-      '可': { type: 'Pictograph / compound', meaning: '口 (mouth) + 丂', sound: 'kě', origin: 'Permitted, possible, or able.' },
-      '不': { type: 'Pictograph', meaning: 'bird / negation', sound: 'bù', origin: 'Standard negation particle.' },
-      '過': { type: 'Phono-semantic compound', meaning: '辶 (movement)', sound: '咼 (guō)', origin: 'To pass by or go over.' },
-      '如': { type: 'Phono-semantic compound', meaning: '女 (woman/person)', sound: '口 (kǒu)', origin: 'To follow, conform to, or be like.' },
-      '果': { type: 'Pictograph', meaning: '木 (tree) + 田 (fruit)', sound: 'guǒ', origin: 'Fruit on a tree; result or outcome.' },
-      '錯': { type: 'Phono-semantic compound', meaning: '釒/金 (metal)', sound: '昔 (xī)', origin: 'Grindstone / plating; mistaken or wrong.' },
-      '大': { type: 'Pictograph', meaning: 'person with outstretched arms', sound: 'dà', origin: 'Large, big, or adult.' },
-      '學': { type: 'Compound', meaning: 'hands/roof + 子 (child)', sound: 'xué', origin: 'To study or learn.' },
-      '生': { type: 'Pictograph', meaning: 'sprout emerging from soil', sound: 'shēng', origin: 'Life, birth, or student.' }
+      '然': {
+        label: 'Old roasting scene → abstract connector',
+        history: 'Early forms pictured meat (肉/月) and dog (犬) over fire dots (灬) as a "cooked/settled" scene; later borrowed into everyday Mandarin for "so / thus" (as in 雖然, 然後, 突然).',
+        soundClue: 'No phonetic spelling formula from its parts—memorize rán separately (4th/2nd-style rising hook in 然→燃).'
+      },
+      '後': {
+        label: 'Following behind',
+        history: 'Built from a walking/stride cue (彳) and a trailing foot/step (夂), pointing to coming along behind or later in time.',
+        soundClue: 'Memorize hòu (4th tone, falling); pair it with 前 (qián) for contrast.'
+      },
+      '但': {
+        label: 'Plain / straightforward',
+        history: 'Pairs person (亻) with 旦 (dàn, dawn/daybreak), shifting from "plain/only" into "but / however" (但是).',
+        soundClue: 'Sound clue: 旦 gives the dàn base (4th tone).'
+      },
+      '是': {
+        label: 'Sun in line → to be',
+        history: 'Combines sun (日) and straight/upright (正), originally meaning "right/true" before becoming the main copula "to be."',
+        soundClue: 'Memorize shì (4th tone, crisp drop).'
+      },
+      '可': {
+        label: 'Mouth approving',
+        history: 'Originally linked to an open mouth/voice (口) giving permission or assent, leading to "can / may / possible."',
+        soundClue: 'Memorize kě (3rd tone, low dip).'
+      },
+      '不': {
+        label: 'Negation marker',
+        history: 'An ancient negation character used directly to flip verbs or adjectives into their negative.',
+        soundClue: 'Usually bù (4th tone), shifting to bú before a 4th tone (like 不是, 不對).'
+      },
+      '過': {
+        label: 'Passing across',
+        history: 'Combines movement/road (辶) with 咼, capturing crossing over, passing time, or an experienced action.',
+        soundClue: 'Memorize guò (4th tone; watch out for 過期 / 走過).'
+      },
+      '如': {
+        label: 'Following a pattern',
+        history: 'Combines woman/person (女) and mouth (口), moving from "matching/compliant" to "if / as" (如果).',
+        soundClue: 'Memorize rú (2nd tone, rising).'
+      },
+      '果': {
+        label: 'Fruit on a tree',
+        history: 'Shows fruit (田) hanging on a tree (木), expanding from literal fruit to "result / outcome."',
+        soundClue: 'Memorize guǒ (3rd tone).'
+      },
+      '錯': {
+        label: 'Metal/grinding → mistaken',
+        history: 'Uses metal (金/釒) with 昔 (xī), originally tied to rubbing/grinding metal and shifting to "erroneous / wrong."',
+        soundClue: 'Don’t rely on 昔 for the sound—memorize cuò (4th tone).'
+      },
+      '大': {
+        label: 'Outstretched person',
+        history: 'A pictograph of a person stretching arms wide to show "big / large / major."',
+        soundClue: 'Memorize dà (4th tone; shifts to dài in 大夫).'
+      },
+      '學': {
+        label: 'Hands guiding a child',
+        history: 'Depicts hands/roof over a child (子), representing guided learning and schooling.',
+        soundClue: 'Memorize xué (2nd tone, rising).'
+      },
+      '生': {
+        label: 'Sprout breaking ground',
+        history: 'Shows a plant sprouting up through soil, covering life, birth, rawness, and students.',
+        soundClue: 'Memorize shēng (1st tone, high flat).'
+      }
     };
 
     const RADICAL_HOOKS = {
-      '氵': { visual: 'three water droplets (氵)', hook: 'liquid/flow' },
-      '口': { visual: 'square mouth radical (口)', hook: 'voice/eating/transliteration' },
-      '言': { visual: 'speech radical (言)', hook: 'talking/asking/language' },
-      '亻': { visual: 'person radical (亻)', hook: 'person/role' },
-      '辶': { visual: 'road/movement radical (辶)', hook: 'motion/travel/advancing' },
-      '金': { visual: 'metal radical (金/釒)', hook: 'metals/tools/precision' },
-      '木': { visual: 'tree radical (木)', hook: 'wood/plants/structure' }
+      '氵': { visual: 'three water droplets (氵)', hook: 'liquids, washing, or flow' },
+      '口': { visual: 'square mouth radical (口)', hook: 'speech, eating, or sound loans' },
+      '言': { visual: 'speech radical (言)', hook: 'talking, asking, or language' },
+      '亻': { visual: 'person radical (亻)', hook: 'people or roles' },
+      '辶': { visual: 'road/movement radical (辶)', hook: 'motion, travel, or passing' },
+      '金': { visual: 'metal radical (金/釒)', hook: 'metals, tools, or precision' },
+      '木': { visual: 'tree radical (木)', hook: 'wood, plants, or structure' }
     };
 
     const LOOKALIKES = {
       '買': '賣 (mài, to sell — has 士 on top)',
       '賣': '買 (mǎi, to buy — no 士 on top)',
-      '請': '清 (qīng, clear — water radical 氵 vs speech radical 言)',
-      '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
-      '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)',
-      '錯': '借 (jiè, to borrow — 昔 vs 昔/乍)'
+      '請': '清 (qīng, clear — water 氵 vs speech 言)',
+      '喝': '渴 (kě, thirsty — water 氵 vs mouth 口)',
+      '渴': '喝 (hē, to drink — mouth 口 vs water 氵)',
+      '錯': '借 (jiè, to borrow — different right-side component)'
     };
 
     const TOTAL_BOXES = ROUTES.length * 4;
@@ -1570,33 +1624,34 @@
         const radHook = Object.entries(RADICAL_HOOKS).find(([k]) => ch.includes(k))?.[1];
         const lookalike = LOOKALIKES[ch];
 
-        if (cached && (cached.type || cached.meaning || cached.sound || cached.origin)) {
+        if (cached && (cached.label || cached.history || cached.soundClue || cached.meaning || cached.origin)) {
           const bullets = [];
-          if (cached.meaning) bullets.push(`Meaning component: ${cached.meaning}`);
-          if (cached.sound) bullets.push(`Phonetic component: ${cached.sound}`);
-          if (cached.origin) bullets.push(cached.origin);
+          const hist = cached.history || cached.origin || cached.meaning;
+          const clue = cached.soundClue || (cached.sound ? `Sound note: ${cached.sound}` : '');
+          if (hist) bullets.push(`Origin & shift: ${hist}`);
+          if (clue) bullets.push(`Pronunciation clue: ${clue}`);
           if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${cached.type ? `<span class="etym-type">· ${escapeHtml(cached.type)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
+          const lbl = cached.label || cached.type || '';
+          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${lbl ? `<span class="etym-type">· ${escapeHtml(lbl)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
         }
 
         if (known) {
           const bullets = [
-            `Meaning component: ${known.meaning}`,
-            `Phonetic component: ${known.sound}`,
-            known.origin
+            `Origin & shift: ${known.history}`,
+            `Pronunciation clue: ${known.soundClue}`
           ];
           if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} <span class="etym-type">· ${escapeHtml(known.type)}</span></div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
+          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} <span class="etym-type">· ${escapeHtml(known.label)}</span></div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
         }
 
         const bullets = [];
-        if (radHook) bullets.push(`Radical cue: ${radHook.visual} (${radHook.hook})`);
+        if (radHook) bullets.push(`Visual hook: ${radHook.visual} (${radHook.hook})`);
         if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-        if (!bullets.length) bullets.push(state.apiKey ? 'Loading component breakdown…' : 'Add a Gemini API key in Menu for auto-generated component breakdowns.');
+        if (!bullets.length) bullets.push(state.apiKey ? 'Loading origin & pronunciation clue…' : 'Add a Gemini API key in Menu for origin & pronunciation clues.');
         return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
       });
 
-      return `<div class="etym-section" id="etymBox-${word.id}"><div class="section-eyebrow">Character Construction &amp; Etymology</div>${entries.join('')}</div>`;
+      return `<div class="etym-section" id="etymBox-${word.id}"><div class="section-eyebrow">Character Origins &amp; Sound Clues</div>${entries.join('')}</div>`;
     }
 
     async function maybeFetchEtymology(word) {
@@ -1613,7 +1668,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `For Traditional Chinese characters [${missing.join(', ')}] in word "${word.zh}" (${word.py}, ${word.en}), return JSON array [{"char":"","type":"","meaning":"","sound":"","origin":""}] with concise meaning and phonetic component explanations.` }] }],
+            contents: [{ parts: [{ text: `For Traditional Chinese characters [${missing.join(', ')}] in word "${word.zh}" (${word.py}, ${word.en}), return JSON array [{"char":"","label":"","history":"","soundClue":""}]. Keep jargon out: explain where the character came from, how its meaning shifted to modern Taiwan Mandarin, and whether any part gives a real pronunciation clue (or if it must be memorized separately).` }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
