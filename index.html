@@ -973,7 +973,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9.3</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.4</span>
     </footer>
   </div>
 
@@ -1207,8 +1207,9 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9.3' };
+    const BUILD_INFO = { version: 'v9.9.4' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    const ETYM_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
     const SPEED_STATS_KEY = 'zh_study_speed_stats_v1';
@@ -1257,70 +1258,75 @@
     };
 
     const CHAR_BREAKDOWNS = {
+      '因': {
+        label: 'pictograph',
+        history: 'A woven mat/cushion (大) inside an enclosure (囗), shifting from resting on a mat to leaning on/relying on a cause (因為, 原因).',
+        soundRule: 'No reliable sound-part clue in the glyph — memorize yīn (1st tone); shares sound-mates 姻/茵 (watch out for 恩 shifting to ēn).'
+      },
       '然': {
-        label: 'Old roasting scene → abstract connector',
-        history: 'Early forms pictured meat (肉/月) and dog (犬) over fire dots (灬) as a "cooked/settled" scene; later borrowed into everyday Mandarin for "so / thus" (as in 雖然, 然後, 突然).',
-        soundClue: 'No phonetic spelling formula from its parts—memorize rán separately (4th/2nd-style rising hook in 然→燃).'
+        label: 'compound',
+        history: 'Early forms pictured meat (肉/月) and dog (犬) over fire dots (灬) as a "cooked/settled" scene; later borrowed into everyday Mandarin for "so / thus" (雖然, 然後, 突然).',
+        soundRule: 'No phonetic spelling formula from its parts — memorize rán separately.'
       },
       '後': {
-        label: 'Following behind',
-        history: 'Built from a walking/stride cue (彳) and a trailing foot/step (夂), pointing to coming along behind or later in time.',
-        soundClue: 'Memorize hòu (4th tone, falling); pair it with 前 (qián) for contrast.'
+        label: 'compound',
+        history: 'Built from a walking/stride cue (彳) and a trailing foot/step (夂), pointing to following behind or later in time.',
+        soundRule: 'Memorize hòu (4th tone); pair with 前 (qián) for contrast.'
       },
       '但': {
-        label: 'Plain / straightforward',
-        history: 'Pairs person (亻) with 旦 (dàn, dawn/daybreak), shifting from "plain/only" into "but / however" (但是).',
-        soundClue: 'Sound clue: 旦 gives the dàn base (4th tone).'
+        label: 'compound',
+        history: 'Pairs person (亻) with 旦 (dàn, dawn), shifting from plain/only to "but / however" (但是).',
+        soundRule: 'Sound-mate 旦 gives the dàn base (4th tone).'
       },
       '是': {
-        label: 'Sun in line → to be',
-        history: 'Combines sun (日) and straight/upright (正), originally meaning "right/true" before becoming the main copula "to be."',
-        soundClue: 'Memorize shì (4th tone, crisp drop).'
+        label: 'compound',
+        history: 'Combines sun (日) and straight/upright (正), moving from "right/true" to the main copula "to be."',
+        soundRule: 'Memorize shì (4th tone).'
       },
       '可': {
-        label: 'Mouth approving',
-        history: 'Originally linked to an open mouth/voice (口) giving permission or assent, leading to "can / may / possible."',
-        soundClue: 'Memorize kě (3rd tone, low dip).'
+        label: 'pictograph',
+        history: 'Linked to an open mouth/voice (口) giving permission, leading to "can / may / possible."',
+        soundRule: 'Memorize kě (3rd tone).'
       },
       '不': {
-        label: 'Negation marker',
+        label: 'pictograph',
         history: 'An ancient negation character used directly to flip verbs or adjectives into their negative.',
-        soundClue: 'Usually bù (4th tone), shifting to bú before a 4th tone (like 不是, 不對).'
+        soundRule: 'Usually bù (4th tone); shifts to bú before a 4th tone (不是, 不對).'
       },
       '過': {
-        label: 'Passing across',
+        label: 'compound',
         history: 'Combines movement/road (辶) with 咼, capturing crossing over, passing time, or an experienced action.',
-        soundClue: 'Memorize guò (4th tone; watch out for 過期 / 走過).'
+        soundRule: 'Memorize guò (4th tone).'
       },
       '如': {
-        label: 'Following a pattern',
-        history: 'Combines woman/person (女) and mouth (口), moving from "matching/compliant" to "if / as" (如果).',
-        soundClue: 'Memorize rú (2nd tone, rising).'
+        label: 'compound',
+        history: 'Combines woman/person (女) and mouth (口), moving from matching/compliant to "if / as" (如果).',
+        soundRule: 'Memorize rú (2nd tone).'
       },
       '果': {
-        label: 'Fruit on a tree',
+        label: 'pictograph',
         history: 'Shows fruit (田) hanging on a tree (木), expanding from literal fruit to "result / outcome."',
-        soundClue: 'Memorize guǒ (3rd tone).'
+        soundRule: 'Memorize guǒ (3rd tone).'
       },
       '錯': {
-        label: 'Metal/grinding → mistaken',
+        label: 'compound',
         history: 'Uses metal (金/釒) with 昔 (xī), originally tied to rubbing/grinding metal and shifting to "erroneous / wrong."',
-        soundClue: 'Don’t rely on 昔 for the sound—memorize cuò (4th tone).'
+        soundRule: 'Do not rely on 昔 for the sound — memorize cuò (4th tone).'
       },
       '大': {
-        label: 'Outstretched person',
+        label: 'pictograph',
         history: 'A pictograph of a person stretching arms wide to show "big / large / major."',
-        soundClue: 'Memorize dà (4th tone; shifts to dài in 大夫).'
+        soundRule: 'Memorize dà (4th tone; shifts to dài in 大夫).'
       },
       '學': {
-        label: 'Hands guiding a child',
+        label: 'compound',
         history: 'Depicts hands/roof over a child (子), representing guided learning and schooling.',
-        soundClue: 'Memorize xué (2nd tone, rising).'
+        soundRule: 'Memorize xué (2nd tone).'
       },
       '生': {
-        label: 'Sprout breaking ground',
+        label: 'pictograph',
         history: 'Shows a plant sprouting up through soil, covering life, birth, rawness, and students.',
-        soundClue: 'Memorize shēng (1st tone, high flat).'
+        soundRule: 'Memorize shēng (1st tone).'
       }
     };
 
@@ -1342,6 +1348,13 @@
       '渴': '喝 (hē, to drink — mouth 口 vs water 氵)',
       '錯': '借 (jiè, to borrow — different right-side component)'
     };
+
+    const BANNED_ETYM_FILLER = [
+      'unique phonetic development',
+      'rime categories',
+      'ancient rime',
+      'shares phonetic roots with certain ancient'
+    ];
 
     const TOTAL_BOXES = ROUTES.length * 4;
     const INTERVAL_DAYS = [3, 10, 30, 90];
@@ -1615,39 +1628,38 @@
       return rm ? { zh: rm.zh, py: rm.py, en: rm.en, source: 'repository' } : { zh: '', py: '', en: '', source: 'pending' };
     }
 
+    function isFreshValidEtymEntry(entry) {
+      if (!entry || typeof entry !== 'object') return false;
+      if (entry.etymVersion !== ETYM_SCHEMA_VERSION) return false;
+      const combined = `${entry.shape || ''} ${entry.origin || ''} ${entry.soundRule || ''}`.toLowerCase();
+      if (!entry.origin || !entry.soundRule) return false;
+      return !BANNED_ETYM_FILLER.some(phrase => combined.includes(phrase));
+    }
+
     function buildEtymologySection(word) {
       const chars = [...String(word.zh || '')].filter(c => /[\u4e00-\u9fff]/.test(c));
-      const cachedMap = new Map((Array.isArray(word.etymology) ? word.etymology : []).map(e => [e.char, e]));
+      const cachedMap = new Map((Array.isArray(word.etymology) ? word.etymology : []).filter(isFreshValidEtymEntry).map(e => [e.char, e]));
       const entries = chars.map(ch => {
         const cached = cachedMap.get(ch);
         const known = CHAR_BREAKDOWNS[ch];
         const radHook = Object.entries(RADICAL_HOOKS).find(([k]) => ch.includes(k))?.[1];
         const lookalike = LOOKALIKES[ch];
+        const entry = cached || known;
 
-        if (cached && (cached.label || cached.history || cached.soundClue || cached.meaning || cached.origin)) {
-          const bullets = [];
-          const hist = cached.history || cached.origin || cached.meaning;
-          const clue = cached.soundClue || (cached.sound ? `Sound note: ${cached.sound}` : '');
-          if (hist) bullets.push(`Origin & shift: ${hist}`);
-          if (clue) bullets.push(`Pronunciation clue: ${clue}`);
-          if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-          const lbl = cached.label || cached.type || '';
-          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${lbl ? `<span class="etym-type">· ${escapeHtml(lbl)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
-        }
-
-        if (known) {
+        if (entry) {
           const bullets = [
-            `Origin & shift: ${known.history}`,
-            `Pronunciation clue: ${known.soundClue}`
+            `History: ${entry.origin}`,
+            `Sound: ${entry.soundRule}`
           ];
           if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} <span class="etym-type">· ${escapeHtml(known.label)}</span></div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
+          const shape = entry.shape || entry.label || '';
+          return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${shape ? `<span class="etym-type">· ${escapeHtml(shape)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
         }
 
         const bullets = [];
         if (radHook) bullets.push(`Visual hook: ${radHook.visual} (${radHook.hook})`);
         if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-        if (!bullets.length) bullets.push(state.apiKey ? 'Loading origin & pronunciation clue…' : 'Add a Gemini API key in Menu for origin & pronunciation clues.');
+        if (!bullets.length) bullets.push(state.apiKey ? 'Refreshing origin & sound clue…' : 'Add a Gemini API key in Menu for origin & sound clues.');
         return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
       });
 
@@ -1657,10 +1669,10 @@
     async function maybeFetchEtymology(word) {
       if (!state.apiKey || !word?.zh) return;
       const chars = [...String(word.zh)].filter(c => /[\u4e00-\u9fff]/.test(c));
-      const cachedChars = new Set((Array.isArray(word.etymology) ? word.etymology : []).map(e => e.char));
-      const missing = chars.filter(c => !CHAR_BREAKDOWNS[c] && !cachedChars.has(c));
+      const freshCached = new Set((Array.isArray(word.etymology) ? word.etymology : []).filter(isFreshValidEtymEntry).map(e => e.char));
+      const missing = chars.filter(c => !CHAR_BREAKDOWNS[c] && !freshCached.has(c));
       if (!missing.length) return;
-      const key = `${word.id}__${missing.join('')}`;
+      const key = `${word.id}__${missing.join('')}__v${ETYM_SCHEMA_VERSION}`;
       if (etymInFlight.has(key)) return;
       etymInFlight.add(key);
       try {
@@ -1668,7 +1680,11 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `For Traditional Chinese characters [${missing.join(', ')}] in word "${word.zh}" (${word.py}, ${word.en}), return JSON array [{"char":"","label":"","history":"","soundClue":""}]. Keep jargon out: explain where the character came from, how its meaning shifted to modern Taiwan Mandarin, and whether any part gives a real pronunciation clue (or if it must be memorized separately).` }] }],
+            contents: [{ parts: [{ text: `For Traditional Chinese characters [${missing.join(', ')}] in word "${word.zh}" (${word.py}, ${word.en}), return JSON array [{"char":"","shape":"","origin":"","soundRule":""}]. Rules:
+1. "shape" must be one of: "pictograph", "compound", "borrowed" (no slash tags).
+2. "origin" must give one concrete historical scene or meaning shift into modern Taiwan Mandarin.
+3. "soundRule" must name real sound-mates (if any) or explicitly say "no reliable sound-part clue — memorize ${word.py}".
+4. NEVER write "unique phonetic development", "rime categories", or "ancient rime".` }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
@@ -1676,8 +1692,18 @@
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
         const parsed = JSON.parse(rawText);
         if (Array.isArray(parsed) && parsed.length) {
-          const merged = new Map((Array.isArray(word.etymology) ? word.etymology : []).map(e => [e.char, e]));
-          parsed.forEach(item => { if (item && item.char) merged.set(item.char, item); });
+          const merged = new Map((Array.isArray(word.etymology) ? word.etymology : []).filter(isFreshValidEtymEntry).map(e => [e.char, e]));
+          parsed.forEach(item => {
+            if (!item || !item.char) return;
+            const candidate = {
+              char: String(item.char).trim(),
+              shape: String(item.shape || 'compound').trim(),
+              origin: String(item.origin || '').trim(),
+              soundRule: String(item.soundRule || '').trim(),
+              etymVersion: ETYM_SCHEMA_VERSION
+            };
+            if (isFreshValidEtymEntry(candidate)) merged.set(candidate.char, candidate);
+          });
           word.etymology = [...merged.values()];
           saveState();
           const box = document.getElementById(`etymBox-${word.id}`);
