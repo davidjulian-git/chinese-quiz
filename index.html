@@ -973,7 +973,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9.4</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.5</span>
     </footer>
   </div>
 
@@ -1207,9 +1207,9 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9.4' };
+    const BUILD_INFO = { version: 'v9.9.5' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const ETYM_SCHEMA_VERSION = 2;
+    const ETYM_SCHEMA_VERSION = 3;
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
     const SPEED_STATS_KEY = 'zh_study_speed_stats_v1';
@@ -1259,74 +1259,109 @@
 
     const CHAR_BREAKDOWNS = {
       '因': {
-        label: 'pictograph',
-        history: 'A woven mat/cushion (大) inside an enclosure (囗), shifting from resting on a mat to leaning on/relying on a cause (因為, 原因).',
-        soundRule: 'No reliable sound-part clue in the glyph — memorize yīn (1st tone); shares sound-mates 姻/茵 (watch out for 恩 shifting to ēn).'
+        shape: 'pictograph',
+        origin: 'Mat/cushion (大) inside an enclosure (囗) → leaning on a base/cause (因為, 原因).',
+        soundClue: 'Sound-mates: 姻 / 茵 (yīn, 1st tone); watch out for 恩 shifting to ēn.'
       },
       '然': {
-        label: 'compound',
-        history: 'Early forms pictured meat (肉/月) and dog (犬) over fire dots (灬) as a "cooked/settled" scene; later borrowed into everyday Mandarin for "so / thus" (雖然, 然後, 突然).',
-        soundRule: 'No phonetic spelling formula from its parts — memorize rán separately.'
+        shape: 'compound',
+        origin: 'Meat (肉/月) + dog (犬) + fire dots (灬) → roasted/settled → connector (雖然, 然後).',
+        soundClue: 'Sound-mate: 燃 (rán, 2nd tone rising); anchor on 然→燃.'
       },
       '後': {
-        label: 'compound',
-        history: 'Built from a walking/stride cue (彳) and a trailing foot/step (夂), pointing to following behind or later in time.',
-        soundRule: 'Memorize hòu (4th tone); pair with 前 (qián) for contrast.'
+        shape: 'compound',
+        origin: 'Stride (彳) + trailing foot (夂) → behind or later in time.',
+        soundClue: 'Pair with 前 (qián) for contrast; hòu is 4th tone falling.'
       },
-      '但': {
-        label: 'compound',
-        history: 'Pairs person (亻) with 旦 (dàn, dawn), shifting from plain/only to "but / however" (但是).',
-        soundRule: 'Sound-mate 旦 gives the dàn base (4th tone).'
+      '起': {
+        shape: 'compound',
+        origin: 'Stride/run (走) + 己 → rising up from a seat or starting an action.',
+        soundClue: 'Sound-mate: 杞 (qǐ, 3rd tone); 己 is a visual/historical anchor, not a direct match.'
       },
-      '是': {
-        label: 'compound',
-        history: 'Combines sun (日) and straight/upright (正), moving from "right/true" to the main copula "to be."',
-        soundRule: 'Memorize shì (4th tone).'
-      },
-      '可': {
-        label: 'pictograph',
-        history: 'Linked to an open mouth/voice (口) giving permission, leading to "can / may / possible."',
-        soundRule: 'Memorize kě (3rd tone).'
-      },
-      '不': {
-        label: 'pictograph',
-        history: 'An ancient negation character used directly to flip verbs or adjectives into their negative.',
-        soundRule: 'Usually bù (4th tone); shifts to bú before a 4th tone (不是, 不對).'
-      },
-      '過': {
-        label: 'compound',
-        history: 'Combines movement/road (辶) with 咼, capturing crossing over, passing time, or an experienced action.',
-        soundRule: 'Memorize guò (4th tone).'
-      },
-      '如': {
-        label: 'compound',
-        history: 'Combines woman/person (女) and mouth (口), moving from matching/compliant to "if / as" (如果).',
-        soundRule: 'Memorize rú (2nd tone).'
-      },
-      '果': {
-        label: 'pictograph',
-        history: 'Shows fruit (田) hanging on a tree (木), expanding from literal fruit to "result / outcome."',
-        soundRule: 'Memorize guǒ (3rd tone).'
-      },
-      '錯': {
-        label: 'compound',
-        history: 'Uses metal (金/釒) with 昔 (xī), originally tied to rubbing/grinding metal and shifting to "erroneous / wrong."',
-        soundRule: 'Do not rely on 昔 for the sound — memorize cuò (4th tone).'
-      },
-      '大': {
-        label: 'pictograph',
-        history: 'A pictograph of a person stretching arms wide to show "big / large / major."',
-        soundRule: 'Memorize dà (4th tone; shifts to dài in 大夫).'
-      },
-      '學': {
-        label: 'compound',
-        history: 'Depicts hands/roof over a child (子), representing guided learning and schooling.',
-        soundRule: 'Memorize xué (2nd tone).'
+      '來': {
+        shape: 'pictograph',
+        origin: 'Wheat stalks with drooping heads → arrival/coming → directional complement (起來).',
+        soundClue: 'Sound-mates: 徠 / 萊 (lái, 2nd tone rising).'
       },
       '生': {
-        label: 'pictograph',
-        history: 'Shows a plant sprouting up through soil, covering life, birth, rawness, and students.',
-        soundRule: 'Memorize shēng (1st tone).'
+        shape: 'pictograph',
+        origin: 'Sprout pushing out of soil → life, birth, rawness, or student.',
+        soundClue: 'Sound-mates: 牲 / 甥 (shēng, 1st tone high flat).'
+      },
+      '病': {
+        shape: 'compound',
+        origin: 'Sickbed enclosure (疒) + 丙 → illness or medical condition.',
+        soundClue: 'Sound-mate: 丙 (bǐng) — same initial b-, tone shifts to 4th (bìng).'
+      },
+      '休': {
+        shape: 'compound',
+        origin: 'Person (亻) + tree (木) → leaning against a tree to rest.',
+        soundClue: 'Sound-mate: 咻 (xiū, 1st tone high flat).'
+      },
+      '息': {
+        shape: 'compound',
+        origin: 'Nose/self (自) + heart (心) → breath/pause → rest (休息).',
+        soundClue: 'Sound-mates: 熄 / 媳 (xí, 2nd tone rising; 2nd syllable in 休息 often light).'
+      },
+      '邊': {
+        shape: 'compound',
+        origin: 'Movement/edge (辵/辶) + 扁 → border, side, or edge.',
+        soundClue: 'Sound-mates: 編 / 蝙 (biān, 1st tone high flat).'
+      },
+      '旁': {
+        shape: 'compound',
+        origin: 'Shelter/flank (方) + side mark → beside or next to.',
+        soundClue: 'Sound-mates: 磅 / 螃 (páng, 2nd tone rising).'
+      },
+      '但': {
+        shape: 'compound',
+        origin: 'Person (亻) + 旦 → plain/only → "but / however" (但是).',
+        soundClue: 'Sound-mates: 誕 / 蛋 (dàn, 4th tone falling).'
+      },
+      '是': {
+        shape: 'compound',
+        origin: 'Sun (日) + straight/true (正) → right/correct → copula "to be."',
+        soundClue: 'Sound-mates: 堤 / 題 (tí is different; shì is 4th tone falling).'
+      },
+      '可': {
+        shape: 'pictograph',
+        origin: 'Open mouth (口) + 丂 → approved, possible, or able.',
+        soundClue: 'Sound-mates: 柯 / 哥 (kē/gē; kě is 3rd tone).'
+      },
+      '不': {
+        shape: 'pictograph',
+        origin: 'Negation glyph used directly to flip verbs/adjectives.',
+        soundClue: 'Base bù (4th tone); flips to bú before a 4th tone (不是, 不對).'
+      },
+      '過': {
+        shape: 'compound',
+        origin: 'Movement (辶) + 咼 → crossing over, passing time, or past experience.',
+        soundClue: 'Sound-mate: 鍋 (guō, 1st tone; 過 is 4th tone falling).'
+      },
+      '如': {
+        shape: 'compound',
+        origin: 'Woman/person (女) + mouth (口) → matching/compliant → "if / as" (如果).',
+        soundClue: 'Sound-mates: 絮 / 茹 (rú, 2nd tone rising).'
+      },
+      '果': {
+        shape: 'pictograph',
+        origin: 'Fruit (田) on a tree (木) → fruit, result, or outcome.',
+        soundClue: 'Sound-mates: 裸 / 顆 (kē/luǒ; guǒ is 3rd tone).'
+      },
+      '錯': {
+        shape: 'compound',
+        origin: 'Metal (釒) + 昔 → grinding/rubbing → mistaken or wrong.',
+        soundClue: 'Sound-mates: 措 / 厝 (cuò, 4th tone falling).'
+      },
+      '大': {
+        shape: 'pictograph',
+        origin: 'Person with arms stretched wide → big, large, or major.',
+        soundClue: 'Sound-mates: 達 (dá); dà is 4th tone (dài in 大夫).'
+      },
+      '學': {
+        shape: 'compound',
+        origin: 'Hands/roof + child (子) → guided study and learning.',
+        soundClue: 'Sound-mates: 覺 (jué/jiào); xué is 2nd tone rising.'
       }
     };
 
@@ -1353,7 +1388,9 @@
       'unique phonetic development',
       'rime categories',
       'ancient rime',
-      'shares phonetic roots with certain ancient'
+      'shares phonetic roots with certain ancient',
+      'no reliable sound-part clue',
+      'undefined'
     ];
 
     const TOTAL_BOXES = ROUTES.length * 4;
@@ -1536,7 +1573,8 @@
       const en = String(raw.en || raw.english || raw.meaning || '').trim();
       const theme = String(raw.theme || raw.category || 'General').trim() || 'General';
       if (!zh || !py || !en) return null;
-      return ensureWordTracking({ id: raw.id || (Date.now() + Math.random()), zh, py, en, theme, etymology: Array.isArray(raw.etymology) ? raw.etymology : null, example: raw.example && raw.example.zh ? raw.example : null, attempts: typeof raw.attempts === 'number' ? raw.attempts : 0, matrix: raw.matrix });
+      const freshEtym = Array.isArray(raw.etymology) ? raw.etymology.filter(isFreshValidEtymEntry) : [];
+      return ensureWordTracking({ id: raw.id || (Date.now() + Math.random()), zh, py, en, theme, etymology: freshEtym.length ? freshEtym : null, example: raw.example && raw.example.zh ? raw.example : null, attempts: typeof raw.attempts === 'number' ? raw.attempts : 0, matrix: raw.matrix });
     }
     function ensureWordTracking(word) {
       if (!word.matrix || typeof word.matrix !== 'object') word.matrix = createEmptyMatrix();
@@ -1631,8 +1669,10 @@
     function isFreshValidEtymEntry(entry) {
       if (!entry || typeof entry !== 'object') return false;
       if (entry.etymVersion !== ETYM_SCHEMA_VERSION) return false;
-      const combined = `${entry.shape || ''} ${entry.origin || ''} ${entry.soundRule || ''}`.toLowerCase();
-      if (!entry.origin || !entry.soundRule) return false;
+      const origin = String(entry.origin || '').trim();
+      const soundClue = String(entry.soundClue || '').trim();
+      if (!origin || !soundClue) return false;
+      const combined = `${entry.shape || ''} ${origin} ${soundClue}`.toLowerCase();
       return !BANNED_ETYM_FILLER.some(phrase => combined.includes(phrase));
     }
 
@@ -1649,17 +1689,17 @@
         if (entry) {
           const bullets = [
             `History: ${entry.origin}`,
-            `Sound: ${entry.soundRule}`
+            `Sound clue: ${entry.soundClue}`
           ];
           if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-          const shape = entry.shape || entry.label || '';
+          const shape = entry.shape || '';
           return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)} ${shape ? `<span class="etym-type">· ${escapeHtml(shape)}</span>` : ''}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
         }
 
         const bullets = [];
         if (radHook) bullets.push(`Visual hook: ${radHook.visual} (${radHook.hook})`);
         if (lookalike) bullets.push(`Watch out for: ${lookalike}`);
-        if (!bullets.length) bullets.push(state.apiKey ? 'Refreshing origin & sound clue…' : 'Add a Gemini API key in Menu for origin & sound clues.');
+        bullets.push(state.apiKey ? 'Fetching origin & sound-mate clue…' : 'Add a Gemini API key in Menu for origin & sound-mate clues.');
         return `<div class="etym-entry"><div class="etym-title">${escapeHtml(ch)}</div><ul class="etym-list">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`;
       });
 
@@ -1680,11 +1720,11 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `For Traditional Chinese characters [${missing.join(', ')}] in word "${word.zh}" (${word.py}, ${word.en}), return JSON array [{"char":"","shape":"","origin":"","soundRule":""}]. Rules:
-1. "shape" must be one of: "pictograph", "compound", "borrowed" (no slash tags).
-2. "origin" must give one concrete historical scene or meaning shift into modern Taiwan Mandarin.
-3. "soundRule" must name real sound-mates (if any) or explicitly say "no reliable sound-part clue — memorize ${word.py}".
-4. NEVER write "unique phonetic development", "rime categories", or "ancient rime".` }] }],
+            contents: [{ parts: [{ text: `For each Traditional Chinese character in [${missing.join(', ')}] (from word "${word.zh}", ${word.py}, ${word.en}), return JSON array [{"char":"","shape":"","origin":"","soundClue":""}].
+Rules:
+- "shape": "pictograph" or "compound" (no slash tags).
+- "origin": concise historical picture + meaning shift to modern Taiwan Mandarin.
+- "soundClue": give real sound-mates / component-level phonetic anchors for THAT character (e.g. "Sound-mates: 編/蝙 (biān); watch tone"), or a concrete tone/pair contrast if no phonetic component exists. Never output "undefined" or "no reliable sound-part clue".` }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
@@ -1699,7 +1739,7 @@
               char: String(item.char).trim(),
               shape: String(item.shape || 'compound').trim(),
               origin: String(item.origin || '').trim(),
-              soundRule: String(item.soundRule || '').trim(),
+              soundClue: String(item.soundClue || '').trim(),
               etymVersion: ETYM_SCHEMA_VERSION
             };
             if (isFreshValidEtymEntry(candidate)) merged.set(candidate.char, candidate);
