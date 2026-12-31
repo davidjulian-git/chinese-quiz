@@ -152,12 +152,12 @@
       flex-shrink: 0;
     }
 
-    /* Option A: Single Slim Context Strip */
+    /* Single Slim Context Strip (Option 3: Status-Dot Focus Words Toggle) */
     .context-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       padding: 6px 12px;
       border-radius: var(--radius-pill);
       background: var(--surface-alt);
@@ -173,37 +173,53 @@
       display: none;
     }
 
-    .context-strip.deep-active {
-      background: var(--py-tint);
-      color: var(--py-accent);
-      border-color: transparent;
+    .focus-toggle-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
       font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .context-dd,
+    .focus-toggle-btn .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+
+    .focus-toggle-btn.active {
+      background: var(--ok-soft);
+      border-color: rgba(31, 122, 62, 0.35);
+      color: var(--ok);
+    }
+
+    .focus-toggle-btn.active .status-dot {
+      background: var(--ok);
+      opacity: 1;
+    }
+
     .context-controls {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .context-sep {
       opacity: 0.45;
-    }
-
-    .deep-link {
-      appearance: none;
-      -webkit-appearance: none;
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      cursor: pointer;
-      padding: 0;
     }
 
     .mini-select {
@@ -220,10 +236,6 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='%236e6a62' stroke-width='2.6' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0 center;
-    }
-
-    .context-strip.deep-active .mini-select {
-      color: var(--py-accent);
     }
 
     /* Target Color-Coded Banner Strip */
@@ -888,11 +900,10 @@
     </header>
 
     <div class="context-strip" id="contextStrip">
-      <div class="context-dd">
-        <span id="deepDiveSummary">DD Off (0)</span>
-        <button type="button" class="deep-link" id="toggleDeepDiveBtn">On</button>
-        <button type="button" class="deep-link" onclick="openDrawer();showMenuSub('deepdive');">Edit</button>
-      </div>
+      <button type="button" class="focus-toggle-btn" id="toggleDeepDiveBtn" aria-pressed="false">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Focus Words</span>
+      </button>
       <div class="context-controls">
         <span class="context-sep">|</span>
         <select class="mini-select" id="routeSelect" aria-label="Direction route">
@@ -923,7 +934,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.9</span>
+      <span class="version-footnote" id="versionFootnote">v9.9.1</span>
     </footer>
   </div>
 
@@ -951,7 +962,7 @@
           <div class="group-label">Practice</div>
           <div class="grouped-list">
             <button class="list-row" onclick="showMenuSub('deepdive')">
-              <span>Deep Dive Bench</span>
+              <span>Focus Words</span>
               <span class="list-value"><span id="menuDeepDiveCount">0</span> ›</span>
             </button>
             <div class="list-row">
@@ -1029,13 +1040,13 @@
         </div>
       </div>
 
-      <!-- Sub-panel: Deep Dive Bench & Compare -->
+      <!-- Sub-panel: Focus Words Bench & Compare -->
       <div id="sub-deepdive" style="display:none;flex-direction:column;gap:12px;">
         <button class="text-link-btn" style="align-self:flex-start;padding-left:0;text-decoration:none;" onclick="showMenuSub(null)">‹ Menu</button>
         <div class="grouped-list">
           <div class="list-row" style="cursor:default;">
-            <span>Scope Practice to Bench</span>
-            <button type="button" class="toggle-switch" id="deepDiveToggleBtn" aria-label="Toggle Deep Dive">
+            <span>Scope Practice to Focus Words</span>
+            <button type="button" class="toggle-switch" id="deepDiveToggleBtn" aria-label="Toggle Focus Words">
               <span class="toggle-knob"></span>
             </button>
           </div>
@@ -1157,7 +1168,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.9' };
+    const BUILD_INFO = { version: 'v9.9.1' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1490,16 +1501,16 @@
       const enabled = Boolean(state.deepDive?.enabled);
       state.deepDive.ungated = true;
       const count = getDeepDiveWords().length;
-      const strip = document.getElementById('contextStrip');
-      const summary = document.getElementById('deepDiveSummary');
-      const toggleTxt = document.getElementById('toggleDeepDiveBtn');
+      const toggleBtn = document.getElementById('toggleDeepDiveBtn');
       const clozeFmt = document.getElementById('clozeFormatSelect');
       const ddToggle = document.getElementById('deepDiveToggleBtn');
       const menuCount = document.getElementById('menuDeepDiveCount');
 
-      if (strip) strip.classList.toggle('deep-active', enabled);
-      if (summary) summary.textContent = enabled ? `DD On (${count})` : `DD Off (${count})`;
-      if (toggleTxt) toggleTxt.textContent = enabled ? 'Off' : 'On';
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('active', enabled);
+        toggleBtn.setAttribute('aria-pressed', String(enabled));
+        toggleBtn.title = enabled ? `Focus Words On (${count})` : `Focus Words Off (${count})`;
+      }
       if (clozeFmt) clozeFmt.style.display = state.mode === 'cloze' ? 'inline-block' : 'none';
       if (ddToggle) ddToggle.classList.toggle('on', enabled);
       if (menuCount) menuCount.textContent = String(count);
@@ -1571,13 +1582,13 @@
         const dd = getDeepDiveWords();
         if (mode === 'sentence') {
           const matched = getSentencePoolForCurrentFilter().length;
-          labelEl.textContent = `${matched} Deep Dive sentences`;
+          labelEl.textContent = `${matched} Focus Words sentences`;
           fillEl.style.width = `${matched ? 100 : 0}%`;
           return;
         }
         const total = dd.length;
         const touched = dd.filter(isWordTouched).length;
-        labelEl.textContent = `${total} in Deep Dive`;
+        labelEl.textContent = `${total} in Focus Words`;
         fillEl.style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
         return;
       }
@@ -1732,12 +1743,12 @@
     function renderCard() {
       const stage = document.getElementById('mainStage');
       if (!currentCard || currentCard.type === 'empty_deepdive') {
-        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Deep Dive bench is empty</div><div style="font-size:14.5px;color:var(--muted);">Add words from your deck to drill them here.</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Bench</button></div>`;
+        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Focus Words bench is empty</div><div style="font-size:14.5px;color:var(--muted);">Add words from your deck to drill them here.</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Focus Words</button></div>`;
         promptRenderedAt = Date.now(); pendingImeBypass = false; return;
       }
       if (currentCard.type === 'empty_deepdive_sentences') {
         const ddCount = getDeepDiveWords().length;
-        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">No matching sentences yet</div><div style="font-size:14.5px;color:var(--muted);">${ddCount ? 'None of your saved sentences contain your Deep Dive bench words.' : 'Add words to your Deep Dive bench first.'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><button class="primary-btn" style="max-width:160px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Bench</button><button class="pill-action" onclick="openDrawer();showMenuSub('sentences');">Add Sentences</button></div></div>`;
+        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">No matching sentences yet</div><div style="font-size:14.5px;color:var(--muted);">${ddCount ? 'None of your saved sentences contain your Focus Words.' : 'Add words to your Focus Words bench first.'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><button class="primary-btn" style="max-width:160px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Focus Words</button><button class="pill-action" onclick="openDrawer();showMenuSub('sentences');">Add Sentences</button></div></div>`;
         promptRenderedAt = Date.now(); pendingImeBypass = false; return;
       }
       if (currentCard.type === 'empty_words') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button></div>`; promptRenderedAt = Date.now(); pendingImeBypass = false; return; }
@@ -1771,7 +1782,7 @@
       stage.innerHTML = `
         <div class="target-char">
           <div id="cardPromptArea">
-            ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, state.deepDive?.enabled ? 'Deep Dive · Blank' : 'Blank')}
+            ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, state.deepDive?.enabled ? 'Focus Words · Blank' : 'Blank')}
             <div class="study-surface">
               <h1 class="exhibit-prompt medium">${escapeHtml(cloze.before)}<span class="cloze-blank">  </span>${escapeHtml(cloze.after)}</h1>
               <div class="cloze-hint">${escapeHtml(cloze.hint)}</div>
@@ -1853,7 +1864,7 @@
       const bpmf = pinyinToZhuyin(word.py);
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
-          ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, state.deepDive?.enabled ? 'Deep Dive · Blank' : 'Blank')}
+          ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, state.deepDive?.enabled ? 'Focus Words · Blank' : 'Blank')}
           <div class="result-bar ${isCorrect ? 'correct' : 'wrong'}">
             <div class="result-line">
               <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
@@ -1940,7 +1951,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    /* Deep Dive Bench & Compare */
+    /* Focus Words Bench & Compare */
     window.setDeepDrawerTab = function(tab) {
       document.getElementById('ddTabBench').classList.toggle('active', tab === 'bench');
       document.getElementById('ddTabCompare').classList.toggle('active', tab === 'compare');
@@ -1986,7 +1997,7 @@
     function renderDeepCompare() {
       const words = getDeepDiveWords();
       const el = document.getElementById('deepCompareList');
-      if (!words.length) { el.innerHTML = `<div style="padding:16px;font-size:13.5px;color:var(--muted);">Add words to your Deep Dive bench to compare them side by side.</div>`; return; }
+      if (!words.length) { el.innerHTML = `<div style="padding:16px;font-size:13.5px;color:var(--muted);">Add words to your Focus Words bench to compare them side by side.</div>`; return; }
       el.innerHTML = words.map(w => {
         const note = state.deepDive?.notes?.[w.zh] || CONNECTOR_NOTES[w.zh] || '';
         return `<div class="compare-card"><div><strong style="font-size:19px;">${escapeHtml(w.zh)}</strong> <span style="color:var(--py-accent);font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span> <span style="color:var(--zhuyin-ink);font-size:13.5px;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span></div><div style="font-size:13.5px;">${escapeHtml(w.en)}</div>${note ? `<div style="font-size:12.5px;color:var(--muted);">${escapeHtml(note)}</div>` : ''}</div>`;
@@ -2007,7 +2018,7 @@
     window.showMenuSub = function(name) {
       document.getElementById('menuHome').style.display = name ? 'none' : 'flex';
       ['deepdive','words','sentences','import','data','backup','api'].forEach(id => { const el = document.getElementById(`sub-${id}`); if (el) el.style.display = id === name ? 'flex' : 'none'; });
-      const titles = { deepdive:'Deep Dive', words:'Words', sentences:'Sentences', import:'Import Words', data:'AI Export', backup:'Backup & Restore', api:'API Key' };
+      const titles = { deepdive:'Focus Words', words:'Words', sentences:'Sentences', import:'Import Words', data:'AI Export', backup:'Backup & Restore', api:'API Key' };
       document.getElementById('drawerTitle').textContent = name ? titles[name] : 'Menu';
       if (name === 'deepdive') { setDeepDrawerTab('bench'); renderDeepBench(); renderDeepSearchResults(); }
       if (name === 'words') renderSavedWords();
