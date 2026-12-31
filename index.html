@@ -122,7 +122,7 @@
       flex: 1 0 auto;
       padding: 7px 6px;
       border-radius: var(--radius-pill);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -133,11 +133,6 @@
       background: var(--surface);
       color: var(--ink);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    .mode-tab.speed-tab.active {
-      background: var(--char-accent);
-      color: #ffffff;
     }
 
     .icon-btn {
@@ -157,61 +152,44 @@
       flex-shrink: 0;
     }
 
-    /* Inline Study Switchers */
-    .inline-switchers {
+    /* Option A: Single Slim Context Strip */
+    .context-strip {
       display: flex;
-      gap: 8px;
       align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .inline-select {
-      appearance: none;
-      -webkit-appearance: none;
-      flex: 1;
-      min-width: 0;
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-pill);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 28px 7px 12px;
-      cursor: pointer;
-      outline: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236e6a62' stroke-width='2.4' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-    }
-
-    .inline-select.compact {
-      flex: 0 0 auto;
-      max-width: 112px;
-    }
-
-    /* Quiet Deep Dive Strip */
-    .deep-bar {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      gap: 6px;
       padding: 6px 12px;
       border-radius: var(--radius-pill);
       background: var(--surface-alt);
-      font-size: 12.5px;
+      border: 1px solid var(--hairline);
+      font-size: 12px;
       color: var(--muted);
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
     }
 
-    .deep-bar.active {
+    .context-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .context-strip.deep-active {
       background: var(--py-tint);
       color: var(--py-accent);
+      border-color: transparent;
       font-weight: 600;
     }
 
-    .deep-bar-actions {
+    .context-dd,
+    .context-controls {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .context-sep {
+      opacity: 0.45;
     }
 
     .deep-link {
@@ -220,12 +198,32 @@
       border: none;
       background: transparent;
       color: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       text-decoration: underline;
-      text-underline-offset: 3px;
+      text-underline-offset: 2px;
       cursor: pointer;
       padding: 0;
+    }
+
+    .mini-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 13px 0 0;
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='%236e6a62' stroke-width='2.6' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0 center;
+    }
+
+    .context-strip.deep-active .mini-select {
+      color: var(--py-accent);
     }
 
     /* Target Color-Coded Banner Strip */
@@ -884,39 +882,38 @@
         <button class="mode-tab" data-mode="free" onclick="setModeTab('free')">Free</button>
         <button class="mode-tab" data-mode="tone" onclick="setModeTab('tone')">Tone</button>
         <button class="mode-tab" data-mode="sentence" onclick="setModeTab('sentence')">Sent</button>
-        <button class="mode-tab" data-mode="cloze" id="clozeTabBtn" onclick="setModeTab('cloze')">Blank</button>
-        <button class="mode-tab speed-tab" id="openSpeedTabBtn" onclick="openSpeedLobby()">Speed</button>
+        <button class="mode-tab" data-mode="cloze" onclick="setModeTab('cloze')">Blank</button>
       </div>
       <button class="icon-btn" id="openDrawerBtn" aria-label="Open menu">≡</button>
     </header>
 
-    <div class="deep-bar" id="deepDiveBar">
-      <span id="deepDiveSummary">Deep Dive: Off</span>
-      <div class="deep-bar-actions">
-        <button type="button" class="deep-link" id="toggleDeepDiveBtn">Turn On</button>
+    <div class="context-strip" id="contextStrip">
+      <div class="context-dd">
+        <span id="deepDiveSummary">DD Off (0)</span>
+        <button type="button" class="deep-link" id="toggleDeepDiveBtn">On</button>
         <button type="button" class="deep-link" onclick="openDrawer();showMenuSub('deepdive');">Edit</button>
       </div>
-    </div>
-
-    <div class="inline-switchers">
-      <select class="inline-select" id="routeSelect" aria-label="Direction route">
-        <option value="mixed">Direction: All Routes</option>
-        <option value="char_to_en">Direction: 字 → EN</option>
-        <option value="char_to_py">Direction: 字 → Pinyin</option>
-        <option value="py_to_char">Direction: Pinyin → 字</option>
-        <option value="en_to_char">Direction: EN → 字</option>
-        <option value="py_to_en">Direction: Pinyin → EN</option>
-        <option value="en_to_py">Direction: EN → Pinyin</option>
-      </select>
-      <select class="inline-select compact" id="sentenceFormatSelect" aria-label="Sentence practice style" style="display:none;">
-        <option value="blocks">Blocks</option>
-        <option value="type">Type</option>
-        <option value="auto">Auto</option>
-      </select>
-      <select class="inline-select compact" id="clozeFormatSelect" aria-label="Blank input style" style="display:none;">
-        <option value="choice">Choices</option>
-        <option value="type">Type</option>
-      </select>
+      <div class="context-controls">
+        <span class="context-sep">|</span>
+        <select class="mini-select" id="routeSelect" aria-label="Direction route">
+          <option value="mixed">All Routes</option>
+          <option value="char_to_en">字 → EN</option>
+          <option value="char_to_py">字 → Pinyin</option>
+          <option value="py_to_char">Pinyin → 字</option>
+          <option value="en_to_char">EN → 字</option>
+          <option value="py_to_en">Pinyin → EN</option>
+          <option value="en_to_py">EN → Pinyin</option>
+        </select>
+        <select class="mini-select" id="sentenceFormatSelect" aria-label="Sentence practice style" style="display:none;">
+          <option value="blocks">Blocks</option>
+          <option value="type">Type</option>
+          <option value="auto">Auto</option>
+        </select>
+        <select class="mini-select" id="clozeFormatSelect" aria-label="Blank input style" style="display:none;">
+          <option value="choice">Choices</option>
+          <option value="type">Type</option>
+        </select>
+      </div>
     </div>
 
     <div id="mainStage"></div>
@@ -926,7 +923,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.8</span>
+      <span class="version-footnote" id="versionFootnote">v9.9</span>
     </footer>
   </div>
 
@@ -1160,7 +1157,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.8' };
+    const BUILD_INFO = { version: 'v9.9' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1176,7 +1173,7 @@
       { id: 'mc', label: 'Match' },
       { id: 'free', label: 'Free' },
       { id: 'tone', label: 'Tone' },
-      { id: 'sentence', label: 'Sentence' },
+      { id: 'sentence', label: 'Sent' },
       { id: 'cloze', label: 'Blank' }
     ];
 
@@ -1448,13 +1445,16 @@
       return { label: `Pool: ${active.length} words`, lengthGuide: '5 to 10 characters each', active };
     }
     function buildAllowedActiveChars() { const a = new Set(BASE_GLUE_CHARS); getActiveSentenceWords().forEach(w => [...w.zh].forEach(c => a.add(c))); return a; }
+
+    function getDeepDiveMatchingSentences() {
+      const dd = getDeepDiveWords();
+      if (!dd.length) return [];
+      return state.sentences.filter(s => dd.some(w => s.zh && s.zh.includes(w.zh)));
+    }
+
     function getSentencePoolForCurrentFilter() {
       if (state.deepDive?.enabled) {
-        const dd = getDeepDiveWords();
-        if (dd.length) {
-          const matched = state.sentences.filter(s => dd.some(w => s.zh && s.zh.includes(w.zh)));
-          if (matched.length) return matched;
-        }
+        return getDeepDiveMatchingSentences();
       }
       if (document.getElementById('filterSelect').value === 'all') return state.sentences;
       const fw = getFreeGatedSentenceWords();
@@ -1490,16 +1490,16 @@
       const enabled = Boolean(state.deepDive?.enabled);
       state.deepDive.ungated = true;
       const count = getDeepDiveWords().length;
-      const bar = document.getElementById('deepDiveBar');
+      const strip = document.getElementById('contextStrip');
       const summary = document.getElementById('deepDiveSummary');
       const toggleTxt = document.getElementById('toggleDeepDiveBtn');
       const clozeFmt = document.getElementById('clozeFormatSelect');
       const ddToggle = document.getElementById('deepDiveToggleBtn');
       const menuCount = document.getElementById('menuDeepDiveCount');
 
-      if (bar) bar.classList.toggle('active', enabled);
-      if (summary) summary.textContent = enabled ? `Deep Dive: On (${count})` : `Deep Dive: Off (${count} in bench)`;
-      if (toggleTxt) toggleTxt.textContent = enabled ? 'Turn Off' : 'Turn On';
+      if (strip) strip.classList.toggle('deep-active', enabled);
+      if (summary) summary.textContent = enabled ? `DD On (${count})` : `DD Off (${count})`;
+      if (toggleTxt) toggleTxt.textContent = enabled ? 'Off' : 'On';
       if (clozeFmt) clozeFmt.style.display = state.mode === 'cloze' ? 'inline-block' : 'none';
       if (ddToggle) ddToggle.classList.toggle('on', enabled);
       if (menuCount) menuCount.textContent = String(count);
@@ -1569,9 +1569,15 @@
 
       if (state.deepDive?.enabled) {
         const dd = getDeepDiveWords();
-        const total = mode === 'sentence' ? getSentencePoolForCurrentFilter().length : dd.length;
-        const touched = mode === 'sentence' ? total : dd.filter(isWordTouched).length;
-        labelEl.textContent = mode === 'sentence' ? `${total} Deep Dive sentences` : `${total} in Deep Dive`;
+        if (mode === 'sentence') {
+          const matched = getSentencePoolForCurrentFilter().length;
+          labelEl.textContent = `${matched} Deep Dive sentences`;
+          fillEl.style.width = `${matched ? 100 : 0}%`;
+          return;
+        }
+        const total = dd.length;
+        const touched = dd.filter(isWordTouched).length;
+        labelEl.textContent = `${total} in Deep Dive`;
         fillEl.style.width = `${total ? Math.round((touched / total) * 100) : 0}%`;
         return;
       }
@@ -1672,7 +1678,10 @@
 
       if (mode === 'sentence') {
         const pool = getSentencePoolForCurrentFilter();
-        if (!pool.length) { currentCard = { type: 'empty_sentences' }; renderCard(); return; }
+        if (!pool.length) {
+          currentCard = { type: state.deepDive?.enabled ? 'empty_deepdive_sentences' : 'empty_sentences' };
+          renderCard(); return;
+        }
         const s = pool[Math.floor(Math.random() * pool.length)];
         const rt = rc !== 'mixed' ? (ROUTES.find(r => r.id === rc) || ROUTES[0]) : ROUTES[Math.floor(Math.random() * ROUTES.length)];
         const fmt = document.getElementById('sentenceFormatSelect').value;
@@ -1724,6 +1733,11 @@
       const stage = document.getElementById('mainStage');
       if (!currentCard || currentCard.type === 'empty_deepdive') {
         stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Deep Dive bench is empty</div><div style="font-size:14.5px;color:var(--muted);">Add words from your deck to drill them here.</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Bench</button></div>`;
+        promptRenderedAt = Date.now(); pendingImeBypass = false; return;
+      }
+      if (currentCard.type === 'empty_deepdive_sentences') {
+        const ddCount = getDeepDiveWords().length;
+        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">No matching sentences yet</div><div style="font-size:14.5px;color:var(--muted);">${ddCount ? 'None of your saved sentences contain your Deep Dive bench words.' : 'Add words to your Deep Dive bench first.'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><button class="primary-btn" style="max-width:160px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Bench</button><button class="pill-action" onclick="openDrawer();showMenuSub('sentences');">Add Sentences</button></div></div>`;
         promptRenderedAt = Date.now(); pendingImeBypass = false; return;
       }
       if (currentCard.type === 'empty_words') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button></div>`; promptRenderedAt = Date.now(); pendingImeBypass = false; return; }
