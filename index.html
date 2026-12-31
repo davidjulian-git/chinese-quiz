@@ -97,17 +97,20 @@
 
     .mode-tabs {
       flex: 1;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
+      align-items: center;
       background: var(--surface-alt);
       border-radius: var(--radius-pill);
       padding: 3px;
       gap: 2px;
       min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .mode-tabs.deep-dive-tabs {
-      grid-template-columns: repeat(5, 1fr);
+    .mode-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .mode-tab {
@@ -116,9 +119,10 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 7px 2px;
+      flex: 1 0 auto;
+      padding: 7px 6px;
       border-radius: var(--radius-pill);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -583,76 +587,10 @@
       color: var(--ink);
     }
 
-    .retry-link {
-      appearance: none;
-      -webkit-appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-      padding: 0;
-      align-self: flex-start;
-    }
-
-    .etym-section {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
     .section-eyebrow {
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
-    }
-
-    .etym-entry {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .etym-entry:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .etym-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .etym-type {
-      font-weight: 500;
-      color: var(--muted);
-      font-size: 13.5px;
-    }
-
-    .etym-list {
-      margin: 2px 0 0 18px;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 13.5px;
-      line-height: 1.48;
-      color: var(--ink);
-    }
-
-    .note-line {
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: var(--bad);
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bad-soft);
     }
 
     /* Quiet Bottom Footer Progress */
@@ -946,7 +884,7 @@
         <button class="mode-tab" data-mode="free" onclick="setModeTab('free')">Free</button>
         <button class="mode-tab" data-mode="tone" onclick="setModeTab('tone')">Tone</button>
         <button class="mode-tab" data-mode="sentence" onclick="setModeTab('sentence')">Sent</button>
-        <button class="mode-tab" data-mode="cloze" id="clozeTabBtn" onclick="setModeTab('cloze')" style="display:none;">Blank</button>
+        <button class="mode-tab" data-mode="cloze" id="clozeTabBtn" onclick="setModeTab('cloze')">Blank</button>
         <button class="mode-tab speed-tab" id="openSpeedTabBtn" onclick="openSpeedLobby()">Speed</button>
       </div>
       <button class="icon-btn" id="openDrawerBtn" aria-label="Open menu">≡</button>
@@ -988,7 +926,7 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <span class="version-footnote" id="versionFootnote">v9.7</span>
+      <span class="version-footnote" id="versionFootnote">v9.8</span>
     </footer>
   </div>
 
@@ -1104,12 +1042,6 @@
               <span class="toggle-knob"></span>
             </button>
           </div>
-          <div class="list-row" style="cursor:default;">
-            <span>Ungated in Deep Dive</span>
-            <button type="button" class="toggle-switch" id="deepDiveUngatedBtn" aria-label="Allow ungated practice in Deep Dive">
-              <span class="toggle-knob"></span>
-            </button>
-          </div>
         </div>
 
         <div class="mode-tabs" style="flex:none;">
@@ -1120,11 +1052,8 @@
         <div id="ddBenchPane" style="display:flex;flex-direction:column;gap:12px;">
           <div class="grouped-list">
             <div class="subpanel-pad">
-              <button type="button" class="pill-action primary" id="seedConnectorsBtn">+ Add Starter Connectors (但是, 可是, 不過…)</button>
               <input type="text" id="deepSearchInput" placeholder="Search deck to add words…" />
-              <div id="deepAddResults" class="grouped-list" style="max-height:180px;overflow-y:auto;"></div>
-              <textarea id="deepQuickAddInput" rows="2" placeholder="Optional quick add: 反而 | fǎn'ér | on the contrary | Taiwan spoken contrast"></textarea>
-              <button type="button" class="pill-action" id="deepQuickAddBtn">Add Custom / Note</button>
+              <div id="deepAddResults" class="grouped-list" style="max-height:220px;overflow-y:auto;"></div>
               <div id="deepDiveMsg" style="font-size:12.5px;color:var(--ok);"></div>
             </div>
           </div>
@@ -1149,12 +1078,6 @@
             <option value="untouched">Unseen</option>
           </select>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="pill-action" id="batchExampleBtn" style="flex:1;">+20 Examples</button>
-          <button class="pill-action" id="batchEtymBtn" style="flex:1;">+20 Etymologies</button>
-        </div>
-        <div id="exampleBatchMsg" style="font-size:12px;color:var(--ok);"></div>
-        <div id="etymBatchMsg" style="font-size:12px;color:var(--ok);"></div>
         <div class="grouped-list" id="savedWordList"></div>
       </div>
 
@@ -1237,7 +1160,7 @@
   </div>
 
   <script>
-    const BUILD_INFO = { version: 'v9.7' };
+    const BUILD_INFO = { version: 'v9.8' };
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const STORAGE_KEY = 'zh_study_v5_clean';
     const THEME_KEY = 'zh_study_dark_mode';
@@ -1266,15 +1189,15 @@
       { id: 'en_to_py',   label: 'EN → Pinyin', target: 'py', promptType: 'en' }
     ];
 
-    const CONNECTOR_STARTERS = [
-      { zh: '但是', py: 'dànshì', en: 'but; however', note: 'Standard, versatile contrast; works in speech and writing.' },
-      { zh: '可是', py: 'kěshì', en: 'but; however', note: 'Slightly softer and more conversational than 但是.' },
-      { zh: '不過', py: 'bùguò', en: 'however; though', note: 'Very common in Taiwan speech; often softens a pushback or adds a caveat.' },
-      { zh: '雖然', py: 'suīrán', en: 'although; even though', note: 'Sets up the concession clause; usually pairs with 但是 or 可是.' },
-      { zh: '而且', py: 'érqiě', en: 'moreover; and also', note: 'Stacks an additional reason or detail onto the same direction.' },
-      { zh: '所以', py: 'suǒyǐ', en: 'therefore; so', note: 'Introduces the result or takeaway after a reason.' },
-      { zh: '反而', py: 'fǎn\'ér', en: 'on the contrary; instead', note: 'Turns expectations upside down when the outcome is the opposite.' }
-    ];
+    const CONNECTOR_NOTES = {
+      '但是': 'Standard, versatile contrast; works in speech and writing.',
+      '可是': 'Slightly softer and more conversational than 但是.',
+      '不過': 'Very common in Taiwan speech; often softens a pushback or adds a caveat.',
+      '雖然': 'Sets up the concession clause; usually pairs with 但是 or 可是.',
+      '而且': 'Stacks an additional reason or detail onto the same direction.',
+      '所以': 'Introduces the result or takeaway after a reason.',
+      '反而': 'Turns expectations upside down when the outcome is the opposite.'
+    };
 
     const CLOZE_TEMPLATES = {
       '但是': { before: '我想去，', after: '今天真的太忙了。', hint: 'Standard contrast' },
@@ -1289,30 +1212,6 @@
     const TOTAL_BOXES = ROUTES.length * 4;
     const INTERVAL_DAYS = [3, 10, 30, 90];
     const DAY_MS = 24 * 60 * 60 * 1000;
-
-    const LOOKALIKES = {
-      '買': '賣 (mài, to sell — has 士 on top)',
-      '賣': '買 (mǎi, to buy — no 士 on top)',
-      '請': '清 (qīng, clear — water radical 氵 vs speech radical 言)',
-      '喝': '渴 (kě, thirsty — water radical 氵 vs mouth radical 口)',
-      '渴': '喝 (hē, to drink — mouth radical 口 vs water radical 氵)'
-    };
-
-    const CHAR_BREAKDOWNS = {
-      '但': { type: 'Phono-semantic compound', meaning: '亻 (person)', sound: '旦 (dàn)', origin: 'Originally meant honest or straightforward.' },
-      '是': { type: 'Ideographic compound', meaning: '日 (sun) + 正 (straight/true)', sound: 'shì', origin: 'To be right, true, or correct.' },
-      '可': { type: 'Pictograph / compound', meaning: '口 (mouth) + 丂', sound: 'kě', origin: 'Permitted, possible, or able.' },
-      '不': { type: 'Pictograph', meaning: 'bird / negation', sound: 'bù', origin: 'Standard negation particle.' },
-      '過': { type: 'Phono-semantic compound', meaning: '辶 (movement)', sound: '咼 (guō)', origin: 'To pass by or go over.' }
-    };
-
-    const RADICAL_HOOKS = {
-      '氵': { visual: 'three water droplets (氵)', hook: 'liquid/flow' },
-      '口': { visual: 'square mouth radical (口)', hook: 'voice/eating/transliteration' },
-      '言': { visual: 'speech radical (言)', hook: 'talking/asking/language' },
-      '亻': { visual: 'person radical (亻)', hook: 'person/role' },
-      '辶': { visual: 'road/movement radical (辶)', hook: 'motion/travel/advancing' }
-    };
 
     const BASE_GLUE_CHARS = new Set([
       '我','你','他','她','們','的','了','嗎','呢','不','沒','在','是','有','很','也','都',
@@ -1385,8 +1284,6 @@
       deepDive: { enabled: false, ungated: true, wordIds: [], notes: {} }
     };
     let sortedVocabCache = [];
-    const etymInFlight = new Set();
-    const exampleInFlight = new Set();
     let currentCard = null;
     let answered = false;
     let selectedChunks = [];
@@ -1513,15 +1410,15 @@
     function getMaxFreeLevel(w) { return Math.max(0, ...ROUTES.map(rt => getBoxLevel(w, rt.id, 'free'))); }
 
     function isToneUnlockedForWord(w, rc = 'mixed') {
-      if (state.deepDive?.enabled && state.deepDive?.ungated) return true;
+      if (state.deepDive?.enabled) return true;
       return rc !== 'mixed' ? (getBoxLevel(w, rc, 'mc') >= TONE_UNLOCK_LEVEL || getBoxLevel(w, rc, 'tone') > 0) : (getMaxMatchLevel(w) >= TONE_UNLOCK_LEVEL || getMaxFreeLevel(w) > 0);
     }
     function isWordFreeReady(w, rc = 'mixed') {
-      if (state.deepDive?.enabled && state.deepDive?.ungated) return true;
+      if (state.deepDive?.enabled) return true;
       return rc !== 'mixed' ? (getBoxLevel(w, rc, 'mc') >= FREE_UNLOCK_LEVEL || getBoxLevel(w, rc, 'free') > 0) : (getMaxMatchLevel(w) >= FREE_UNLOCK_LEVEL || getMaxFreeLevel(w) > 0);
     }
     function isModeUnlockedForWord(w, mode, rc = 'mixed') {
-      if (state.deepDive?.enabled && state.deepDive?.ungated) return true;
+      if (state.deepDive?.enabled) return true;
       return mode === 'mc' ? true : mode === 'tone' ? isToneUnlockedForWord(w, rc) : mode === 'free' ? isWordFreeReady(w, rc) : true;
     }
 
@@ -1591,26 +1488,21 @@
 
     function syncDeepDiveUI() {
       const enabled = Boolean(state.deepDive?.enabled);
+      state.deepDive.ungated = true;
       const count = getDeepDiveWords().length;
       const bar = document.getElementById('deepDiveBar');
       const summary = document.getElementById('deepDiveSummary');
       const toggleTxt = document.getElementById('toggleDeepDiveBtn');
-      const clozeTab = document.getElementById('clozeTabBtn');
       const clozeFmt = document.getElementById('clozeFormatSelect');
       const ddToggle = document.getElementById('deepDiveToggleBtn');
-      const ddUngated = document.getElementById('deepDiveUngatedBtn');
       const menuCount = document.getElementById('menuDeepDiveCount');
 
       if (bar) bar.classList.toggle('active', enabled);
       if (summary) summary.textContent = enabled ? `Deep Dive: On (${count})` : `Deep Dive: Off (${count} in bench)`;
       if (toggleTxt) toggleTxt.textContent = enabled ? 'Turn Off' : 'Turn On';
-      if (clozeTab) clozeTab.style.display = enabled ? 'inline-block' : 'none';
-      if (clozeFmt) clozeFmt.style.display = (enabled && state.mode === 'cloze') ? 'inline-block' : 'none';
+      if (clozeFmt) clozeFmt.style.display = state.mode === 'cloze' ? 'inline-block' : 'none';
       if (ddToggle) ddToggle.classList.toggle('on', enabled);
-      if (ddUngated) ddUngated.classList.toggle('on', Boolean(state.deepDive?.ungated));
       if (menuCount) menuCount.textContent = String(count);
-
-      if (!enabled && state.mode === 'cloze') state.mode = 'free';
     }
 
     function syncModeTabs() {
@@ -1649,7 +1541,7 @@
           if (p.deepDive && typeof p.deepDive === 'object') {
             state.deepDive = {
               enabled: Boolean(p.deepDive.enabled),
-              ungated: p.deepDive.ungated !== false,
+              ungated: true,
               wordIds: Array.isArray(p.deepDive.wordIds) ? p.deepDive.wordIds : [],
               notes: p.deepDive.notes && typeof p.deepDive.notes === 'object' ? p.deepDive.notes : {}
             };
@@ -1769,10 +1661,10 @@
       const mode = state.mode || 'free', rc = document.getElementById('routeSelect').value;
 
       if (mode === 'cloze') {
-        const dd = getDeepDiveWords();
-        if (!dd.length) { currentCard = { type: 'empty_deepdive' }; renderCard(); return; }
-        const word = dd[Math.floor(Math.random() * dd.length)];
-        const cloze = buildClozePrompt(word, dd);
+        const pool = state.deepDive?.enabled ? getDeepDiveWords() : state.words;
+        if (!pool.length) { currentCard = { type: state.deepDive?.enabled ? 'empty_deepdive' : 'empty_words', mode }; renderCard(); return; }
+        const word = pool[Math.floor(Math.random() * pool.length)];
+        const cloze = buildClozePrompt(word, pool);
         const fmt = document.getElementById('clozeFormatSelect').value;
         currentCard = { type: 'cloze', word, route: ROUTES.find(r => r.id === 'py_to_char') || ROUTES[2], cloze, useChoice: fmt !== 'type' };
         renderCard(); return;
@@ -1804,7 +1696,7 @@
     }
 
     function buildMcOptions(tw, rt) {
-      const pool = state.deepDive?.enabled ? getDeepDiveWords() : state.words;
+      const pool = state.deepDive?.enabled && getDeepDiveWords().length >= 4 ? getDeepDiveWords() : state.words;
       const others = shuffle(pool.filter(w => w.id !== tw.id)).slice(0, 3);
       const fallback = distractorsFill(others, tw, 3);
       return shuffle([tw, ...fallback]).map(w => ({ id: w.id, label: rt.target === 'char' ? w.zh : rt.target === 'py' ? w.py : w.en }));
@@ -1831,7 +1723,7 @@
     function renderCard() {
       const stage = document.getElementById('mainStage');
       if (!currentCard || currentCard.type === 'empty_deepdive') {
-        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Deep Dive bench is empty</div><div style="font-size:14.5px;color:var(--muted);">Add connectors or words from your deck to drill them here.</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Bench</button></div>`;
+        stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">Deep Dive bench is empty</div><div style="font-size:14.5px;color:var(--muted);">Add words from your deck to drill them here.</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer();showMenuSub('deepdive');">Edit Bench</button></div>`;
         promptRenderedAt = Date.now(); pendingImeBypass = false; return;
       }
       if (currentCard.type === 'empty_words') { stage.innerHTML = `<div class="empty-state"><div style="font-size:20px;font-weight:700;">${state.words.length ? 'All caught up' : 'No words yet'}</div><button class="primary-btn" style="max-width:220px;" onclick="openDrawer()">Open Menu</button></div>`; promptRenderedAt = Date.now(); pendingImeBypass = false; return; }
@@ -1865,7 +1757,7 @@
       stage.innerHTML = `
         <div class="target-char">
           <div id="cardPromptArea">
-            ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, 'Deep Dive · Cloze')}
+            ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, state.deepDive?.enabled ? 'Deep Dive · Blank' : 'Blank')}
             <div class="study-surface">
               <h1 class="exhibit-prompt medium">${escapeHtml(cloze.before)}<span class="cloze-blank">  </span>${escapeHtml(cloze.after)}</h1>
               <div class="cloze-hint">${escapeHtml(cloze.hint)}</div>
@@ -1943,11 +1835,11 @@
       saveState();
 
       const pa = document.getElementById('cardPromptArea'); if (pa) pa.style.display = 'none';
-      const note = state.deepDive?.notes?.[word.zh] || CONNECTOR_STARTERS.find(c => c.zh === word.zh)?.note || '';
+      const note = state.deepDive?.notes?.[word.zh] || CONNECTOR_NOTES[word.zh] || '';
       const bpmf = pinyinToZhuyin(word.py);
       document.getElementById('feedbackSlot').innerHTML = `
         <div class="feedback-view">
-          ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, 'Deep Dive · Cloze')}
+          ${renderTargetStrip({ target: 'char', label: 'Fill in the Blank' }, state.deepDive?.enabled ? 'Deep Dive · Blank' : 'Blank')}
           <div class="result-bar ${isCorrect ? 'correct' : 'wrong'}">
             <div class="result-line">
               <span class="result-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ Correct' : '× Not quite'}</span>
@@ -1988,7 +1880,7 @@
       const cls = route.target === 'char' ? 'target-char' : route.target === 'py' ? 'target-py' : 'target-en';
       const pa = document.getElementById('cardPromptArea'); if (pa) pa.style.display = 'none';
       const bpmf = pinyinToZhuyin(word.py);
-      const ddNote = state.deepDive?.notes?.[word.zh] || CONNECTOR_STARTERS.find(c => c.zh === word.zh)?.note || '';
+      const ddNote = state.deepDive?.notes?.[word.zh] || CONNECTOR_NOTES[word.zh] || '';
       const ex = findExampleSentence(word);
       const exHtml = ex.source === 'pending'
         ? `<div class="example-block" id="exampleBox-${word.id}"><span style="font-size:13.5px;color:var(--muted);">Example sentence pending.</span></div>`
@@ -2043,14 +1935,14 @@
       if (tab === 'compare') renderDeepCompare();
     };
 
-    function addWordToDeepDive(wordId) {
+    window.addWordToDeepDive = function(wordId) {
       const ids = new Set(state.deepDive.wordIds || []);
       ids.add(wordId);
       state.deepDive.wordIds = [...ids];
       saveState();
       renderDeepBench();
       renderDeepSearchResults();
-    }
+    };
 
     window.removeWordFromDeepDive = function(wordId) {
       state.deepDive.wordIds = (state.deepDive.wordIds || []).filter(id => String(id) !== String(wordId));
@@ -2064,8 +1956,8 @@
       const el = document.getElementById('deepAddResults');
       if (!el) return;
       const ids = new Set(state.deepDive.wordIds || []);
-      const matches = state.words.filter(w => !ids.has(w.id) && (!q || w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q))).slice(0, 8);
-      if (!matches.length) { el.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--muted);">${q ? 'No matching words' : 'Type to search your deck'}</div>`; return; }
+      const matches = state.words.filter(w => !ids.has(w.id) && (!q || w.zh.includes(q) || w.py.toLowerCase().includes(q) || w.en.toLowerCase().includes(q))).slice(0, 12);
+      if (!matches.length) { el.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--muted);">${q ? 'No matching words' : 'All words already in bench or deck empty'}</div>`; return; }
       el.innerHTML = matches.map(w => `<div class="bench-row"><div><strong>${escapeHtml(w.zh)}</strong> <span style="color:var(--py-accent);font-size:13px;">${escapeHtml(w.py)}</span> <span style="color:var(--muted);font-size:12.5px;">${escapeHtml(w.en.split(';')[0])}</span></div><button type="button" class="pill-action" style="padding:5px 10px;" onclick="addWordToDeepDive(${w.id})">+</button></div>`).join('');
     }
 
@@ -2082,60 +1974,20 @@
       const el = document.getElementById('deepCompareList');
       if (!words.length) { el.innerHTML = `<div style="padding:16px;font-size:13.5px;color:var(--muted);">Add words to your Deep Dive bench to compare them side by side.</div>`; return; }
       el.innerHTML = words.map(w => {
-        const note = state.deepDive?.notes?.[w.zh] || CONNECTOR_STARTERS.find(c => c.zh === w.zh)?.note || '';
+        const note = state.deepDive?.notes?.[w.zh] || CONNECTOR_NOTES[w.zh] || '';
         return `<div class="compare-card"><div><strong style="font-size:19px;">${escapeHtml(w.zh)}</strong> <span style="color:var(--py-accent);font-weight:600;margin-left:6px;">${escapeHtml(w.py)}</span> <span style="color:var(--zhuyin-ink);font-size:13.5px;margin-left:6px;">${escapeHtml(pinyinToZhuyin(w.py))}</span></div><div style="font-size:13.5px;">${escapeHtml(w.en)}</div>${note ? `<div style="font-size:12.5px;color:var(--muted);">${escapeHtml(note)}</div>` : ''}</div>`;
       }).join('');
     }
 
     document.getElementById('toggleDeepDiveBtn').addEventListener('click', () => {
       state.deepDive.enabled = !state.deepDive.enabled;
-      if (!state.deepDive.enabled && state.mode === 'cloze') state.mode = 'free';
       saveState(); pickNextCard();
     });
     document.getElementById('deepDiveToggleBtn').addEventListener('click', () => {
       state.deepDive.enabled = !state.deepDive.enabled;
-      if (!state.deepDive.enabled && state.mode === 'cloze') state.mode = 'free';
-      saveState();
-    });
-    document.getElementById('deepDiveUngatedBtn').addEventListener('click', () => {
-      state.deepDive.ungated = !state.deepDive.ungated;
       saveState();
     });
     document.getElementById('deepSearchInput').addEventListener('input', renderDeepSearchResults);
-
-    document.getElementById('seedConnectorsBtn').addEventListener('click', () => {
-      let added = 0;
-      CONNECTOR_STARTERS.forEach(item => {
-        let word = state.words.find(w => w.zh === item.zh);
-        if (!word) {
-          word = ensureWordTracking({ id: Date.now() + Math.random(), zh: item.zh, py: item.py, en: item.en, theme: 'Connectors', attempts: 0, matrix: createEmptyMatrix() });
-          state.words.push(word);
-        }
-        state.deepDive.notes[item.zh] = item.note;
-        if (!state.deepDive.wordIds.includes(word.id)) { state.deepDive.wordIds.push(word.id); added++; }
-      });
-      rebuildVocabSegmentCache(); updateFilterThemes(); saveState();
-      renderDeepBench(); renderDeepSearchResults();
-      document.getElementById('deepDiveMsg').textContent = `Bench ready with ${CONNECTOR_STARTERS.length} connectors (${added} newly added).`;
-    });
-
-    document.getElementById('deepQuickAddBtn').addEventListener('click', () => {
-      const raw = (document.getElementById('deepQuickAddInput').value || '').trim();
-      if (!raw) return;
-      const p = raw.split('|').map(x => x.trim());
-      if (p.length < 3) { document.getElementById('deepDiveMsg').textContent = 'Use: 字 | pinyin | English | Note'; return; }
-      let word = state.words.find(w => w.zh === p[0]);
-      if (!word) {
-        word = ensureWordTracking({ id: Date.now() + Math.random(), zh: p[0], py: p[1], en: p[2], theme: 'Deep Dive', attempts: 0, matrix: createEmptyMatrix() });
-        state.words.push(word);
-      }
-      if (p[3]) state.deepDive.notes[p[0]] = p[3];
-      if (!state.deepDive.wordIds.includes(word.id)) state.deepDive.wordIds.push(word.id);
-      document.getElementById('deepQuickAddInput').value = '';
-      rebuildVocabSegmentCache(); updateFilterThemes(); saveState();
-      renderDeepBench(); renderDeepSearchResults();
-      document.getElementById('deepDiveMsg').textContent = `Added ${p[0]} to Deep Dive.`;
-    });
 
     /* Drawer & Exports */
     window.showMenuSub = function(name) {
